@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jay Raval, Transformation Analyst &amp; Industrial Engineer</title>
-<meta name="description" content="Jay Raval, Transformation Analyst and Industrial Engineer in Halifax, NS. Lean Six Sigma Green Belt turning operations into automated, data-driven systems.">
+<title>Jay Raval · Operations and transformation consulting, Halifax</title>
+<meta name="description" content="Industrial engineer and part-time MBA student in Halifax, Nova Scotia. I fix how work moves between teams: process mapping, operations apps, S&amp;OP and rollout. Open to management roles and consulting work.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://jaysshadow.github.io/portfolio/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jaysshadow.github.io/portfolio/">
-<meta property="og:title" content="Jay Raval, Transformation Analyst &amp; Industrial Engineer">
-<meta property="og:description" content="I map how work actually flows, remove the waste, then build the apps, automations and dashboards that make the improvement permanent.">
+<meta property="og:title" content="Jay Raval · Operations and transformation consulting">
+<meta property="og:description" content="I fix how work moves between teams. Industrial engineer, Lean Six Sigma Green Belt and part-time MBA student in Halifax, Nova Scotia.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23C2410C'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='26' fill='%23fff'%3EJR%3C/text%3E%3C/svg%3E">
 
@@ -319,22 +319,13 @@ strong { font-weight: 600; color: var(--text); }
   font-weight: 500; letter-spacing: -.015em; color: var(--text-2);
 }
 .hero-sub strong { color: var(--text); }
-.rotator { display: inline-grid; justify-items: start; color: var(--accent-ink); }
-.rotator-word {
-  grid-area: 1 / 1; white-space: nowrap;
-  background: linear-gradient(var(--accent-soft), var(--accent-soft)) 0 88% / 100% .32em no-repeat;
-  opacity: 0; transform: translateY(.5em); filter: blur(6px);
-  transition: opacity .55s var(--ease-out), transform .55s var(--ease-out), filter .55s var(--ease-out);
-}
-.rotator-word.is-active { opacity: 1; transform: none; filter: none; }
-.rotator-word.is-leaving { opacity: 0; transform: translateY(-.5em); filter: blur(6px); }
 .hero-pitch { margin-top: 18px; max-width: 56ch; color: var(--text-2); }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
 .hero-meta {
-  display: flex; flex-wrap: wrap; gap: 14px 40px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 14px 36px;
   margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line);
 }
-.hero-meta div { display: grid; gap: 2px; }
+.hero-meta div { display: grid; gap: 2px; align-content: start; max-width: 24ch; }
 .hero-meta dt { font-size: .8125rem; color: var(--text-3); }
 .hero-meta dd { font-size: .9375rem; font-weight: 500; color: var(--text); }
 .hero-meta time { color: var(--text-2); font-variant-numeric: tabular-nums; }
@@ -373,11 +364,32 @@ strong { font-weight: 600; color: var(--text); }
   animation: wire .8s linear infinite;
 }
 @keyframes wire { to { background-position: 0 8px; } }
-.fork { width: 100%; height: 36px; overflow: visible; }
-.fork path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; animation: dash .8s linear infinite; }
-@keyframes dash { to { stroke-dashoffset: -8; } }
-.flow-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
-.flow-pair .flow-node { width: 100%; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px; }
+/* Handoff diagram: one quote moving through three teams, one step lit at a time */
+.handoff .console-head { padding: 6px 6px 10px 12px; }
+.handoff .motion-btn { margin-left: auto; min-width: 34px; height: 34px; padding: 0; }
+.handoff .flow { align-items: stretch; padding: 22px 16px 18px; }
+.handoff .flow-node { width: 100%; padding: 12px 12px 12px 10px; }
+.handoff .wire { margin-left: 28px; height: 22px; }
+.hs-text { flex: 1; min-width: 0; }
+.hs-app {
+  flex: none; padding: 3px 9px; border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong); background: var(--bg);
+  font-size: .75rem; font-weight: 600; color: var(--text-2); white-space: nowrap;
+}
+.hs, .hs .fi { animation: 6s var(--ease-in-out) infinite; animation-delay: calc(var(--n, 0) * 2s); }
+.hs { animation-name: hs-node; }
+.hs .fi { animation-name: hs-icon; }
+@keyframes hs-node {
+  0%, 30% { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); box-shadow: 0 0 0 4px var(--accent-soft); }
+  38%, 100% { border-color: var(--line); box-shadow: var(--shadow-sm); }
+}
+@keyframes hs-icon {
+  0%, 30% { background: var(--btn-bg); color: var(--btn-fg); }
+  38%, 100% { background: var(--surface-2); color: var(--accent-ink); }
+}
+:root[data-motion="off"] .hs, :root[data-motion="off"] .hs .fi { animation: none !important; }
+:root[data-motion="off"] .hs.is-now { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); box-shadow: 0 0 0 4px var(--accent-soft); }
+:root[data-motion="off"] .hs.is-now .fi { background: var(--btn-bg); color: var(--btn-fg); }
 .console-foot {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px;
   padding: 12px 12px 8px; border-top: 1px solid var(--line);
@@ -386,24 +398,8 @@ strong { font-weight: 600; color: var(--text); }
 .console-foot .accent { color: var(--accent-ink); font-weight: 600; }
 
 /* =========================================================
-   6. Tools marquee (with a pause control for WCAG 2.2.2)
+   6. Motion control: one button pauses every animation (WCAG 2.2.2)
    ========================================================= */
-.marquee { border-block: 1px solid var(--line); background: var(--bg); }
-.marquee-row { display: flex; align-items: center; gap: 20px; padding-block: 14px; }
-.marquee-label { flex: none; font-size: .8125rem; font-weight: 500; color: var(--text-3); }
-.marquee-viewport {
-  flex: 1; min-width: 0; overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.marquee-track { display: flex; width: max-content; animation: marquee 42s linear infinite; }
-.marquee:hover .marquee-track { animation-play-state: paused; }
-.marquee-track li {
-  display: flex; align-items: center; gap: 24px; padding-right: 24px;
-  font-size: 1rem; font-weight: 500; color: var(--text-2); white-space: nowrap;
-}
-.marquee-track li::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
-@keyframes marquee { to { transform: translateX(-50%); } }
 .motion-btn { border-color: var(--line); flex: none; }
 .motion-btn .i-play { display: none; }
 .motion-btn[aria-pressed="true"] .i-play { display: block; }
@@ -443,7 +439,7 @@ strong { font-weight: 600; color: var(--text); }
 }
 @media (hover: hover) and (pointer: fine) { .spot:hover::after { opacity: 1; } }
 
-/* ---------- Impact bento ---------- */
+/* ---------- Results bento ---------- */
 .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .tile { display: flex; flex-direction: column; gap: 6px; padding: 26px; overflow: hidden; }
 .tile-xl { grid-column: span 2; grid-row: span 2; padding: 32px; }
@@ -465,22 +461,7 @@ strong { font-weight: 600; color: var(--text); }
 .cells-18 i { border-radius: 8px; }
 .is-in .cells-18 i { animation: shimmer 4.5s var(--ease-in-out) infinite; animation-delay: calc(1.4s + var(--i, 0) * 140ms); }
 @keyframes shimmer { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
-.cells-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.cells-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 120px; }
-.minibars { display: flex; align-items: flex-end; gap: 6px; height: 64px; margin-top: auto; padding-top: 20px; }
-.minibars i {
-  flex: 1; height: var(--h); border-radius: 5px 5px 2px 2px;
-  background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 30%, transparent));
-  transform-origin: bottom; transform: scaleY(.08);
-  transition: transform .9s var(--ease-out); transition-delay: calc(var(--i, 0) * 70ms);
-}
-.is-in .minibars i { transform: none; }
-.results-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 14px; }
-.results-list li { display: grid; gap: 2px; align-content: start; padding-left: 16px; border-left: 2px solid var(--line-strong); }
-.result-num { font-size: clamp(1.75rem, 1.35rem + 1.3vw, 2.5rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.1; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
-.result-label { font-weight: 500; }
-.result-src { font-size: .8125rem; color: var(--text-3); }
-.footnote { margin-top: 22px; font-size: .9375rem; color: var(--text-3); }
+.cells-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 170px; }
 
 /* ---------- Services ---------- */
 .services { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
@@ -508,26 +489,26 @@ strong { font-weight: 600; color: var(--text); }
 .steps h4 { margin-top: 10px; font-size: 1.5rem; letter-spacing: -.035em; }
 .steps p { margin-top: 6px; color: var(--text-2); font-size: .9375rem; line-height: 1.55; }
 
-/* ---------- Work ---------- */
-.filters {
-  display: flex; flex-wrap: wrap; gap: 4px; padding: 4px;
-  border-radius: 24px; border: 1px solid var(--line); background: var(--surface);
-}
-.filter {
-  height: 38px; padding: 0 15px; border: 0; border-radius: var(--radius-pill);
-  background: transparent; color: var(--text-2); font-size: .875rem; font-weight: 500; cursor: pointer;
-  transition: background-color .2s, color .2s;
-}
-.filter:hover { color: var(--text); background: var(--surface-2); }
-.filter[aria-pressed="true"] { background: var(--btn-bg); color: var(--btn-fg); }
-.projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.project { display: flex; flex-direction: column; gap: 14px; padding: 28px; }
-.project[hidden] { display: none; }
-.project-feature {
-  grid-column: span 2;
+/* ---------- Case studies ---------- */
+.cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.case { display: flex; flex-direction: column; gap: 16px; padding: 30px; }
+.case-feature {
+  grid-column: 1 / -1; padding: clamp(28px, 3.4vw, 40px);
   background: radial-gradient(110% 130% at 100% 0%, var(--accent-soft), transparent 52%), var(--surface);
 }
-.project-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; font-size: .8125rem; color: var(--text-3); }
+.case-top, .more-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; font-size: .8125rem; color: var(--text-3); }
+.case h3 { font-size: clamp(1.375rem, 1.2rem + .6vw, 1.75rem); letter-spacing: -.03em; line-height: 1.15; }
+.case-feature h3 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.35rem); max-width: 24ch; }
+.case-body { display: grid; gap: 16px; }
+.case-feature .case-body { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 32px; }
+.case-body > div { display: grid; gap: 6px; align-content: start; padding-top: 14px; border-top: 1px solid var(--line); }
+.case-body dt { font-size: .8125rem; font-weight: 600; color: var(--accent-ink); }
+.case-body dd { color: var(--text-2); font-size: .96875rem; line-height: 1.6; }
+.more-title { margin: 64px 0 6px; font-size: 1rem; font-weight: 600; letter-spacing: -.01em; color: var(--text-2); }
+.more-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+.more-list li { display: grid; gap: 4px; align-content: start; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.more-list h4 { margin-top: 4px; font-size: 1.125rem; letter-spacing: -.02em; }
+.more-list li > p:last-child { color: var(--text-2); font-size: .9375rem; }
 .badge {
   display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px;
   border-radius: var(--radius-pill); border: 1px solid var(--line-strong);
@@ -538,22 +519,8 @@ strong { font-weight: 600; color: var(--text); }
 .badge-live::before { background: var(--accent); }
 .badge-progress::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
 .badge-kind::before { display: none; }
-.project h3 { font-size: 1.375rem; letter-spacing: -.028em; line-height: 1.15; }
-.project-feature h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
-.project p { color: var(--text-2); font-size: .96875rem; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
 .tags li { padding: 4px 11px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-2); font-size: .8125rem; font-weight: 500; }
-.mini-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: .875rem; font-weight: 500; }
-.mini-steps li { display: flex; align-items: center; gap: 10px; }
-.mini-steps li:not(:last-child)::after { content: ""; width: 22px; height: 2px; border-radius: 2px; background: var(--accent); }
-.bars { display: grid; gap: 12px; }
-.bar-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: .8125rem; color: var(--text-2); }
-.bar-label b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
-.bar { height: 8px; border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
-.bar i { display: block; width: var(--v); height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-ink), var(--accent)); transform-origin: left; }
-.bar i.muted { background: var(--line-strong); }
-.js .bar i { transform: scaleX(0); transition: transform 1.2s var(--ease-out) .25s; }
-.js .is-in .bar i { transform: none; }
 
 /* ---------- Experience ---------- */
 .exp-layout { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
@@ -579,23 +546,8 @@ strong { font-weight: 600; color: var(--text); }
 .xp li { position: relative; padding-left: 22px; color: var(--text-2); }
 .xp li::before { content: ""; position: absolute; left: 0; top: .78em; width: 10px; height: 2px; border-radius: 2px; background: var(--accent); }
 
-/* ---------- Capabilities ---------- */
-.cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.cap-card { padding: 28px; }
-.cap-card h3 { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-size: 1.125rem; letter-spacing: -.015em; }
-.cap-card h3 .fi { width: 34px; height: 34px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chips li { padding: 6px 12px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--bg); font-size: .875rem; color: var(--text-2); }
-.certs { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 32px; align-items: start; margin-top: 16px; padding: 28px; }
-.certs h3 { font-size: 1.125rem; letter-spacing: -.015em; padding-top: 2px; }
-.cert-list { display: flex; flex-wrap: wrap; gap: 12px 26px; }
-.cert-list li { display: flex; align-items: center; gap: 8px; font-size: .9375rem; font-weight: 500; }
-.cert-list .i { color: var(--accent-ink); }
-.cert-pending { color: var(--text-2); }
-.cert-pending em { font-style: normal; font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-pill); border: 1px dashed var(--accent); color: var(--accent-ink); }
-
-/* ---------- Background ---------- */
-.bg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+/* ---------- Education ---------- */
+.edu-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 16px; }
 .bg-col { padding: 32px; }
 .col-title { display: flex; align-items: center; gap: 12px; font-size: 1.125rem; letter-spacing: -.015em; }
 .col-title .fi { width: 34px; height: 34px; }
@@ -603,10 +555,30 @@ strong { font-weight: 600; color: var(--text); }
 .entries li { display: grid; gap: 3px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .entries li:last-child { border-bottom: 0; padding-bottom: 0; }
 .entry-when { font-size: .8125rem; font-weight: 500; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.entry-flag {
+  display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: var(--radius-pill);
+  background: var(--accent-soft); color: var(--accent-ink); font-size: .75rem; font-weight: 600;
+}
 .entries h4 { font-size: 1.0625rem; line-height: 1.35; letter-spacing: -.015em; }
+.entry-now h4 { font-size: 1.375rem; letter-spacing: -.025em; }
 .entries p:not(.entry-when) { font-size: .9375rem; color: var(--text-2); }
-.beyond { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--line); }
-.beyond h3 { margin-bottom: 14px; font-size: 1rem; letter-spacing: -.01em; }
+.cert-list { margin-top: 8px; }
+.cert-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: .9375rem; font-weight: 500; }
+.cert-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.cert-pending { color: var(--text-2); }
+.cert-pending em { font-style: normal; font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-pill); border: 1px dashed var(--accent); color: var(--accent-ink); }
+.tools-card { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 28px 48px; margin-top: 16px; padding: 32px; }
+.tools-card h3 { margin-bottom: 14px; font-size: 1rem; letter-spacing: -.01em; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips li { padding: 6px 12px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--bg); font-size: .875rem; color: var(--text-2); }
+
+/* ---------- Community ---------- */
+.community-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.community-list li { display: grid; gap: 4px; align-content: start; padding: 28px; }
+.community-list h3 { margin-top: 8px; font-size: 1.1875rem; letter-spacing: -.02em; }
+.community-list .org { font-weight: 500; color: var(--text); }
+.community-list li > p:last-child { margin-top: 10px; font-size: .9375rem; color: var(--text-2); }
+.offclock { margin-top: 28px; color: var(--text-2); }
 
 /* ---------- Contact ---------- */
 .contact { padding-top: clamp(84px, 10vw, 128px); }
@@ -724,6 +696,7 @@ strong { font-weight: 600; color: var(--text); }
   .exp-layout { grid-template-columns: minmax(0, 1fr); }
   .exp-head { position: static; }
   .contact-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .edu-grid, .tools-card { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 920px) {
   .nav, .nav-resume, .cmdk-btn .kbd { display: none; }
@@ -731,23 +704,20 @@ strong { font-weight: 600; color: var(--text); }
   .cmdk-btn { border-color: transparent; padding: 0 10px; }
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tile-xl { grid-column: 1 / -1; grid-row: auto; }
-  .results-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cap-grid { grid-template-columns: minmax(0, 1fr); }
+  .case-feature .case-body { grid-template-columns: minmax(0, 1fr); }
+  .community-list { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 680px) {
-  .services, .steps, .projects, .bg-grid, .contact-links { grid-template-columns: minmax(0, 1fr); }
-  .project-feature { grid-column: auto; }
+  .services, .steps, .cases, .more-list, .contact-links { grid-template-columns: minmax(0, 1fr); }
   .steps li::before { display: none; }
-  .certs { grid-template-columns: minmax(0, 1fr); }
-  .marquee-label { display: none; }
-  .hero-meta { flex-direction: column; gap: 14px; }
-  .tile, .service, .project, .cap-card, .bg-col, .certs { padding: 22px; }
-  .tile-xl { padding: 26px; }
+  .hero-meta { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .hero-meta div { max-width: none; }
+  .tile, .service, .case, .bg-col, .tools-card, .community-list li { padding: 22px; }
+  .tile-xl, .case-feature { padding: 26px; }
 }
 @media (max-width: 380px) {
-  .results-list { grid-template-columns: minmax(0, 1fr); }
   .brand-name { display: none; }
+  .hs-app { display: none; }
 }
 
 /* =========================================================
@@ -755,10 +725,10 @@ strong { font-weight: 600; color: var(--text); }
    ========================================================= */
 @media (forced-colors: active) {
   .display .serif-accent, .grad-text { -webkit-text-fill-color: currentColor; color: CanvasText; background: none; }
-  .btn, .filter[aria-pressed="true"], .badge { border: 1px solid ButtonText; }
+  .btn, .badge, .entry-flag { border: 1px solid ButtonText; }
 }
 @media print {
-  .site-header, .progress, .marquee, .hero-bg, .hero-visual, .toast, .palette, .sheet, .skip, .filters { display: none !important; }
+  .site-header, .progress, .hero-bg, .hero-visual, .toast, .palette, .sheet, .skip { display: none !important; }
   :root, :root[data-theme] { --bg: #fff; --bg-alt: #fff; --surface: #fff; --surface-2: #f5f5f4; --text: #000; --text-2: #222; --text-3: #444; --line: #ddd; --line-strong: #ccc; }
   .js .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
   .hero { padding-top: 24px; }
@@ -775,12 +745,13 @@ strong { font-weight: 600; color: var(--text); }
   "name": "Jay Raval",
   "jobTitle": "Transformation Analyst",
   "worksFor": { "@type": "Organization", "name": "Prime Material Handling" },
+  "description": "Industrial engineer and part-time MBA student in Halifax who fixes how work moves between teams.",
   "address": { "@type": "PostalAddress", "addressLocality": "Halifax", "addressRegion": "NS", "addressCountry": "CA" },
   "alumniOf": [
     { "@type": "CollegeOrUniversity", "name": "Dalhousie University" },
     { "@type": "CollegeOrUniversity", "name": "Gujarat Technological University" }
   ],
-  "knowsAbout": ["Lean Six Sigma", "Process improvement", "Power BI", "Power Apps", "Power Automate", "SharePoint", "SQL", "Python"],
+  "knowsAbout": ["Operations management", "Process improvement", "Lean Six Sigma", "Sales and operations planning", "Change management", "Digital transformation", "Power Platform", "Power BI"],
   "url": "https://jaysshadow.github.io/portfolio/",
   "sameAs": ["https://www.linkedin.com/in/jayr28/", "https://github.com/JaysShadow"]
 }
@@ -816,6 +787,9 @@ strong { font-weight: 600; color: var(--text); }
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M17.5 14.2A6 6 0 0 1 21 20"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 7.5-5 4.5 5 4.5M15.5 7.5l5 4.5-5 4.5"/></symbol>
   <symbol id="i-badge" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><rect x="2.5" y="6" width="11" height="9.5" rx="1.5"/><path d="M13.5 9.5h4l3 3.5v2.5h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="m9 12.5 2 2 4-4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></symbol>
 </svg>
 
 <a class="skip" href="#main">Skip to content</a>
@@ -828,7 +802,7 @@ strong { font-weight: 600; color: var(--text); }
       <span class="brand-name">Jay Raval</span>
     </a>
     <nav class="nav" aria-label="Primary">
-      <a href="#impact">Impact</a>
+      <a href="#results">Results</a>
       <a href="#services">Services</a>
       <a href="#work">Work</a>
       <a href="#experience">Experience</a>
@@ -861,116 +835,86 @@ strong { font-weight: 600; color: var(--text); }
     <div class="hero-bg" aria-hidden="true"><div class="hero-grid"></div><div class="hero-glow"></div></div>
     <div class="container hero-inner">
       <div class="hero-copy">
-        <p class="status"><span class="pulse-dot" aria-hidden="true"></span>Open to roles &amp; consulting projects</p>
-        <h1 id="hero-title" class="display">Making operations <span class="serif-accent">run better.</span></h1>
-        <p class="hero-sub"><strong>I'm Jay Raval.</strong> I turn operations into
-          <span class="rotator" aria-hidden="true"><span class="rotator-word is-active">automated systems</span><span class="rotator-word">live dashboards</span><span class="rotator-word">leaner processes</span><span class="rotator-word">measurable results</span></span><span class="sr-only">automated systems, live dashboards, leaner processes and measurable results.</span>
-        </p>
-        <p class="hero-pitch">Industrial engineer and Lean Six Sigma Green Belt. I map how work actually flows, remove the waste, then build the apps, automations and dashboards that make the improvement permanent.</p>
+        <p class="status"><span class="pulse-dot" aria-hidden="true"></span>Open to management and consulting work</p>
+        <h1 id="hero-title" class="display">I fix how work moves <span class="serif-accent">between teams.</span></h1>
+        <p class="hero-sub"><strong>I'm Jay Raval,</strong> an industrial engineer and part-time MBA student.</p>
+        <p class="hero-pitch">A technician drafts a quote, the service team reviews it, and the parts team orders the parts. I map handoffs like that one, take out the steps that cause delays and re-typing, and build the new process into the apps, guides and reports people use every day.</p>
         <div class="hero-ctas">
-          <a class="btn btn-primary btn-lg" href="#contact">Start a conversation <svg class="i i-go" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-          <a class="btn btn-ghost btn-lg" href="#impact">See the impact</a>
+          <a class="btn btn-primary btn-lg" href="#contact">Get in touch <svg class="i i-go" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          <a class="btn btn-ghost btn-lg" href="#work">See my work</a>
         </div>
         <dl class="hero-meta">
-          <div><dt>Currently</dt><dd>Transformation Analyst, Prime Material Handling</dd></div>
+          <div><dt>Now</dt><dd>Transformation Analyst, Prime Material Handling</dd></div>
+          <div><dt>Studying</dt><dd>MBA, part-time, NMIMS</dd></div>
           <div><dt>Based in</dt><dd>Halifax, Nova Scotia · <time id="local-time">Atlantic Time</time></dd></div>
         </dl>
       </div>
 
       <div class="hero-visual">
-        <figure class="console spot" aria-labelledby="console-cap">
-          <div class="console-head" aria-hidden="true">
-            <span class="console-dots"><i></i><i></i><i></i></span>
-            <span class="console-title">operations platform</span>
-            <span class="live-pill"><span class="pulse-dot"></span>Live</span>
+        <figure class="console handoff spot" aria-labelledby="handoff-cap">
+          <div class="console-head">
+            <span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="console-title" aria-hidden="true">One quote, three teams</span>
+            <button class="icon-btn motion-btn" type="button" id="motion-toggle" aria-pressed="false" aria-label="Pause animations" title="Pause or resume animations">
+              <svg class="i i-pause" aria-hidden="true"><use href="#i-pause"/></svg>
+              <svg class="i i-play" aria-hidden="true"><use href="#i-play"/></svg>
+            </button>
           </div>
-          <figcaption id="console-cap" class="sr-only">How the operations platform runs: shop-floor data in MS Lists feeds a SharePoint backbone, 18 Power Automate flows move it, and it lands in 7 Power Apps for technicians and 6 Power BI dashboards for leaders, with zero manual updates.</figcaption>
+          <figcaption id="handoff-cap" class="sr-only">A quote handoff I redesigned at Prime Material Handling: the field technician drafts the quote in the field app, the service team reviews it in the service app, and the parts team orders the parts in the parts app. Customer, equipment and branch details come from existing records.</figcaption>
           <div class="flow" aria-hidden="true">
-            <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-list"/></svg></span><span><b>MS Lists</b><small>Shop-floor data</small></span></div>
+            <div class="flow-node hs" style="--n:0"><span class="fi"><svg class="i"><use href="#i-truck"/></svg></span><span class="hs-text"><b>Field technician</b><small>Drafts the quote on site</small></span><span class="hs-app">Field app</span></div>
             <span class="wire"></span>
-            <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-layers"/></svg></span><span><b>SharePoint</b><small>Connected backbone</small></span></div>
+            <div class="flow-node hs is-now" style="--n:1"><span class="fi"><svg class="i"><use href="#i-clipboard"/></svg></span><span class="hs-text"><b>Service team</b><small>Reviews the quote</small></span><span class="hs-app">Service app</span></div>
             <span class="wire"></span>
-            <div class="flow-node is-hot"><span class="fi"><svg class="i"><use href="#i-zap"/></svg></span><span><b>Power Automate</b><small>18 flows</small></span></div>
-            <svg class="fork" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M100 0v10q0 8-8 8H58q-8 0-8 8v10"/><path d="M100 0v10q0 8 8 8h34q8 0 8 8v10"/></svg>
-            <div class="flow-pair">
-              <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-grid"/></svg></span><span><b>Power Apps</b><small>7 apps · technicians</small></span></div>
-              <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-chart"/></svg></span><span><b>Power BI</b><small>6 dashboards · leaders</small></span></div>
-            </div>
+            <div class="flow-node hs" style="--n:2"><span class="fi"><svg class="i"><use href="#i-box"/></svg></span><span class="hs-text"><b>Parts team</b><small>Orders the parts</small></span><span class="hs-app">Parts app</span></div>
           </div>
-          <div class="console-foot" aria-hidden="true"><span>Lists → SharePoint → Automate → Apps &amp; BI</span><span class="accent">Zero manual updates</span></div>
+          <div class="console-foot" aria-hidden="true"><span>Prime Material Handling</span><span class="accent">Details pulled from existing records</span></div>
         </figure>
       </div>
     </div>
   </section>
 
-  <!-- ================= TOOLS ================= -->
-  <section class="marquee" aria-label="Tools I build with">
-    <div class="container marquee-row">
-      <p class="marquee-label">Built with</p>
-      <div class="marquee-viewport">
-        <ul class="marquee-track" id="marquee">
-          <li>Power BI</li><li>Power Apps</li><li>Power Automate</li><li>SharePoint</li><li>SQL</li><li>Python</li>
-          <li>Lean Six Sigma</li><li>SAP ERP</li><li>Visio</li><li>Supabase</li><li>Lovable</li><li>Tableau</li>
-        </ul>
-      </div>
-      <button class="icon-btn motion-btn" type="button" id="motion-toggle" aria-pressed="false" aria-label="Pause animations" title="Pause or resume animations">
-        <svg class="i i-pause" aria-hidden="true"><use href="#i-pause"/></svg>
-        <svg class="i i-play" aria-hidden="true"><use href="#i-play"/></svg>
-      </button>
-    </div>
-  </section>
-
-  <!-- ================= 01 IMPACT ================= -->
-  <section class="section" id="impact" aria-labelledby="impact-title">
+  <!-- ================= 01 RESULTS ================= -->
+  <section class="section" id="results" aria-labelledby="results-title">
     <div class="container">
       <header class="section-head">
-        <p class="eyebrow"><span class="eyebrow-num">01</span>Impact</p>
-        <h2 id="impact-title">A year of delivery. <span class="serif-accent">Built, automated, shipped.</span></h2>
-        <p class="lead">Delivered as the <strong>sole transformation analyst</strong> at Prime Material Handling, across Dartmouth, Moncton &amp; Saint John.</p>
+        <p class="eyebrow"><span class="eyebrow-num">01</span>Results</p>
+        <h2 id="results-title">What I've delivered <span class="serif-accent">so far.</span></h2>
+        <p class="lead">At Prime Material Handling I'm the only transformation analyst, covering branches in Dartmouth, Moncton and Saint John. Before that I worked in operations and S&amp;OP at Aangi Advanced Composites in Ahmedabad.</p>
       </header>
 
       <div class="bento">
         <article class="card card-hover spot tile tile-xl reveal">
-          <p class="tile-kicker">Automation</p>
+          <p class="tile-kicker">Prime Material Handling, first year</p>
           <p class="stat grad-text"><span class="count" data-count="18" aria-hidden="true">18</span><span class="sr-only">18</span></p>
-          <p class="tile-label">Power Automate flows handling notifications, timestamps and sync, with zero manual updates.</p>
+          <p class="tile-label">Power Automate flows I built and ran, alongside 7 Power Apps and 6 Power BI dashboards on SharePoint.</p>
           <div class="cells cells-18" data-cells="18" aria-hidden="true"></div>
         </article>
         <article class="card card-hover spot tile reveal">
-          <p class="tile-kicker">Apps</p>
-          <p class="stat"><span class="count" data-count="7" aria-hidden="true">7</span><span class="sr-only">7</span></p>
-          <p class="tile-label">Power Apps built</p>
-          <div class="cells cells-7" data-cells="7" aria-hidden="true"></div>
+          <p class="tile-kicker">Prime Material Handling, 2026</p>
+          <p class="stat"><span class="count" data-count="5" aria-hidden="true">5</span><span class="sr-only">5</span></p>
+          <p class="tile-label">internal apps I direct: access, field, service, parts and safety</p>
+          <div class="cells cells-5" data-cells="5" aria-hidden="true"></div>
         </article>
         <article class="card card-hover spot tile reveal">
-          <p class="tile-kicker">Analytics</p>
-          <p class="stat"><span class="count" data-count="6" aria-hidden="true">6</span><span class="sr-only">6</span></p>
-          <p class="tile-label">Power BI dashboards</p>
-          <div class="minibars" data-bars="38,62,48,80,66,94" aria-hidden="true"></div>
+          <p class="tile-kicker">Adoption</p>
+          <p class="stat"><span class="count" data-count="25" aria-hidden="true">25</span><span class="sr-only">25</span></p>
+          <p class="tile-label">step-by-step guides built into the field and parts apps</p>
+          <p class="tile-note">14 for technicians, 11 for the parts team</p>
         </article>
         <article class="card card-hover spot tile reveal">
-          <p class="tile-kicker">Platform</p>
-          <p class="stat"><span class="count" data-count="4" aria-hidden="true">4</span><span class="sr-only">4</span></p>
-          <p class="tile-label">SharePoint sites (owner)</p>
-          <div class="cells cells-4" data-cells="4" aria-hidden="true"></div>
+          <p class="tile-kicker">Aangi Advanced Composites</p>
+          <p class="stat"><span aria-hidden="true">+<span class="count" data-count="18">18</span>%</span><span class="sr-only">+18%</span></p>
+          <p class="tile-label">raw-material utilization, tracked in KPI tools I built</p>
+          <p class="tile-note">2022 to 2023</p>
         </article>
         <article class="card card-hover spot tile reveal">
-          <p class="tile-kicker">Reach</p>
-          <p class="stat"><span class="count" data-count="3" aria-hidden="true">3</span><span class="sr-only">3</span></p>
-          <p class="tile-label">Branches supported</p>
-          <p class="tile-note">Dartmouth · Moncton · Saint John</p>
-        </article>
-        <article class="card tile tile-wide reveal">
-          <p class="tile-kicker">Results across roles</p>
-          <ul class="results-list">
-            <li><span class="result-num">+18%</span><span class="result-label">Raw-material utilization</span><span class="result-src">Aangi Advanced Composites</span></li>
-            <li><span class="result-num">+12%</span><span class="result-label">Automation rate</span><span class="result-src">Aangi Advanced Composites</span></li>
-            <li><span class="result-num">77<span aria-hidden="true">→</span><span class="sr-only"> to </span>90%</span><span class="result-label">Quality rate</span><span class="result-src">Paper Boat DMAIC project</span></li>
-            <li><span class="result-num">+61%</span><span class="result-label">Total profit</span><span class="result-src">Paper Boat DMAIC project</span></li>
-          </ul>
+          <p class="tile-kicker">Aangi Advanced Composites</p>
+          <p class="stat"><span aria-hidden="true">+<span class="count" data-count="12">12</span>%</span><span class="sr-only">+12%</span></p>
+          <p class="tile-label">automation rate over the same period</p>
+          <p class="tile-note">2022 to 2023</p>
         </article>
       </div>
-      <p class="footnote">Plus SOPs, Visio process maps, project plans, and first-responder support across every tool.</p>
     </div>
   </section>
 
@@ -979,123 +923,101 @@ strong { font-weight: 600; color: var(--text); }
     <div class="container">
       <header class="section-head">
         <p class="eyebrow"><span class="eyebrow-num">02</span>Services</p>
-        <h2 id="services-title">From messy process to <span class="serif-accent">measurable system.</span></h2>
-        <p class="lead">Whether you're hiring or need a focused engagement, this is where I add the most value.</p>
+        <h2 id="services-title">What you can <span class="serif-accent">hire me for.</span></h2>
+        <p class="lead">I'm open to operations management roles and to consulting projects. Most of what I do falls into these four areas.</p>
       </header>
 
       <div class="services">
         <article class="card card-hover spot service reveal">
           <span class="service-icon" aria-hidden="true"><svg class="i"><use href="#i-route"/></svg></span>
-          <h3>Process improvement</h3>
-          <p>Map how work actually flows, remove the waste, and design a future state people can follow.</p>
-          <ul class="ticks"><li>Current and future-state maps in Visio</li><li>Value stream mapping, DMAIC and root cause</li><li>ABC/XYZ, lead-time and inventory analysis</li></ul>
+          <h3>Process mapping and improvement</h3>
+          <p>I walk the process with the people who run it, map every step and handoff, and redesign the parts that cause delays, rework or double entry.</p>
+          <ul class="ticks"><li>Current and future-state maps in Visio</li><li>Lean Six Sigma: DMAIC, root cause, value stream mapping</li><li>SOPs written for the new process</li></ul>
         </article>
         <article class="card card-hover spot service reveal">
-          <span class="service-icon" aria-hidden="true"><svg class="i"><use href="#i-zap"/></svg></span>
-          <h3>Workflow automation</h3>
-          <p>Swap email chains, paper and spreadsheets for apps and flows that teams actually use.</p>
-          <ul class="ticks"><li>Power Apps and Power Automate</li><li>SharePoint and MS Lists data backbones</li><li>Access governance, licensing and onboarding</li></ul>
+          <span class="service-icon" aria-hidden="true"><svg class="i"><use href="#i-grid"/></svg></span>
+          <h3>Operations apps and automation</h3>
+          <p>I turn a mapped process into apps and automated flows: who submits, who reviews, who gets notified and what each person can see.</p>
+          <ul class="ticks"><li>Power Apps, Power Automate and SharePoint</li><li>Custom apps on Lovable and Supabase, with Microsoft sign-in</li><li>Previews, tests and release checks before each change</li></ul>
         </article>
         <article class="card card-hover spot service reveal">
           <span class="service-icon" aria-hidden="true"><svg class="i"><use href="#i-chart"/></svg></span>
-          <h3>Dashboards &amp; analytics</h3>
-          <p>Live KPIs leaders can trust, refreshed automatically with zero manual updates.</p>
-          <ul class="ticks"><li>Power BI, Tableau and Cognos</li><li>SQL, Python and Excel (Power Query)</li><li>KPI design and demand forecasting</li></ul>
+          <h3>Planning, inventory and reporting</h3>
+          <p>From my S&amp;OP work in manufacturing: matching purchasing to demand, setting stock levels, and reporting the numbers managers plan with.</p>
+          <ul class="ticks"><li>S&amp;OP, MRP and replenishment rules</li><li>ABC/XYZ and lead-time analysis</li><li>KPI dashboards in Power BI and Excel</li></ul>
         </article>
         <article class="card card-hover spot service reveal">
-          <span class="service-icon" aria-hidden="true"><svg class="i"><use href="#i-spark"/></svg></span>
-          <h3>Custom &amp; AI-assisted apps</h3>
-          <p>When off-the-shelf won't fit: custom systems on a modern, code-centric stack.</p>
-          <ul class="ticks"><li>Lovable, Supabase and GitHub</li><li>Dispatch and ERP builds</li><li>Paired with the Microsoft environment</li></ul>
+          <span class="service-icon" aria-hidden="true"><svg class="i"><use href="#i-users"/></svg></span>
+          <h3>Rollout and adoption</h3>
+          <p>I plan how a change reaches each team: guides inside the app, SOPs, training, and user access sorted before day one.</p>
+          <ul class="ticks"><li>In-app guides and SOP packs</li><li>Access, licensing and onboarding</li><li>Project plans and change management</li></ul>
         </article>
       </div>
 
-      <h3 class="steps-title">How an engagement runs</h3>
+      <h3 class="steps-title">How a project usually runs</h3>
       <ol class="steps">
-        <li class="card reveal"><span class="step-num">01</span><h4>Map</h4><p>Walk the floor, map the current state and size the waste.</p></li>
-        <li class="card reveal"><span class="step-num">02</span><h4>Design</h4><p>Define the future-state process, the KPIs and the data model.</p></li>
-        <li class="card reveal"><span class="step-num">03</span><h4>Build</h4><p>Ship apps, flows and dashboards in small, testable releases.</p></li>
-        <li class="card reveal"><span class="step-num">04</span><h4>Implement</h4><p>Roll out with SOPs, training and change management so it sticks.</p></li>
+        <li class="card reveal"><span class="step-num">01</span><h4>Map</h4><p>I sit with the people doing the work and map each step and handoff as it happens today.</p></li>
+        <li class="card reveal"><span class="step-num">02</span><h4>Fix</h4><p>We agree who acts next at each step, what each role can see, and which data already exists so nobody types it twice.</p></li>
+        <li class="card reveal"><span class="step-num">03</span><h4>Build</h4><p>The new process goes into the tools in small releases, each one previewed and tested on desktop, mobile and Teams.</p></li>
+        <li class="card reveal"><span class="step-num">04</span><h4>Roll out</h4><p>Guides and SOPs ship with each release. Afterwards I check with each team how it's working.</p></li>
       </ol>
     </div>
   </section>
 
-  <!-- ================= 03 WORK ================= -->
+  <!-- ================= 03 CASE STUDIES ================= -->
   <section class="section" id="work" aria-labelledby="work-title">
     <div class="container">
-      <header class="section-head section-head-row">
-        <div>
-          <p class="eyebrow"><span class="eyebrow-num">03</span>Selected work</p>
-          <h2 id="work-title">Efficiency, <span class="serif-accent">proven.</span></h2>
-        </div>
-        <div class="filters" role="group" aria-label="Filter projects">
-          <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
-          <button class="filter" type="button" data-filter="automation" aria-pressed="false">Automation</button>
-          <button class="filter" type="button" data-filter="data" aria-pressed="false">Data &amp; BI</button>
-          <button class="filter" type="button" data-filter="lean" aria-pressed="false">Lean &amp; process</button>
-          <button class="filter" type="button" data-filter="apps" aria-pressed="false">Custom apps</button>
-        </div>
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-num">03</span>Case studies</p>
+        <h2 id="work-title">Selected <span class="serif-accent">work.</span></h2>
       </header>
-      <p class="sr-only" id="work-status" role="status" aria-live="polite"></p>
 
-      <div class="projects" id="projects">
-        <article class="card card-hover spot project project-feature reveal" data-cat="automation lean">
-          <div class="project-top"><span class="badge badge-live">Live</span><span>Prime Material Handling</span></div>
-          <h3>Part Request System</h3>
-          <p>Owned the full lifecycle: mapped the current-state process in Visio, designed the future state, built canvas apps backed by 18 automated flows (notifications, timestamps, sync), and implemented across branches with shop-floor displays.</p>
-          <ol class="mini-steps" aria-label="Delivery stages"><li>Mapped</li><li>Designed</li><li>Built</li><li>Implemented</li></ol>
-          <ul class="tags"><li>Power Apps</li><li>Power Automate</li><li>3 branches</li></ul>
+      <div class="cases">
+        <article class="card spot case case-feature reveal">
+          <div class="case-top"><span class="badge badge-live">Live</span><span>Prime Material Handling · 2025 to now</span></div>
+          <h3>One parts quote, three teams</h3>
+          <dl class="case-body">
+            <div><dt>The problem</dt><dd>A parts quote at Prime passes through three teams: the technician on site, the service team and the parts counter. The same process has to work at all three branches.</dd></div>
+            <div><dt>What I did</dt><dd>I mapped the process in Visio and designed the new one. The first version ran on Power Apps with 18 automated flows and shop-floor displays. I then specified connected field, service and parts apps: technicians draft the quote, service reviews it, and parts takes it from there. Requests pick up the technician's branch automatically, and customer and equipment details come from existing records.</dd></div>
+            <div><dt>The result</dt><dd>The first version went live at all three branches. The current apps ship with 25 step-by-step guides, and every release is previewed, tested and checked against real data before it goes out.</dd></div>
+          </dl>
+          <ul class="tags"><li>Visio</li><li>Power Apps</li><li>Power Automate</li><li>Lovable</li><li>Supabase</li></ul>
         </article>
-        <article class="card card-hover spot project reveal" data-cat="apps">
-          <div class="project-top"><span class="badge">Built</span><span>Prime Material Handling</span></div>
-          <h3>Dispatch System</h3>
-          <p>Mapped, designed and built the field-service dispatch workflow (customer list, machine history and dispatch log), delivered on a modern code-centric stack.</p>
-          <ul class="tags"><li>Lovable</li><li>Supabase</li><li>GitHub</li></ul>
+
+        <article class="card spot case reveal">
+          <div class="case-top"><span class="badge badge-live">Live</span><span>Prime Material Handling · 2026</span></div>
+          <h3>Employee access that keeps itself up to date</h3>
+          <dl class="case-body">
+            <div><dt>The problem</dt><dd>App access ran off an employee list that had been imported by hand, so new hires were missing from the access screen.</dd></div>
+            <div><dt>What I did</dt><dd>I specified a live sync from Microsoft Entra ID, the company directory, to the apps' database. I also set Prime's standard approach to single sign-on and notifications for new apps.</dd></div>
+            <div><dt>The result</dt><dd>The sync runs every five minutes. Its first run added six employees who had been missing.</dd></div>
+          </dl>
+          <ul class="tags"><li>Microsoft Entra ID</li><li>Supabase</li><li>Single sign-on</li></ul>
         </article>
-        <article class="card card-hover spot project reveal" data-cat="data automation">
-          <div class="project-top"><span class="badge badge-live">Live</span><span>Prime Material Handling</span></div>
-          <h3>PSSR Sales Pipeline &amp; Dashboard</h3>
-          <p>Rebuilt the sales funnel list from the ground up and designed a Power BI sales dashboard, including Dock &amp; Door, with an automated daily refresh for live pipeline visibility.</p>
-          <ul class="tags"><li>Power BI</li><li>Daily auto-refresh</li><li>Zero manual updates</li></ul>
-        </article>
-        <article class="card card-hover spot project reveal" data-cat="lean">
-          <div class="project-top"><span class="badge badge-live">Live</span><span>Prime Material Handling</span></div>
-          <h3>SOP Library &amp; Process Documentation</h3>
-          <p>Authored and maintain the full SOP pack, Visio current/future-state process maps and training documentation: the change-management layer that drives adoption of every tool.</p>
-          <ul class="tags"><li>SOPs</li><li>Visio</li><li>Change management</li></ul>
-        </article>
-        <article class="card card-hover spot project reveal" data-cat="apps">
-          <div class="project-top"><span class="badge badge-progress">In progress</span><span>Prime Material Handling</span></div>
-          <h3>ERP System: AI-Assisted Build</h3>
-          <p>Architecting a custom ERP on Lovable, GitHub and Supabase, pairing AI-assisted development with the Microsoft environment, forming the next generation of the operations platform.</p>
-          <ul class="tags"><li>Lovable + Supabase</li><li>AI tools</li><li>MS environment</li></ul>
-        </article>
-        <article class="card card-hover spot project reveal" data-cat="lean">
-          <div class="project-top"><span class="badge badge-kind">Lean · DMAIC</span></div>
-          <h3>Paper Boat Production Optimization</h3>
-          <p>DMAIC Lean project using 5S, PDCA, Poka-Yoke and Value Stream Mapping to eliminate waste and rebalance the production layout.</p>
-          <div class="bars">
-            <div><div class="bar-label"><span>Quality, before</span><b>77%</b></div><div class="bar" aria-hidden="true"><i class="muted" style="--v:77%"></i></div></div>
-            <div><div class="bar-label"><span>Quality, after</span><b>90%</b></div><div class="bar" aria-hidden="true"><i style="--v:90%"></i></div></div>
-            <div><div class="bar-label"><span>Total profit</span><b>+61%</b></div><div class="bar" aria-hidden="true"><i style="--v:61%"></i></div></div>
-          </div>
-        </article>
-        <article class="card card-hover spot project reveal" data-cat="data lean">
-          <div class="project-top"><span class="badge badge-kind">Data · Change management</span><span>Nova Scotia Health</span></div>
-          <h3>Appointment Scheduling Optimization</h3>
-          <p>Nova Scotia Health initiative pairing data-driven insight with people-centered change management to attack appointment no-shows.</p>
-          <div class="bars">
-            <div><div class="bar-label"><span>No-show rate addressed</span><b>up to 30%</b></div><div class="bar" aria-hidden="true"><i style="--v:30%"></i></div></div>
-          </div>
-          <ul class="tags"><li>Healthcare</li><li>Change management</li></ul>
-        </article>
-        <article class="card card-hover spot project reveal" data-cat="data">
-          <div class="project-top"><span class="badge badge-kind">Reliability · Optimization</span></div>
-          <h3>Selective Maintenance Planning</h3>
-          <p>Data-driven reliability model (Weibull analysis with k-out-of-n logic) plus Python and Excel optimization to maximize readiness under time and budget constraints.</p>
-          <ul class="tags"><li>Python</li><li>Weibull</li><li>Optimization</li></ul>
+
+        <article class="card spot case reveal">
+          <div class="case-top"><span class="badge badge-kind">S&amp;OP</span><span>Aangi Advanced Composites · 2022 to 2023</span></div>
+          <h3>Planning and KPIs in composites manufacturing</h3>
+          <dl class="case-body">
+            <div><dt>The problem</dt><dd>Purchasing had to follow demand without stockouts or excess stock, and freight spend and delivery reliability needed work.</dd></div>
+            <div><dt>What I did</dt><dd>As operations manager and client advisor, I ran sales and operations planning, set purchasing with MRP and replenishment rules, analyzed freight and total cost of ownership in SAP, and built KPI tracking in Power BI and Excel.</dd></div>
+            <div><dt>The result</dt><dd>Raw-material utilization rose 18% and the automation rate rose 12%.</dd></div>
+          </dl>
+          <ul class="tags"><li>S&amp;OP</li><li>MRP</li><li>SAP</li><li>Power BI</li></ul>
         </article>
       </div>
+
+      <h3 class="more-title">More projects</h3>
+      <ul class="more-list">
+        <li class="reveal"><p class="more-top"><span>Prime Material Handling</span><span class="badge badge-live">Live</span></p><h4>Safety guide library</h4><p>Managers preview and publish safety guides as PDF, Word or text files, and employees download the originals.</p></li>
+        <li class="reveal"><p class="more-top"><span>Prime Material Handling</span><span class="badge badge-progress">In progress</span></p><h4>Dock &amp; Door sign-in and timecard</h4><p>Requirements for Microsoft sign-in to the Dock &amp; Door launchpad and timecard, modeled on the employee access portal.</p></li>
+        <li class="reveal"><p class="more-top"><span>Prime Material Handling</span><span class="badge">Built</span></p><h4>Field service dispatch</h4><p>Customer list, machine history and dispatch log in one workflow, built on Lovable and Supabase.</p></li>
+        <li class="reveal"><p class="more-top"><span>Prime Material Handling</span><span class="badge badge-live">Live</span></p><h4>Sales pipeline dashboard</h4><p>Rebuilt the sales funnel list and designed a Power BI dashboard, including Dock &amp; Door, that refreshes itself every day.</p></li>
+        <li class="reveal"><p class="more-top"><span>Prime Material Handling</span><span class="badge badge-live">Live</span></p><h4>SOP library</h4><p>SOPs, current and future-state process maps, and training documents for the tools I've shipped.</p></li>
+        <li class="reveal"><p class="more-top"><span>Nova Scotia Health</span><span class="badge badge-kind">Healthcare</span></p><h4>Appointment no-shows</h4><p>Data analysis paired with change management to reduce missed appointments. No-show rate addressed: up to 30%.</p></li>
+        <li class="reveal"><p class="more-top"><span>Lean project</span><span class="badge badge-kind">DMAIC</span></p><h4>Paper-boat production line</h4><p>5S, PDCA, poka-yoke and value stream mapping on a production line. Quality went from 77% to 90% and total profit rose 61%.</p></li>
+        <li class="reveal"><p class="more-top"><span>Reliability project</span><span class="badge badge-kind">Python</span></p><h4>Selective maintenance planning</h4><p>A Weibull reliability model with k-out-of-n logic, optimized in Python and Excel to keep equipment ready within time and budget limits.</p></li>
+      </ul>
     </div>
   </section>
 
@@ -1104,113 +1026,105 @@ strong { font-weight: 600; color: var(--text); }
     <div class="container exp-layout">
       <header class="section-head exp-head">
         <p class="eyebrow"><span class="eyebrow-num">04</span>Experience</p>
-        <h2 id="experience-title">Where I've <span class="serif-accent">delivered.</span></h2>
-        <p class="lead">From composites manufacturing in Ahmedabad to material handling across Atlantic Canada.</p>
+        <h2 id="experience-title">Where I've <span class="serif-accent">worked.</span></h2>
+        <p class="lead">Composites manufacturing in Ahmedabad, then material handling in Atlantic Canada, with a master's in industrial engineering in between.</p>
         <a class="btn btn-ghost" href="Jay_Raval_Resume.pdf" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download résumé<span class="sr-only">(PDF, opens in a new tab)</span></a>
       </header>
 
       <ol class="timeline" id="timeline">
         <li class="xp reveal">
           <span class="xp-node" aria-hidden="true"></span>
-          <p class="xp-when">Jun 2025<span class="to" aria-hidden="true">→</span><span class="sr-only"> to </span>Present</p>
+          <p class="xp-when">June 2025 to now</p>
           <h3 class="xp-role">Transformation Analyst</h3>
           <p class="xp-org">Prime Material Handling · Halifax, NS</p>
           <ul>
-            <li>Own the branch operations platform end-to-end: <strong>7 Power Apps, 18 flows, 6 dashboards</strong> on a SharePoint backbone serving 3 branches.</li>
-            <li>Sole developer, admin and first responder: access governance, licensing, and <strong>end-to-end technician onboarding</strong>.</li>
-            <li>Drive adoption through <strong>SOP packs, Visio process maps and change management</strong> across every tool.</li>
+            <li>I'm the only transformation analyst for three branches. I specify how work moves between field service, parts, service coordination and safety, define the apps that support it, and review each release.</li>
+            <li>Built the first platform myself: 7 Power Apps, 18 Power Automate flows and 6 Power BI dashboards on SharePoint.</li>
+            <li>Advise on app architecture and hosting, including an Azure option, and set the company's approach to single sign-on and notifications.</li>
+            <li>Handle access, licensing and onboarding, and write the SOPs, process maps and guides for each tool.</li>
           </ul>
         </li>
         <li class="xp reveal">
           <span class="xp-node" aria-hidden="true"></span>
-          <p class="xp-when">2022<span class="to" aria-hidden="true">→</span><span class="sr-only"> to </span>2023</p>
+          <p class="xp-when">2022 to 2023</p>
           <h3 class="xp-role">Operations Manager &amp; Client Advisor (S&amp;OP)</h3>
           <p class="xp-org">Aangi Advanced Composites · Ahmedabad</p>
           <ul>
-            <li>Built Power BI and Excel KPI tooling: <strong>raw-material utilization +18%</strong>, automation rate <strong>+12%</strong>.</li>
-            <li>Ran freight/TCO analysis in SAP-supported workflows to improve delivery reliability and cut logistics spend.</li>
-            <li>Aligned procurement with demand using MRP and replenishment logic, avoiding stockouts and excess holding.</li>
+            <li>Ran S&amp;OP, setting purchasing against demand with MRP and replenishment rules to avoid both stockouts and excess stock.</li>
+            <li>Built KPI tracking in Power BI and Excel. Raw-material utilization rose 18% and the automation rate 12%.</li>
+            <li>Analyzed freight and total cost of ownership in SAP-supported workflows to improve delivery reliability and cut logistics spend.</li>
           </ul>
         </li>
         <li class="xp reveal">
           <span class="xp-node" aria-hidden="true"></span>
-          <p class="xp-when">2021<span class="to" aria-hidden="true">→</span><span class="sr-only"> to </span>2022</p>
+          <p class="xp-when">2021 to 2022</p>
           <h3 class="xp-role">Process Improvement Engineer</h3>
           <p class="xp-org">Aangi Advanced Composites · Ahmedabad</p>
           <ul>
-            <li>Led root-cause and gap analysis to clear supply-chain bottlenecks.</li>
-            <li>Applied ABC/XYZ classification and lead-time analysis to optimize inventory and safety-stock levels.</li>
+            <li>Led root-cause and gap analysis on supply-chain bottlenecks.</li>
+            <li>Set inventory and safety-stock levels using ABC/XYZ classification and lead-time analysis.</li>
           </ul>
         </li>
       </ol>
     </div>
   </section>
 
-  <!-- ================= 05 CAPABILITIES ================= -->
-  <section class="section" id="capabilities" aria-labelledby="capabilities-title">
+  <!-- ================= 05 EDUCATION ================= -->
+  <section class="section" id="education" aria-labelledby="education-title">
     <div class="container">
       <header class="section-head">
-        <p class="eyebrow"><span class="eyebrow-num">05</span>Capabilities</p>
-        <h2 id="capabilities-title">Skills, tools <span class="serif-accent">&amp; credentials.</span></h2>
+        <p class="eyebrow"><span class="eyebrow-num">05</span>Education</p>
+        <h2 id="education-title">Engineering degrees, <span class="serif-accent">and an MBA underway.</span></h2>
+        <p class="lead">I'm doing the MBA part time, alongside my job at Prime.</p>
       </header>
-      <div class="cap-grid">
-        <article class="card cap-card reveal">
-          <h3><span class="fi" aria-hidden="true"><svg class="i"><use href="#i-route"/></svg></span>Transformation &amp; improvement</h3>
-          <ul class="chips"><li>Lean Six Sigma (Green Belt)</li><li>DMAIC &amp; root cause analysis</li><li>Value stream mapping</li><li>Process mapping (Visio)</li><li>Change management</li><li>S&amp;OP · Continuous improvement</li></ul>
-        </article>
-        <article class="card cap-card reveal">
-          <h3><span class="fi" aria-hidden="true"><svg class="i"><use href="#i-chart"/></svg></span>Data &amp; BI</h3>
-          <ul class="chips"><li>Power BI · Tableau · Cognos</li><li>SQL · Python · R</li><li>Excel (Power Query, VBA, Solver)</li><li>KPI reporting &amp; dashboards</li><li>Predictive analytics</li><li>Demand forecasting</li></ul>
-        </article>
-        <article class="card cap-card reveal">
-          <h3><span class="fi" aria-hidden="true"><svg class="i"><use href="#i-grid"/></svg></span>Platforms &amp; build</h3>
-          <ul class="chips"><li>Power Apps · Power Automate</li><li>SharePoint (site owner)</li><li>Lovable · Supabase · GitHub</li><li>SAP ERP (MM/TM/ECC) · NetSuite</li><li>MS Project · Primavera P6</li><li>Agile methodology</li></ul>
-        </article>
+      <div class="edu-grid">
+        <div class="card bg-col reveal">
+          <h3 class="col-title"><span class="fi" aria-hidden="true"><svg class="i"><use href="#i-cap"/></svg></span>Degrees</h3>
+          <ol class="entries">
+            <li class="entry-now"><p class="entry-when">2025 to 2027 <span class="entry-flag">Part-time, in progress</span></p><h4>MBA, Business Management</h4><p>NMIMS (Narsee Monjee Institute of Management Studies)</p></li>
+            <li><p class="entry-when">2023 to 2025</p><h4>Master of Engineering, Industrial Engineering</h4><p>Dalhousie University, Halifax</p></li>
+            <li><p class="entry-when">2017 to 2021</p><h4>Bachelor of Engineering, Mechanical Engineering</h4><p>Gujarat Technological University · Ranked 151 of 31,163</p></li>
+          </ol>
+        </div>
+        <div class="card bg-col reveal">
+          <h3 class="col-title"><span class="fi" aria-hidden="true"><svg class="i"><use href="#i-badge"/></svg></span>Certifications</h3>
+          <ul class="cert-list">
+            <li>Lean Six Sigma Green Belt</li>
+            <li>ISO 9001:2015 Lead Auditor</li>
+            <li class="cert-pending">PMP <em>In progress</em></li>
+            <li>Power BI for Data Analysts, Microsoft</li>
+            <li>Quality Management Foundations</li>
+            <li>MySQL Essential Training</li>
+            <li>AutoCAD and Fusion 360, Autodesk</li>
+          </ul>
+        </div>
       </div>
-      <div class="card certs reveal">
-        <h3>Certifications</h3>
-        <ul class="cert-list">
-          <li><svg class="i" aria-hidden="true"><use href="#i-badge"/></svg>Lean Six Sigma Green Belt</li>
-          <li><svg class="i" aria-hidden="true"><use href="#i-badge"/></svg>ISO 9001:2015 Lead Auditor</li>
-          <li><svg class="i" aria-hidden="true"><use href="#i-badge"/></svg>Power BI for Data Analysts, Microsoft</li>
-          <li><svg class="i" aria-hidden="true"><use href="#i-badge"/></svg>Quality Management Foundations</li>
-          <li><svg class="i" aria-hidden="true"><use href="#i-badge"/></svg>MySQL Essential Training</li>
-          <li><svg class="i" aria-hidden="true"><use href="#i-badge"/></svg>AutoCAD &amp; Fusion 360, Autodesk</li>
-          <li class="cert-pending"><svg class="i" aria-hidden="true"><use href="#i-badge"/></svg>PMP <em>In progress</em></li>
-        </ul>
+      <div class="card tools-card reveal">
+        <div>
+          <h3>Methods</h3>
+          <ul class="chips"><li>Lean Six Sigma (DMAIC)</li><li>Root cause analysis</li><li>Value stream mapping</li><li>Process mapping in Visio</li><li>S&amp;OP and MRP</li><li>ABC/XYZ inventory analysis</li><li>Demand forecasting</li><li>Change management</li><li>Agile</li></ul>
+        </div>
+        <div>
+          <h3>Tools</h3>
+          <ul class="chips"><li>Power BI</li><li>Power Apps</li><li>Power Automate</li><li>SharePoint</li><li>Microsoft Entra ID</li><li>Excel (Power Query, VBA, Solver)</li><li>SQL</li><li>Python</li><li>R</li><li>Tableau</li><li>Cognos</li><li>SAP ERP (MM, TM, ECC)</li><li>NetSuite</li><li>MS Project</li><li>Primavera P6</li><li>Lovable</li><li>Supabase</li><li>GitHub</li><li>ChatGPT and Codex</li></ul>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= 06 BACKGROUND ================= -->
-  <section class="section section-alt" id="background" aria-labelledby="background-title">
+  <!-- ================= 06 COMMUNITY ================= -->
+  <section class="section section-alt" id="community" aria-labelledby="community-title">
     <div class="container">
       <header class="section-head">
-        <p class="eyebrow"><span class="eyebrow-num">06</span>Background</p>
-        <h2 id="background-title">Education <span class="serif-accent">&amp; community.</span></h2>
+        <p class="eyebrow"><span class="eyebrow-num">06</span>Community</p>
+        <h2 id="community-title">Outside <span class="serif-accent">the day job.</span></h2>
       </header>
-      <div class="bg-grid">
-        <div class="card bg-col reveal">
-          <h3 class="col-title"><span class="fi" aria-hidden="true"><svg class="i"><use href="#i-cap"/></svg></span>Education</h3>
-          <ol class="entries">
-            <li><p class="entry-when">2025<span class="to" aria-hidden="true">→</span><span class="sr-only"> to </span>2027 · In progress</p><h4>MBA, Business Management</h4><p>NMIMS (Narsee Monjee Institute of Management Studies)</p></li>
-            <li><p class="entry-when">2023<span class="to" aria-hidden="true">→</span><span class="sr-only"> to </span>2025</p><h4>Master of Engineering, Industrial Engineering</h4><p>Dalhousie University · Halifax, NS</p></li>
-            <li><p class="entry-when">2017<span class="to" aria-hidden="true">→</span><span class="sr-only"> to </span>2021</p><h4>Bachelor of Engineering, Mechanical Engineering</h4><p>Gujarat Technological University · Ranked 151 of 31,163</p></li>
-          </ol>
-        </div>
-        <div class="card bg-col reveal">
-          <h3 class="col-title"><span class="fi" aria-hidden="true"><svg class="i"><use href="#i-users"/></svg></span>Community</h3>
-          <ol class="entries">
-            <li><p class="entry-when">2026</p><h4>Event Volunteer · SailGP Canada</h4><p>Supported event operations at the Canada Sail Grand Prix in Halifax.</p></li>
-            <li><p class="entry-when">Aug 2024<span class="to" aria-hidden="true">→</span><span class="sr-only"> to </span>Jul 2025</p><h4>Volunteer of Administration · PMI Nova Scotia Chapter</h4><p>Managed chapter communications and documentation; supported event logistics and member engagement.</p></li>
-            <li><p class="entry-when">2024</p><h4>Volunteer · Designing Productivity Conference</h4><p>Dalhousie University · Event coordination, speaker management and networking facilitation.</p></li>
-          </ol>
-          <div class="beyond">
-            <h3>Off the clock</h3>
-            <ul class="chips"><li>Hiking</li><li>Swimming</li><li>Chess</li><li>Squash</li></ul>
-          </div>
-        </div>
-      </div>
+      <ol class="community-list">
+        <li class="card reveal"><p class="entry-when">2026</p><h3>Event volunteer</h3><p class="org">SailGP Canada</p><p>Event operations at the Canada Sail Grand Prix in Halifax.</p></li>
+        <li class="card reveal"><p class="entry-when">Aug 2024 to Jul 2025</p><h3>Volunteer of Administration</h3><p class="org">PMI Nova Scotia Chapter</p><p>Managed chapter communications and documentation, and helped with event logistics and member engagement.</p></li>
+        <li class="card reveal"><p class="entry-when">2024</p><h3>Volunteer</h3><p class="org">Designing Productivity Conference, Dalhousie University</p><p>Event coordination, speaker management and networking.</p></li>
+      </ol>
+      <p class="offclock">Off the clock I hike, swim, and play chess and squash.</p>
     </div>
   </section>
 
@@ -1221,8 +1135,8 @@ strong { font-weight: 600; color: var(--text); }
         <div class="hero-grid" aria-hidden="true"></div>
         <div class="contact-glow" aria-hidden="true"></div>
         <p class="eyebrow"><span class="eyebrow-num">07</span>Contact</p>
-        <h2 id="contact-title" class="contact-title">Let's build something <span class="serif-accent">efficient.</span></h2>
-        <p class="lead">Open to transformation, process improvement and operations analytics roles, collaborations and consulting projects.</p>
+        <h2 id="contact-title" class="contact-title">Have a process that <span class="serif-accent">needs fixing?</span></h2>
+        <p class="lead">I'm open to operations management roles and to consulting projects. Tell me about the role, or the problem you're working on.</p>
         <div class="contact-actions">
           <a class="btn btn-primary btn-lg" href="mailto:jay.raval@dal.ca"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg>jay.raval@dal.ca</a>
           <button class="btn btn-ghost btn-lg" type="button" data-copy="jay.raval@dal.ca"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copy email</button>
@@ -1240,7 +1154,7 @@ strong { font-weight: 600; color: var(--text); }
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <p>© <span id="year">2026</span> Jay Raval · Transformation Analyst &amp; Industrial Engineer · Halifax, NS</p>
+    <p>© <span id="year">2026</span> Jay Raval · Operations and transformation · Halifax, NS</p>
     <p>Set in Geist &amp; Instrument Serif · <a href="#main">Back to top</a></p>
   </div>
 </footer>
@@ -1264,11 +1178,11 @@ strong { font-weight: 600; color: var(--text); }
     <button class="icon-btn" type="button" id="close-menu" aria-label="Close menu"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
   <nav class="sheet-nav" aria-label="Mobile">
-    <a href="#impact">Impact <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    <a href="#results">Results <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     <a href="#services">Services <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     <a href="#work">Work <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     <a href="#experience">Experience <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-    <a href="#capabilities">Capabilities <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    <a href="#education">Education <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     <a href="#contact">Contact <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
   </nav>
   <div class="sheet-foot">
@@ -1351,15 +1265,6 @@ strong { font-weight: 600; color: var(--text); }
       const c = document.createElement('i'); c.style.setProperty('--i', i); el.appendChild(c);
     }
   });
-  $$('[data-bars]').forEach(el => {
-    el.dataset.bars.split(',').forEach((h, i) => {
-      const b = document.createElement('i'); b.style.setProperty('--h', h + '%'); b.style.setProperty('--i', i); el.appendChild(b);
-    });
-  });
-  const track = $('#marquee');
-  if (track) Array.from(track.children).forEach(li => {
-    const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); track.appendChild(c);
-  });
 
   /* ---------- Reveal on scroll (staggered within each group) ---------- */
   const reveals = $$('.reveal');
@@ -1397,22 +1302,6 @@ strong { font-weight: 600; color: var(--text); }
     if (motionOn() && r.top > innerHeight) el.textContent = '0';
     cio.observe(el);
   });
-
-  /* ---------- Hero word rotator ---------- */
-  const words = $$('.rotator-word');
-  let wi = 0, rotTimer = null;
-  function rotate() {
-    if (document.hidden) return;
-    const cur = words[wi]; wi = (wi + 1) % words.length; const nxt = words[wi];
-    cur.classList.remove('is-active'); cur.classList.add('is-leaving');
-    nxt.classList.remove('is-leaving'); nxt.classList.add('is-active');
-    setTimeout(() => cur.classList.remove('is-leaving'), 650);
-  }
-  function setRotator(on) {
-    clearInterval(rotTimer);
-    rotTimer = on && words.length > 1 ? setInterval(rotate, 2800) : null;
-  }
-  motionListeners.push(setRotator);
 
   /* ---------- Local time in Halifax ---------- */
   const timeEl = $('#local-time');
@@ -1458,7 +1347,7 @@ strong { font-weight: 600; color: var(--text); }
     const id = '#' + en.target.id;
     navLinks.forEach(a => a.getAttribute('href') === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  $$('main > section').forEach(s => spy.observe(s));      // hero/marquee have no nav link, so they clear it
+  $$('main > section').forEach(s => spy.observe(s));      // sections without a nav link clear the highlight
 
   /* ---------- Pointer spotlight on cards ---------- */
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -1470,29 +1359,6 @@ strong { font-weight: 600; color: var(--text); }
       el.style.setProperty('--my', (e.clientY - r.top) + 'px');
     }, { passive: true });
   }
-
-  /* ---------- Project filters (View Transitions when available) ---------- */
-  const filterBtns = $$('.filter');
-  const projects = $$('.project');
-  const workStatus = $('#work-status');
-  function applyFilter(f, label) {
-    filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
-    const update = () => {
-      let n = 0;
-      projects.forEach(p => {
-        const show = f === 'all' || p.dataset.cat.split(' ').includes(f);
-        p.hidden = !show;
-        if (show) { n++; p.classList.add('is-in'); }
-      });
-      workStatus.textContent = `Showing ${n} of ${projects.length} projects` + (f === 'all' ? '' : ` in ${label}`);
-    };
-    if (document.startViewTransition && motionOn()) {
-      projects.forEach((p, i) => { p.style.viewTransitionName = 'project-' + i; });
-      const vt = document.startViewTransition(update);
-      vt.finished.finally(() => projects.forEach(p => { p.style.viewTransitionName = ''; }));
-    } else update();
-  }
-  filterBtns.forEach(b => b.addEventListener('click', () => applyFilter(b.dataset.filter, b.textContent.trim())));
 
   /* ---------- Clipboard + toast ---------- */
   const toast = $('#toast');
@@ -1531,12 +1397,12 @@ strong { font-weight: 600; color: var(--text); }
   const palette = $('#palette'), pInput = $('#palette-input'), pList = $('#palette-list'), pEmpty = $('#palette-empty');
   const openTab = url => window.open(url, '_blank', 'noopener');
   const commands = [
-    { label: 'Impact', hint: 'Section', icon: 'i-chart', keys: 'stats numbers results', run: () => goTo('impact') },
-    { label: 'Services', hint: 'Section', icon: 'i-layers', keys: 'consulting hire engagement', run: () => goTo('services') },
-    { label: 'Selected work', hint: 'Section', icon: 'i-grid', keys: 'projects portfolio case studies', run: () => goTo('work') },
+    { label: 'Results', hint: 'Section', icon: 'i-chart', keys: 'impact stats numbers', run: () => goTo('results') },
+    { label: 'Services', hint: 'Section', icon: 'i-layers', keys: 'consulting hire management roles', run: () => goTo('services') },
+    { label: 'Case studies', hint: 'Section', icon: 'i-grid', keys: 'work projects portfolio', run: () => goTo('work') },
     { label: 'Experience', hint: 'Section', icon: 'i-route', keys: 'jobs timeline career', run: () => goTo('experience') },
-    { label: 'Capabilities', hint: 'Section', icon: 'i-badge', keys: 'skills tools certifications', run: () => goTo('capabilities') },
-    { label: 'Background', hint: 'Section', icon: 'i-cap', keys: 'education volunteering community', run: () => goTo('background') },
+    { label: 'Education', hint: 'Section', icon: 'i-cap', keys: 'mba degrees certifications skills tools', run: () => goTo('education') },
+    { label: 'Community', hint: 'Section', icon: 'i-users', keys: 'volunteering pmi', run: () => goTo('community') },
     { label: 'Contact', hint: 'Section', icon: 'i-mail', keys: 'email phone hire', run: () => goTo('contact') },
     { label: 'Copy email address', hint: 'Action', icon: 'i-copy', keys: 'mail clipboard', run: () => copyText(EMAIL) },
     { label: () => root.dataset.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme', hint: 'Action', icon: 'i-moon', keys: 'theme dark light mode', run: () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark') },
