@@ -364,12 +364,32 @@ strong { font-weight: 600; color: var(--text); }
   animation: wire .8s linear infinite;
 }
 @keyframes wire { to { background-position: 0 8px; } }
+.fork { width: 100%; height: 36px; overflow: visible; }
+.fork path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; animation: dash .8s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -8; } }
+.flow-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.flow-pair .flow-node { width: 100%; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px; }
+
+/* Diagram switcher: four diagrams stacked in one cell, so the card keeps one height */
+.diagrams .console-head { padding: 6px 6px 10px 12px; }
+.diagrams .motion-btn { margin-left: auto; min-width: 34px; height: 34px; padding: 0; }
+.dg-tabs { display: flex; gap: 4px; margin: 12px 4px 0; padding: 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); }
+.dg-tab {
+  flex: 1; height: 32px; padding: 0 8px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--text-2); font-size: .8125rem; font-weight: 600; cursor: pointer;
+  transition: background-color .2s, color .2s;
+}
+.dg-tab:hover { color: var(--text); background: var(--surface-2); }
+.dg-tab[aria-selected="true"] { background: var(--btn-bg); color: var(--btn-fg); }
+.dg-panels { display: grid; }
+.dg-panel { grid-area: 1 / 1; display: flex; flex-direction: column; transition: opacity .5s var(--ease-out), translate .5s var(--ease-out); }
+.dg-panel:not(.is-active) { visibility: hidden; opacity: 0; translate: 0 10px; pointer-events: none; }
+.dg-panel .console-foot { margin-top: auto; }
+
 /* Handoff diagram: one quote moving through three teams, one step lit at a time */
-.handoff .console-head { padding: 6px 6px 10px 12px; }
-.handoff .motion-btn { margin-left: auto; min-width: 34px; height: 34px; padding: 0; }
-.handoff .flow { align-items: stretch; padding: 22px 16px 18px; }
-.handoff .flow-node { width: 100%; padding: 12px 12px 12px 10px; }
-.handoff .wire { margin-left: 28px; height: 22px; }
+.dg-handoff .flow { align-items: stretch; padding: 22px 16px 18px; }
+.dg-handoff .flow-node { width: 100%; padding: 12px 12px 12px 10px; }
+.dg-handoff .wire { margin-left: 28px; height: 22px; }
 .hs-text { flex: 1; min-width: 0; }
 .hs-app {
   flex: none; padding: 3px 9px; border-radius: var(--radius-pill);
@@ -789,6 +809,10 @@ strong { font-weight: 600; color: var(--text); }
   <symbol id="i-badge" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/></symbol>
   <symbol id="i-truck" viewBox="0 0 24 24"><rect x="2.5" y="6" width="11" height="9.5" rx="1.5"/><path d="M13.5 9.5h4l3 3.5v2.5h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
   <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="m9 12.5 2 2 4-4"/></symbol>
+  <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.5"/><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8v8M18 10.5c0 4.5-6 3.5-10.4 6.6"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="m11 12.5 8.5-8.5M15.5 8l2.5 2.5M13.5 10l1.8 1.8"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="7" rx="1.8"/><rect x="3.5" y="13" width="17" height="7" rx="1.8"/><path d="M7.5 7.5h.01M7.5 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></symbol>
 </svg>
 
@@ -851,24 +875,85 @@ strong { font-weight: 600; color: var(--text); }
       </div>
 
       <div class="hero-visual">
-        <figure class="console handoff spot" aria-labelledby="handoff-cap">
+        <figure class="console diagrams spot" aria-label="Systems I've built at Prime Material Handling">
           <div class="console-head">
             <span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="console-title" aria-hidden="true">One quote, three teams</span>
+            <span class="console-title" id="dg-title" aria-hidden="true">operations platform</span>
             <button class="icon-btn motion-btn" type="button" id="motion-toggle" aria-pressed="false" aria-label="Pause animations" title="Pause or resume animations">
               <svg class="i i-pause" aria-hidden="true"><use href="#i-pause"/></svg>
               <svg class="i i-play" aria-hidden="true"><use href="#i-play"/></svg>
             </button>
           </div>
-          <figcaption id="handoff-cap" class="sr-only">A quote handoff I redesigned at Prime Material Handling: the field technician drafts the quote in the field app, the service team reviews it in the service app, and the parts team orders the parts in the parts app. Customer, equipment and branch details come from existing records.</figcaption>
-          <div class="flow" aria-hidden="true">
-            <div class="flow-node hs" style="--n:0"><span class="fi"><svg class="i"><use href="#i-truck"/></svg></span><span class="hs-text"><b>Field technician</b><small>Drafts the quote on site</small></span><span class="hs-app">Field app</span></div>
-            <span class="wire"></span>
-            <div class="flow-node hs is-now" style="--n:1"><span class="fi"><svg class="i"><use href="#i-clipboard"/></svg></span><span class="hs-text"><b>Service team</b><small>Reviews the quote</small></span><span class="hs-app">Service app</span></div>
-            <span class="wire"></span>
-            <div class="flow-node hs" style="--n:2"><span class="fi"><svg class="i"><use href="#i-box"/></svg></span><span class="hs-text"><b>Parts team</b><small>Orders the parts</small></span><span class="hs-app">Parts app</span></div>
+          <div class="dg-tabs" role="tablist" aria-label="Diagrams">
+            <button class="dg-tab" type="button" role="tab" id="dt-1" aria-controls="dp-1" aria-selected="true">Year one</button>
+            <button class="dg-tab" type="button" role="tab" id="dt-2" aria-controls="dp-2" aria-selected="false" tabindex="-1">Apps</button>
+            <button class="dg-tab" type="button" role="tab" id="dt-3" aria-controls="dp-3" aria-selected="false" tabindex="-1">Data</button>
+            <button class="dg-tab" type="button" role="tab" id="dt-4" aria-controls="dp-4" aria-selected="false" tabindex="-1">Handoff</button>
           </div>
-          <div class="console-foot" aria-hidden="true"><span>Prime Material Handling</span><span class="accent">Details pulled from existing records</span></div>
+          <div class="dg-panels">
+            <div class="dg-panel is-active" id="dp-1" role="tabpanel" aria-labelledby="dt-1" data-title="operations platform">
+              <p class="sr-only">My first year at Prime: shop-floor data in MS Lists feeds a SharePoint backbone, 18 Power Automate flows move it, and it lands in 7 Power Apps for technicians and 6 Power BI dashboards for leaders.</p>
+              <div class="flow" aria-hidden="true">
+                <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-list"/></svg></span><span><b>MS Lists</b><small>Shop-floor data</small></span></div>
+                <span class="wire"></span>
+                <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-layers"/></svg></span><span><b>SharePoint</b><small>Connected backbone</small></span></div>
+                <span class="wire"></span>
+                <div class="flow-node is-hot"><span class="fi"><svg class="i"><use href="#i-zap"/></svg></span><span><b>Power Automate</b><small>18 flows</small></span></div>
+                <svg class="fork" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M100 0v10q0 8-8 8H58q-8 0-8 8v10"/><path d="M100 0v10q0 8 8 8h34q8 0 8 8v10"/></svg>
+                <div class="flow-pair">
+                  <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-grid"/></svg></span><span><b>Power Apps</b><small>7 apps · technicians</small></span></div>
+                  <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-chart"/></svg></span><span><b>Power BI</b><small>6 dashboards · leaders</small></span></div>
+                </div>
+              </div>
+              <div class="console-foot" aria-hidden="true"><span>Lists → SharePoint → Automate → Apps &amp; BI</span><span class="accent">Zero manual updates</span></div>
+            </div>
+
+            <div class="dg-panel" id="dp-2" role="tabpanel" aria-labelledby="dt-2" data-title="prime apps">
+              <p class="sr-only">The Prime app suite today: built with Lovable and Codex, kept in GitHub with previews and releases, and running as field, service, parts and safety apps on a Supabase database, with Microsoft Entra sign-in.</p>
+              <div class="flow" aria-hidden="true">
+                <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-spark"/></svg></span><span><b>Lovable + Codex</b><small>AI-assisted build</small></span></div>
+                <span class="wire"></span>
+                <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-git"/></svg></span><span><b>GitHub</b><small>Code, previews, releases</small></span></div>
+                <span class="wire"></span>
+                <div class="flow-node is-hot"><span class="fi"><svg class="i"><use href="#i-grid"/></svg></span><span><b>Prime apps</b><small>Field · service · parts · safety</small></span></div>
+                <svg class="fork" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M100 0v10q0 8-8 8H58q-8 0-8 8v10"/><path d="M100 0v10q0 8 8 8h34q8 0 8 8v10"/></svg>
+                <div class="flow-pair">
+                  <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-database"/></svg></span><span><b>Supabase</b><small>App database</small></span></div>
+                  <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-key"/></svg></span><span><b>Microsoft Entra</b><small>Sign-in · staff sync</small></span></div>
+                </div>
+              </div>
+              <div class="console-foot" aria-hidden="true"><span>5 apps, one sign-in</span><span class="accent">Every release previewed and tested</span></div>
+            </div>
+
+            <div class="dg-panel" id="dp-3" role="tabpanel" aria-labelledby="dt-3" data-title="data backbone">
+              <p class="sr-only">Where the data comes from: customer, site and equipment records in the EBS ERP are pulled with SQL into the Supabase database, which the field app uses for customer and equipment lookup and the parts app uses for branch and purchase-order details.</p>
+              <div class="flow" aria-hidden="true">
+                <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-server"/></svg></span><span><b>EBS ERP</b><small>Customers, sites, equipment</small></span></div>
+                <span class="wire"></span>
+                <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-code"/></svg></span><span><b>SQL</b><small>Extracts and queries</small></span></div>
+                <span class="wire"></span>
+                <div class="flow-node is-hot"><span class="fi"><svg class="i"><use href="#i-database"/></svg></span><span><b>Supabase</b><small>Synced app data</small></span></div>
+                <svg class="fork" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M100 0v10q0 8-8 8H58q-8 0-8 8v10"/><path d="M100 0v10q0 8 8 8h34q8 0 8 8v10"/></svg>
+                <div class="flow-pair">
+                  <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-truck"/></svg></span><span><b>Field app</b><small>Customer and equipment lookup</small></span></div>
+                  <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-box"/></svg></span><span><b>Parts app</b><small>Branch and PO details</small></span></div>
+                </div>
+              </div>
+              <div class="console-foot" aria-hidden="true"><span>ERP → SQL → Supabase → apps</span><span class="accent">No re-typing customer data</span></div>
+            </div>
+
+            <div class="dg-panel dg-handoff" id="dp-4" role="tabpanel" aria-labelledby="dt-4" data-title="one quote, three teams">
+              <p class="sr-only">A quote handoff I redesigned: the field technician drafts the quote in the field app, the service team reviews it in the service app, and the parts team orders the parts in the parts app.</p>
+              <div class="flow" aria-hidden="true">
+                <div class="flow-node hs" style="--n:0"><span class="fi"><svg class="i"><use href="#i-truck"/></svg></span><span class="hs-text"><b>Field technician</b><small>Drafts the quote on site</small></span><span class="hs-app">Field app</span></div>
+                <span class="wire"></span>
+                <div class="flow-node hs is-now" style="--n:1"><span class="fi"><svg class="i"><use href="#i-clipboard"/></svg></span><span class="hs-text"><b>Service team</b><small>Reviews the quote</small></span><span class="hs-app">Service app</span></div>
+                <span class="wire"></span>
+                <div class="flow-node hs" style="--n:2"><span class="fi"><svg class="i"><use href="#i-box"/></svg></span><span class="hs-text"><b>Parts team</b><small>Orders the parts</small></span><span class="hs-app">Parts app</span></div>
+              </div>
+              <div class="console-foot" aria-hidden="true"><span>Prime Material Handling</span><span class="accent">Details pulled from existing records</span></div>
+            </div>
+          </div>
         </figure>
       </div>
     </div>
@@ -1302,6 +1387,32 @@ strong { font-weight: 600; color: var(--text); }
     if (motionOn() && r.top > innerHeight) el.textContent = '0';
     cio.observe(el);
   });
+
+  /* ---------- Hero diagrams: tabs (arrow keys), auto-advance while motion is on ---------- */
+  const dgFigure = $('.diagrams'), dgTabs = $$('.dg-tab'), dgPanels = $$('.dg-panel'), dgTitle = $('#dg-title');
+  let dgIndex = 0, dgTimer = null, dgHeld = false;
+  function showDiagram(i, focus) {
+    dgIndex = (i + dgTabs.length) % dgTabs.length;
+    dgTabs.forEach((t, k) => { const on = k === dgIndex; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    dgPanels.forEach((p, k) => p.classList.toggle('is-active', k === dgIndex));
+    if (dgTitle) dgTitle.textContent = dgPanels[dgIndex].dataset.title;
+    if (focus) dgTabs[dgIndex].focus();
+  }
+  dgTabs.forEach((t, k) => {
+    t.addEventListener('click', () => { dgHeld = true; showDiagram(k); });
+    t.addEventListener('keydown', e => {
+      const move = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (move) { e.preventDefault(); dgHeld = true; showDiagram(dgIndex + move, true); }
+      else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); dgHeld = true; showDiagram(e.key === 'Home' ? 0 : dgTabs.length - 1, true); }
+    });
+  });
+  function setDiagramTimer(on) {
+    clearInterval(dgTimer);
+    dgTimer = on && dgTabs.length ? setInterval(() => {
+      if (!dgHeld && !document.hidden && !dgFigure.matches(':hover, :focus-within')) showDiagram(dgIndex + 1);
+    }, 7000) : null;
+  }
+  motionListeners.push(setDiagramTimer);
 
   /* ---------- Local time in Halifax ---------- */
   const timeEl = $('#local-time');
