@@ -668,6 +668,63 @@ strong { font-weight: 600; color: var(--text); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips li { padding: 6px 12px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--bg); font-size: .875rem; color: var(--text-2); }
 
+/* ---------- Clickable terms, logos and the explainer popover ---------- */
+.term {
+  display: inline-flex; align-items: center; gap: 7px; max-width: 100%;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  border-radius: 6px;
+}
+.term-label { text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent); text-underline-offset: 3px; }
+.term:hover .term-label, .term[aria-expanded="true"] .term-label { color: var(--accent-ink); text-decoration-style: solid; }
+.chips li:has(> .term), .tags li:has(> .term) { padding: 0; }
+.chips .lm, .tags .lm { width: 1.7em; height: 1.7em; }
+.chips .term { padding: 4px 12px 4px 5px; border-radius: var(--radius-pill); }
+.tags .term { padding: 3px 11px 3px 4px; border-radius: var(--radius-pill); }
+.chips li:has(> .term:hover), .chips li:has(> .term[aria-expanded="true"]) { border-color: var(--accent); }
+.chips .term-label, .tags .term-label, .badge .term-label { text-decoration: none; }
+.badge .term { gap: 0; }
+.lm {
+  display: inline-grid; place-items: center; flex: none; width: 1.45em; height: 1.45em; border-radius: 6px; overflow: hidden;
+  background: var(--accent-soft); color: var(--accent-ink); font-size: .68em; font-weight: 700; letter-spacing: -.01em; line-height: 1;
+}
+.lm-3 { font-size: .54em; letter-spacing: -.03em; }
+.lm-lg.lm-3 { font-size: .8rem; }
+.lm img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lm.has-img { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); padding: 1px; }
+.lm-lg { width: 44px; height: 44px; border-radius: 12px; font-size: .95rem; }
+.lm-lg.has-img { padding: 6px; }
+.lm-wide { display: inline-flex; align-items: center; flex: none; height: 1.6em; padding: 3px 7px; border-radius: 6px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); }
+.lm-wide img { display: block; height: 100%; width: auto; }
+.lm-wide.is-dark { background: #1C1917; box-shadow: none; }
+.lm-wide-lg { height: 46px; padding: 9px 12px; border-radius: 10px; }
+.tp-head:has(.lm-wide) { flex-direction: column; align-items: flex-start; gap: 14px; }
+.fi-logo { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); }
+.fi-logo img { width: 22px; height: 22px; }
+.xp-org .term, .entries .term, .community-list .term { font-weight: 600; color: var(--text); }
+.xp-org .lm, .entries .lm, .community-list .lm { width: 1.6em; height: 1.6em; }
+
+.term-pop {
+  position: fixed; inset: auto; margin: 0; z-index: 80;
+  width: min(360px, calc(100vw - 24px)); padding: 18px 20px 20px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg);
+  opacity: 0; translate: 0 6px; transition: opacity .18s ease, translate .22s var(--ease-out), overlay .22s allow-discrete, display .22s allow-discrete;
+}
+.term-pop:popover-open { opacity: 1; translate: 0 0; }
+@starting-style { .term-pop:popover-open { opacity: 0; translate: 0 6px; } }
+.tp-head { display: flex; align-items: center; gap: 12px; padding-right: 28px; }
+.tp-kind { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); }
+.tp-title { margin-top: 2px; font-size: 1.0625rem; font-weight: 650; line-height: 1.25; }
+.tp-body { margin-top: 12px; color: var(--text-2); font-size: .9375rem; line-height: 1.55; }
+.tp-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; color: var(--accent-ink); font-size: .875rem; font-weight: 600; }
+.tp-link[hidden] { display: none; }
+.tp-link:hover { text-decoration: underline; }
+.tp-close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; }
+@media (max-width: 680px) {
+  .term-pop { left: 12px !important; right: 12px; top: auto !important; bottom: 12px; width: auto; }
+}
+:root[data-motion="off"] .term-pop { transition: none; }
+
 /* ---------- Community ---------- */
 .community-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .community-list li { display: grid; gap: 4px; align-content: start; padding: 28px; }
@@ -692,7 +749,7 @@ strong { font-weight: 600; color: var(--text); }
   background: var(--bg); transition: border-color .25s, translate .3s var(--ease-out), background-color .25s;
 }
 .contact-links a:hover { border-color: var(--accent); translate: 0 -2px; }
-.cl-k { font-size: .8125rem; color: var(--text-3); }
+.cl-k { display: inline-flex; align-items: center; gap: 6px; font-size: .8125rem; color: var(--text-3); }
 .cl-v { font-size: .9375rem; font-weight: 500; overflow-wrap: break-word; }
 .cl-v .i { display: inline-block; vertical-align: -.2em; margin-left: 4px; color: var(--accent-ink); }
 
@@ -893,7 +950,8 @@ strong { font-weight: 600; color: var(--text); }
   <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M8 10.5V16M8 7.6v.01M11.5 16v-5.5M11.5 13c0-1.6 1.1-2.6 2.4-2.6s2.1 1 2.1 2.6V16"/></symbol>
   <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
   <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
-  <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.5"/><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8v8M18 10.5c0 4.5-6 3.5-10.4 6.6"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.5"/><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8v8M18 10.5c0 4.5-6 3.5-10.4 6.6"/></symbol>
   <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="m11 12.5 8.5-8.5M15.5 8l2.5 2.5M13.5 10l1.8 1.8"/></symbol>
   <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="7" rx="1.8"/><rect x="3.5" y="13" width="17" height="7" rx="1.8"/><path d="M7.5 7.5h.01M7.5 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
@@ -944,7 +1002,7 @@ strong { font-weight: 600; color: var(--text); }
     <nav class="follow" aria-label="Find me online">
       <span class="follow-label" aria-hidden="true">Follow</span>
       <a class="follow-link" href="https://www.linkedin.com/in/jayr28/" target="_blank" rel="noopener" aria-label="LinkedIn (opens in a new tab)"><svg class="i" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
-      <a class="follow-link" href="https://github.com/JaysShadow" target="_blank" rel="noopener" aria-label="GitHub (opens in a new tab)"><svg class="i" aria-hidden="true"><use href="#i-git"/></svg></a>
+      <a class="follow-link" href="https://github.com/JaysShadow" target="_blank" rel="noopener" aria-label="GitHub (opens in a new tab)"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg></a>
       <a class="follow-link" href="mailto:jay.raval@dal.ca" aria-label="Email jay.raval@dal.ca"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></a>
     </nav>
     <div class="container hero-inner">
@@ -989,10 +1047,10 @@ strong { font-weight: 600; color: var(--text); }
                 <span class="wire"></span>
                 <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-layers"/></svg></span><span><b>SharePoint</b><small>Connected backbone</small></span></div>
                 <span class="wire"></span>
-                <div class="flow-node is-hot"><span class="fi"><svg class="i"><use href="#i-zap"/></svg></span><span><b>Power Automate</b><small>18 flows</small></span></div>
+                <div class="flow-node is-hot"><span class="fi fi-logo"><img src="logos/power-automate.svg" alt=""></span><span><b>Power Automate</b><small>18 flows</small></span></div>
                 <svg class="fork" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M100 0v10q0 8-8 8H58q-8 0-8 8v10"/><path d="M100 0v10q0 8 8 8h34q8 0 8 8v10"/></svg>
                 <div class="flow-pair">
-                  <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-grid"/></svg></span><span><b>Power Apps</b><small>7 apps · technicians</small></span></div>
+                  <div class="flow-node"><span class="fi fi-logo"><img src="logos/power-apps.svg" alt=""></span><span><b>Power Apps</b><small>7 apps · technicians</small></span></div>
                   <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-chart"/></svg></span><span><b>Power BI</b><small>6 dashboards · leaders</small></span></div>
                 </div>
               </div>
@@ -1004,13 +1062,13 @@ strong { font-weight: 600; color: var(--text); }
               <div class="flow" aria-hidden="true">
                 <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-spark"/></svg></span><span><b>Lovable + Codex</b><small>AI-assisted build</small></span></div>
                 <span class="wire"></span>
-                <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-git"/></svg></span><span><b>GitHub</b><small>Code, previews, releases</small></span></div>
+                <div class="flow-node"><span class="fi fi-logo"><img src="logos/github.svg" alt=""></span><span><b>GitHub</b><small>Code, previews, releases</small></span></div>
                 <span class="wire"></span>
                 <div class="flow-node is-hot"><span class="fi"><svg class="i"><use href="#i-grid"/></svg></span><span><b>Prime apps</b><small>Field · service · parts · safety</small></span></div>
                 <svg class="fork" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M100 0v10q0 8-8 8H58q-8 0-8 8v10"/><path d="M100 0v10q0 8 8 8h34q8 0 8 8v10"/></svg>
                 <div class="flow-pair">
-                  <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-database"/></svg></span><span><b>Supabase</b><small>App database</small></span></div>
-                  <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-key"/></svg></span><span><b>Microsoft Entra</b><small>Sign-in · staff sync</small></span></div>
+                  <div class="flow-node"><span class="fi fi-logo"><img src="logos/supabase.svg" alt=""></span><span><b>Supabase</b><small>App database</small></span></div>
+                  <div class="flow-node"><span class="fi fi-logo"><img src="logos/entra-id.svg" alt=""></span><span><b>Microsoft Entra</b><small>Sign-in · staff sync</small></span></div>
                 </div>
               </div>
               <div class="console-foot" aria-hidden="true"><span>5 apps, one sign-in</span><span class="accent">Every release previewed and tested</span></div>
@@ -1023,7 +1081,7 @@ strong { font-weight: 600; color: var(--text); }
                 <span class="wire"></span>
                 <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-code"/></svg></span><span><b>SQL</b><small>Extracts and queries</small></span></div>
                 <span class="wire"></span>
-                <div class="flow-node is-hot"><span class="fi"><svg class="i"><use href="#i-database"/></svg></span><span><b>Supabase</b><small>Synced app data</small></span></div>
+                <div class="flow-node is-hot"><span class="fi fi-logo"><img src="logos/supabase.svg" alt=""></span><span><b>Supabase</b><small>Synced app data</small></span></div>
                 <svg class="fork" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M100 0v10q0 8-8 8H58q-8 0-8 8v10"/><path d="M100 0v10q0 8 8 8h34q8 0 8 8v10"/></svg>
                 <div class="flow-pair">
                   <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-truck"/></svg></span><span><b>Field app</b><small>Customer and equipment lookup</small></span></div>
@@ -1364,13 +1422,20 @@ strong { font-weight: 600; color: var(--text); }
         <ul class="contact-links">
           <li><a href="tel:+17828822694"><span class="cl-k">Phone</span><span class="cl-v">+1 782 882 2694</span></a></li>
           <li><a href="https://www.linkedin.com/in/jayr28/" target="_blank" rel="noopener"><span class="cl-k">LinkedIn</span><span class="cl-v">linkedin.com/in/jayr28 <svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span><span class="sr-only">(opens in a new tab)</span></a></li>
-          <li><a href="https://github.com/JaysShadow" target="_blank" rel="noopener"><span class="cl-k">GitHub</span><span class="cl-v">github.com/JaysShadow <svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span><span class="sr-only">(opens in a new tab)</span></a></li>
+          <li><a href="https://github.com/JaysShadow" target="_blank" rel="noopener"><span class="cl-k"><svg class="i cl-ic" aria-hidden="true"><use href="#i-github"/></svg> GitHub</span><span class="cl-v">github.com/JaysShadow <svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span><span class="sr-only">(opens in a new tab)</span></a></li>
           <li><a href="Jay_Raval_Resume.pdf" target="_blank" rel="noopener"><span class="cl-k">Résumé</span><span class="cl-v">Download PDF <svg class="i" aria-hidden="true"><use href="#i-download"/></svg></span><span class="sr-only">(opens in a new tab)</span></a></li>
         </ul>
       </div>
     </div>
   </section>
 </main>
+
+<div class="term-pop" id="term-pop" popover role="dialog" aria-labelledby="tp-title">
+  <button class="icon-btn tp-close" type="button" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+  <div class="tp-head"><div><p class="tp-kind"></p><p class="tp-title" id="tp-title"></p></div></div>
+  <p class="tp-body"></p>
+  <a class="tp-link" href="#" target="_blank" rel="noopener" hidden>Visit website <svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg><span class="sr-only">(opens in a new tab)</span></a>
+</div>
 
 <footer class="site-footer">
   <div class="container footer-inner">
@@ -1624,6 +1689,172 @@ strong { font-weight: 600; color: var(--text); }
       b.addEventListener('click', () => { qi = (qi + +b.dataset.step + cards.length) % cards.length; paintDeck(); });
     });
     paintDeck();
+  }
+
+  /* ---------- Clickable terms: methods, tools and organizations ----------
+     Each entry: aliases (text as it appears on the page), kind, mono (fallback letters),
+     logo (file in logos/, or null for the letter mark), body, url (optional). */
+  const TERMS = {
+    dmaic: { aliases: ['DMAIC', 'Lean Six Sigma (DMAIC)'], kind: 'Method', title: 'Lean Six Sigma and DMAIC', mono: 'LS',
+      body: 'DMAIC stands for Define, Measure, Analyze, Improve and Control, the five-step Lean Six Sigma cycle for fixing a process with data. I hold a Green Belt, and used DMAIC on a production-line project where the quality rate went from 77% to 90%.' },
+    rca: { aliases: ['Root cause analysis'], kind: 'Method', title: 'Root cause analysis', mono: 'RC',
+      body: 'Tracing a problem back to the cause that, once fixed, stops it coming back, with tools such as the 5 Whys and fishbone diagrams. I used it on supply-chain bottlenecks at Aangi.' },
+    vsm: { aliases: ['Value stream mapping'], kind: 'Method', title: 'Value stream mapping', mono: 'VS',
+      body: 'A one-page map of every step, wait and handoff from request to delivery, used to see where time is lost before deciding what to change.' },
+    visio: { aliases: ['Process mapping in Visio', 'Visio'], kind: 'Method and tool', title: 'Process mapping in Visio', mono: 'Vi',
+      body: 'Diagrams of who does what, in what order, drawn as the process runs today and as it should run. I map every process in Visio before changing it.' },
+    sop: { aliases: ['S&OP and MRP', 'S&OP'], kind: 'Method', title: 'S&OP and MRP', mono: 'S&',
+      body: 'Sales and operations planning (S&OP) matches the sales forecast to purchasing, production and stock. Material requirements planning (MRP) works out what to order and when. I ran both at Aangi Advanced Composites.' },
+    mrp: { aliases: ['MRP'], kind: 'Method', title: 'Material requirements planning (MRP)', mono: 'MR',
+      body: 'Works out what to order and when from demand, lead times and stock on hand. At Aangi I set purchasing with MRP and replenishment rules to avoid stockouts and excess stock.' },
+    abc: { aliases: ['ABC/XYZ inventory analysis'], kind: 'Method', title: 'ABC/XYZ inventory analysis', mono: 'AX',
+      body: 'ABC sorts stock items by value, XYZ by how steady their demand is. Together they decide how closely each item is managed and how much safety stock it needs.' },
+    forecast: { aliases: ['Demand forecasting'], kind: 'Method', title: 'Demand forecasting', mono: 'DF',
+      body: 'Estimating future demand from history and known events, so purchasing and production can plan ahead.' },
+    change: { aliases: ['Change management'], kind: 'Method', title: 'Change management', mono: 'CM',
+      body: 'Planning how people move to a new process: guides, training, access and follow-up. At Prime every tool ships with SOPs and step-by-step guides.' },
+    agile: { aliases: ['Agile'], kind: 'Method', title: 'Agile', mono: 'Ag',
+      body: 'Delivering in small releases and adjusting after each one. The Prime apps ship this way, with each release previewed and tested first.' },
+    sso: { aliases: ['Single sign-on'], kind: 'Method', title: 'Single sign-on', mono: 'SSO',
+      body: 'Staff sign in once with their Microsoft work account and reach every app. I set this as the standard for new apps at Prime.' },
+
+    powerbi: { aliases: ['Power BI'], kind: 'Tool', title: 'Power BI', mono: 'BI',
+      body: 'Microsoft’s reporting and dashboard tool. I built 6 dashboards at Prime, including a sales pipeline that refreshes itself every day, and KPI tracking at Aangi.' },
+    powerapps: { aliases: ['Power Apps'], kind: 'Tool', title: 'Power Apps', mono: 'PA', logo: 'power-apps.svg',
+      body: 'Microsoft’s low-code app builder. The first Prime platform ran on 7 Power Apps for technicians, service and parts.' },
+    automate: { aliases: ['Power Automate'], kind: 'Tool', title: 'Power Automate', mono: 'AU', logo: 'power-automate.svg',
+      body: 'Microsoft’s workflow automation tool. I built 18 flows at Prime for notifications, timestamps and keeping data in sync.' },
+    sharepoint: { aliases: ['SharePoint'], kind: 'Tool', title: 'SharePoint', mono: 'SP',
+      body: 'Microsoft’s document and list platform. It held the data behind the first Prime platform.' },
+    entra: { aliases: ['Microsoft Entra ID'], kind: 'Tool', title: 'Microsoft Entra ID', mono: 'EN', logo: 'entra-id.svg',
+      body: 'Microsoft’s staff directory and sign-in service. I specified a sync from Entra ID to the Prime apps that runs every five minutes.' },
+    excel: { aliases: ['Excel (Power Query, VBA, Solver)'], kind: 'Tool', title: 'Excel', mono: 'XL',
+      body: 'Power Query for cleaning data, VBA for automating it and Solver for optimization. I used Excel optimization on a reliability model at Dalhousie.' },
+    sql: { aliases: ['SQL'], kind: 'Tool', title: 'SQL', mono: 'SQL', body: 'The standard language for querying databases.' },
+    python: { aliases: ['Python'], kind: 'Tool', title: 'Python', mono: 'Py', logo: 'python.svg',
+      body: 'A programming language for data work. I built a Weibull reliability model in Python at Dalhousie.' },
+    r: { aliases: ['R'], kind: 'Tool', title: 'R', mono: 'R', logo: 'r.svg', body: 'A programming language for statistics and data analysis.' },
+    tableau: { aliases: ['Tableau'], kind: 'Tool', title: 'Tableau', mono: 'Tb', body: 'A data visualization and dashboard tool.' },
+    cognos: { aliases: ['Cognos'], kind: 'Tool', title: 'IBM Cognos', mono: 'Cg', body: 'IBM’s business intelligence and reporting tool.' },
+    sap: { aliases: ['SAP ERP (MM, TM, ECC)', 'SAP'], kind: 'Tool', title: 'SAP ERP', mono: 'SAP', logo: 'sap.svg',
+      body: 'Enterprise resource planning software. I worked with materials management (MM) and transportation management (TM) for freight and total-cost-of-ownership analysis at Aangi.' },
+    netsuite: { aliases: ['NetSuite'], kind: 'Tool', title: 'Oracle NetSuite', mono: 'NS', body: 'Cloud ERP software for finance, inventory and operations.' },
+    msproject: { aliases: ['MS Project'], kind: 'Tool', title: 'Microsoft Project', mono: 'MP', body: 'Microsoft’s project scheduling tool for plans, dependencies and resources.' },
+    p6: { aliases: ['Primavera P6'], kind: 'Tool', title: 'Oracle Primavera P6', mono: 'P6', body: 'Project scheduling software used for large engineering and construction projects.' },
+    lovable: { aliases: ['Lovable'], kind: 'Tool', title: 'Lovable', mono: 'Lv',
+      body: 'An AI-assisted app builder. The current Prime apps and the field service dispatch tool are built on it, with code kept in GitHub.' },
+    supabase: { aliases: ['Supabase'], kind: 'Tool', title: 'Supabase', mono: 'SB', logo: 'supabase.svg',
+      body: 'A hosted Postgres database with sign-in and storage. It is the database behind the Prime apps.' },
+    github: { aliases: ['GitHub'], kind: 'Tool', title: 'GitHub', mono: 'GH', logo: 'github.svg',
+      body: 'Where the Prime apps’ code lives, with a preview of every change before it is released.' },
+    ai: { aliases: ['ChatGPT and Codex'], kind: 'Tool', title: 'ChatGPT and Codex', mono: 'AI',
+      body: 'OpenAI’s assistant and coding agent. I use them alongside Lovable to build the Prime apps.' },
+
+    prime: { aliases: ['Prime Material Handling'], kind: 'Employer', title: 'Prime Material Handling', mono: 'PM', wide: 'prime.png', dark: true,
+      body: 'A lift truck and material handling equipment dealer in Atlantic Canada, with branches in Dartmouth, Moncton and Saint John. I have been its transformation analyst since June 2025.', url: 'https://primematerial.com/' },
+    aangi: { aliases: ['Aangi Advanced Composites'], kind: 'Employer', title: 'Aangi Advanced Composites', mono: 'AA',
+      body: 'A manufacturer of fibreglass-reinforced plastic (FRP) products in Ahmedabad, India. I worked there from 2021 to 2023, first in process improvement, then running S&OP.' },
+    nmims: { aliases: ['NMIMS'], kind: 'School', title: 'NMIMS', mono: 'NM', logo: 'nmims-mark.png', wide: 'nmims.png',
+      body: 'Narsee Monjee Institute of Management Studies, a business school in India. I am doing my MBA there part time, from 2025 to 2027.', url: 'https://www.nmims.edu/' },
+    dal: { aliases: ['Dalhousie University'], kind: 'School', title: 'Dalhousie University', mono: 'DU', logo: 'dalhousie-mark.svg', wide: 'dalhousie.svg',
+      body: 'A university in Halifax, Nova Scotia. I completed my Master of Engineering in industrial engineering there, from 2023 to 2025.', url: 'https://www.dal.ca/' },
+    gtu: { aliases: ['Gujarat Technological University'], kind: 'School', title: 'Gujarat Technological University', mono: 'GT',
+      body: 'A state university in Gujarat, India. I earned my Bachelor of Engineering in mechanical engineering there and ranked 151 of 31,163.' },
+    pmi: { aliases: ['PMI Nova Scotia Chapter'], kind: 'Community', title: 'PMI Nova Scotia Chapter', mono: 'PMI', logo: 'pmi-ns-mark.png', wide: 'pmi-ns.png',
+      body: 'The Nova Scotia chapter of the Project Management Institute. I volunteered there for a year, running communications and documentation.', url: 'https://pmins.ca/' },
+    sailgp: { aliases: ['SailGP Canada'], kind: 'Community', title: 'SailGP Canada', mono: 'SG',
+      body: 'The Canada Sail Grand Prix, an international sailing race held in Halifax. I volunteered in event operations in 2026.', url: 'https://sailgp.com/' },
+    nshealth: { aliases: ['Nova Scotia Health'], kind: 'Organization', title: 'Nova Scotia Health', mono: 'NS', logo: 'ns-health-mark.png', wide: 'ns-health.png',
+      body: 'Nova Scotia’s provincial health authority. My project looked at appointment no-shows of up to 30%.', url: 'https://www.nshealth.ca/' }
+  };
+  const termIndex = [];
+  for (const [id, t] of Object.entries(TERMS)) for (const a of t.aliases) termIndex.push([a, id]);
+  termIndex.sort((x, y) => y[0].length - x[0].length);   // longest alias wins
+
+  function logoMark(t, big) {
+    const m = document.createElement('span');
+    m.setAttribute('aria-hidden', 'true');
+    const file = (big && t.wide) || t.logo || t.wide;
+    const isWide = file && file === t.wide;
+    m.className = isWide ? 'lm-wide' + (t.dark ? ' is-dark' : '') + (big ? ' lm-wide-lg' : '') : 'lm' + (big ? ' lm-lg' : '');
+    const mono = () => {
+      m.className = 'lm' + (big ? ' lm-lg' : '') + (t.mono.length > 2 ? ' lm-3' : '');
+      m.textContent = t.mono;
+    };
+    if (file) {
+      if (!isWide) m.classList.add('has-img');
+      const img = new Image(); img.src = 'logos/' + file; img.alt = ''; img.decoding = 'async';
+      img.onerror = mono;
+      m.append(img);
+    } else mono();
+    return m;
+  }
+  const pop = document.getElementById('term-pop');
+  let popFor = null;
+  function makeTerm(id, label, withMark) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'term'; b.dataset.term = id;
+    b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'term-pop');
+    if (withMark) b.append(logoMark(TERMS[id]));
+    const s = document.createElement('span'); s.className = 'term-label'; s.textContent = label;
+    b.append(s);
+    return b;
+  }
+  // Turn the start of an element's text into a term button when it matches an alias.
+  function upgrade(el, withMark) {
+    if (!el || el.querySelector('.term')) return;
+    const text = el.textContent;
+    const hit = termIndex.find(([a]) => text === a || text.startsWith(a + ' ') || text.startsWith(a + ',') || text.startsWith(a + ' ·'));
+    if (!hit) return;
+    const [alias, id] = hit;
+    const rest = text.slice(alias.length);
+    el.textContent = '';
+    el.append(makeTerm(id, alias, withMark));
+    if (rest) el.append(rest);
+  }
+  if (pop) {
+    document.querySelectorAll('.chips li, .tags li').forEach(el => upgrade(el, true));
+    document.querySelectorAll('.badge-kind').forEach(el => upgrade(el, false));
+    document.querySelectorAll('.xp-org, .entries li > p:not(.entry-when), .community-list .org, .more-top > span:first-child, .case-top > span:last-child').forEach(el => upgrade(el, true));
+
+    const head = pop.querySelector('.tp-head'), kind = pop.querySelector('.tp-kind'), title = pop.querySelector('.tp-title'),
+          body = pop.querySelector('.tp-body'), link = pop.querySelector('.tp-link');
+    function place() {
+      if (!popFor || matchMedia('(max-width: 680px)').matches) return;
+      const r = popFor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, gap = 10;
+      let left = Math.min(Math.max(12, r.left), innerWidth - w - 12);
+      let top = r.bottom + gap;
+      if (top + h > innerHeight - 12 && r.top - gap - h > 12) top = r.top - gap - h;
+      pop.style.left = left + 'px'; pop.style.top = Math.max(12, top) + 'px';
+    }
+    function openTerm(btn) {
+      const t = TERMS[btn.dataset.term];
+      head.querySelector('.lm')?.remove();
+      head.prepend(logoMark(t, true));
+      kind.textContent = t.kind; title.textContent = t.title; body.textContent = t.body;
+      if (t.url) { link.href = t.url; link.hidden = false; } else link.hidden = true;
+      if (popFor && popFor !== btn) popFor.setAttribute('aria-expanded', 'false');
+      popFor = btn; btn.setAttribute('aria-expanded', 'true');
+      if (!pop.matches(':popover-open')) pop.showPopover();
+      place();
+      pop.querySelector('.tp-close').focus({ preventScroll: true });
+    }
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('.term');
+      if (!btn) return;
+      if (popFor === btn && pop.matches(':popover-open')) { pop.hidePopover(); return; }
+      openTerm(btn);
+    });
+    pop.querySelector('.tp-close').addEventListener('click', () => pop.hidePopover());
+    pop.addEventListener('toggle', e => {
+      if (e.newState === 'closed' && popFor) {
+        const b = popFor; popFor = null;
+        b.setAttribute('aria-expanded', 'false');
+        if (!document.activeElement || document.activeElement === document.body || pop.contains(document.activeElement)) b.focus({ preventScroll: true });
+      }
+    });
+    addEventListener('resize', place);
+    addEventListener('scroll', () => { if (popFor && !matchMedia('(max-width: 680px)').matches) place(); }, { passive: true });
   }
 
   /* ---------- Local time in Halifax ---------- */
