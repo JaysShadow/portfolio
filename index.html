@@ -627,8 +627,7 @@ strong { font-weight: 600; color: var(--text); }
 .jm-card { display: grid; gap: 8px; align-content: start; min-height: 196px; padding: 22px; transition: border-color .3s, translate .4s var(--ease-out), box-shadow .4s; }
 .jm-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow); translate: 0 -3px; }
 .jm-logos { justify-self: start; display: flex; gap: 8px; }
-.jm-logo.jm-wide { width: 99px; background: #111827; border-color: transparent; }
-.jm-logo { display: block; width: 36px; height: 36px; border-radius: 9px; background: #FFFFFF; border: 1px solid rgba(28,25,23,.10); box-sizing: border-box; }
+.jm-logo { display: block; width: 48px; height: 48px; border-radius: 10px; background: #FFFFFF; border: 1px solid rgba(28,25,23,.10); box-sizing: border-box; }
 :root[data-theme="dark"] .jm-logo { border-color: rgba(255,255,255,.16); }
 .jm-card h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -.015em; }
 .jm-card p { font-size: .9375rem; color: var(--text-2); }
@@ -725,14 +724,27 @@ strong { font-weight: 600; color: var(--text); }
 .lm.has-img { background: #FFFFFF; border: 1px solid rgba(28, 25, 23, .10); }
 :root[data-theme="dark"] .lm.has-img { border-color: rgba(255, 255, 255, .16); }
 .lm img { display: block; width: 100%; height: 100%; }
-.lm.lm-wide { position: relative; width: auto !important; aspect-ratio: 11 / 4; background: #111827; border-color: transparent; }
-.lm.lm-wide img { position: absolute; inset: 0; }
 .lm-ic .i { width: 62%; height: 62%; }
 .tags .lm { width: 20px; height: 20px; border-radius: 5px; }
-.more-top .lm, .case-top .lm { width: 24px; height: 24px; }
-.xp-org .lm, .entries .lm, .community-list .lm { width: 32px; height: 32px; border-radius: 8px; }
-.xp-org .term, .entries .term, .community-list .term { gap: 10px; }
+.more-top .lm, .case-top .lm { width: 28px; height: 28px; border-radius: 7px; }
+/* Experience, education and community: a 48px square logo next to the text, as on LinkedIn */
+.xp-org .lm, .entries .lm, .community-list .lm { position: absolute; left: 0; width: 48px; height: 48px; border-radius: 10px; }
+.xp-org .lm { top: 3px; }
+.xp:has(.xp-org .lm) > :is(.xp-when, .xp-role, .xp-org) { margin-left: 64px; }
+.entries li:has(.lm) { position: relative; padding-left: 64px; }
+.entries .lm { top: 20px; }
+.community-list li:has(.lm) { padding-top: 90px; }
+.community-list .lm { left: 28px; top: 28px; }
+@media (min-width: 681px) { .xp:has(.xp-org .lm) > ul { margin-left: 64px; } }
+@media (max-width: 680px) {
+  .community-list li:has(.lm) { padding-top: 84px; }
+  .community-list .lm { left: 22px; top: 22px; }
+}
 .xp-org:has(.term), .entries p:has(> .term), .community-list .org:has(.term), .more-top > span:has(.term), .case-top > span:has(.term) { display: flex; align-items: center; flex-wrap: wrap; column-gap: 6px; }
+@media (max-width: 680px) {
+  .xp-org:has(.term), .entries p:has(> .term) { flex-direction: column; align-items: flex-start; }   /* company, then place, each on its own line */
+  .xp-org .sep, .entries .sep { display: none; }
+}
 .lm.lm-lg { width: 52px; height: 52px; border-radius: 12px; font-size: 15px; }
 .lm-lg.lm-ic .i { width: 46%; height: 46%; }
 .fi.fi-logo, .flow-node.is-hot .fi.fi-logo { background: #FFFFFF; border: 1px solid rgba(28, 25, 23, .10); overflow: hidden; padding: 0; box-shadow: none; }
@@ -1387,7 +1399,7 @@ strong { font-weight: 600; color: var(--text); }
         <li class="reveal"><p class="more-top"><span>Prime Material Handling</span><span class="badge badge-live">Live</span></p><h4>SOP library</h4><p>SOPs, current and future-state process maps, and training documents for the tools I've shipped.</p></li>
         <li class="reveal"><p class="more-top"><span>Nova Scotia Health</span><span class="badge badge-kind">Healthcare</span></p><h4>Appointment no-shows</h4><p>Data analysis paired with change management to reduce missed appointments. No-show rate addressed: up to 30%.</p></li>
         <li class="reveal"><p class="more-top"><span>Dalhousie University</span><span class="badge badge-kind">DMAIC</span></p><h4>Paper-boat production line</h4><p>A lean project with Dalhousie University and Barrington Consulting. 5S, PDCA, poka-yoke and value stream mapping on a production line. Quality went from 77% to 90% and total profit rose 61%.</p></li>
-        <li class="reveal"><p class="more-top"><span>Reliability project</span><span class="badge badge-kind">Python</span></p><h4>Selective maintenance planning</h4><p>A Weibull reliability model with k-out-of-n logic, optimized in Python and Excel to keep equipment ready within time and budget limits.</p></li>
+        <li class="reveal"><p class="more-top"><span>Dalhousie University</span><span class="badge badge-kind">Python</span></p><h4>Selective maintenance planning</h4><p>A Weibull reliability model with k-out-of-n logic, optimized in Python and Excel to keep equipment ready within time and budget limits.</p></li>
       </ul>
     </div>
   </section>
@@ -1411,14 +1423,14 @@ strong { font-weight: 600; color: var(--text); }
       <div class="journey-progress" aria-hidden="true"><span id="journey-bar"></span></div>
     </div>
     <ol class="journey" id="journey-track" tabindex="0" aria-label="Timeline from 2017 to 2027">
-      <li class="jm"><p class="jm-year">2017</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/gtu.png" alt="" width="36" height="36"></span><h3>Mechanical engineering</h3><p>Started a Bachelor of Engineering at Gujarat Technological University.</p></div></li>
-      <li class="jm"><p class="jm-year">2021</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/aangi.png" alt="" width="36" height="36"></span><h3>Process improvement engineer</h3><p>Graduated ranked 151 of 31,163, then joined Aangi Advanced Composites in Ahmedabad.</p></div></li>
-      <li class="jm"><p class="jm-year">2022</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/aangi.png" alt="" width="36" height="36"></span><h3>Operations manager and client advisor</h3><p>Ran S&amp;OP at Aangi. Raw-material utilization rose 18%.</p></div></li>
-      <li class="jm"><p class="jm-year">2023</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/dalhousie.png" alt="" width="36" height="36"></span><h3>Master's in industrial engineering</h3><p>Started the MEng at Dalhousie University in Halifax.</p></div></li>
-      <li class="jm"><p class="jm-year">2024</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/pmi-ns.png" alt="" width="36" height="36"></span><h3>PMI Nova Scotia volunteer</h3><p>Ran chapter communications and documentation for a year.</p></div></li>
-      <li class="jm"><p class="jm-year">2025</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo jm-wide" src="logos/tile/prime-wide.png" alt="" width="99" height="36"><img class="jm-logo" src="logos/tile/nmims.png" alt="" width="36" height="36"></span><h3>Transformation analyst, and the MBA</h3><p>Joined Prime Material Handling and started a part-time MBA at NMIMS.</p></div></li>
-      <li class="jm"><p class="jm-year">2026</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo jm-wide" src="logos/tile/prime-wide.png" alt="" width="99" height="36"></span><h3>From Power Platform to an app suite</h3><p>Five internal apps with Microsoft sign-in, each shipped with step-by-step guides.</p></div></li>
-      <li class="jm jm-next"><p class="jm-year">2027</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/nmims.png" alt="" width="36" height="36"></span><h3>MBA complete</h3><p>Expected finish of the NMIMS MBA. Open to management and consulting work.</p></div></li>
+      <li class="jm"><p class="jm-year">2017</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/gtu.png" alt="" width="48" height="48"></span><h3>Mechanical engineering</h3><p>Started a Bachelor of Engineering at Gujarat Technological University.</p></div></li>
+      <li class="jm"><p class="jm-year">2021</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/aangi.png" alt="" width="48" height="48"></span><h3>Process improvement engineer</h3><p>Graduated ranked 151 of 31,163, then joined Aangi Advanced Composites in Ahmedabad.</p></div></li>
+      <li class="jm"><p class="jm-year">2022</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/aangi.png" alt="" width="48" height="48"></span><h3>Operations manager and client advisor</h3><p>Ran S&amp;OP at Aangi. Raw-material utilization rose 18%.</p></div></li>
+      <li class="jm"><p class="jm-year">2023</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/dalhousie.png" alt="" width="48" height="48"></span><h3>Master's in industrial engineering</h3><p>Started the MEng at Dalhousie University in Halifax.</p></div></li>
+      <li class="jm"><p class="jm-year">2024</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/pmi-ns.png" alt="" width="48" height="48"></span><h3>PMI Nova Scotia volunteer</h3><p>Ran chapter communications and documentation for a year.</p></div></li>
+      <li class="jm"><p class="jm-year">2025</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/prime-mark.png" alt="" width="48" height="48"><img class="jm-logo" src="logos/tile/nmims.png" alt="" width="48" height="48"></span><h3>Transformation analyst, and the MBA</h3><p>Joined Prime Material Handling and started a part-time MBA at NMIMS.</p></div></li>
+      <li class="jm"><p class="jm-year">2026</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/prime-mark.png" alt="" width="48" height="48"><img class="jm-logo" src="logos/tile/prime-apps.png" alt="" width="48" height="48"></span><h3>From Power Platform to an app suite</h3><p>Five internal apps with Microsoft sign-in, each shipped with step-by-step guides.</p></div></li>
+      <li class="jm jm-next"><p class="jm-year">2027</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/nmims.png" alt="" width="48" height="48"></span><h3>MBA complete</h3><p>Expected finish of the NMIMS MBA. Open to management and consulting work.</p></div></li>
     </ol>
   </section>
 
@@ -1526,7 +1538,7 @@ strong { font-weight: 600; color: var(--text); }
       <ol class="community-list">
         <li class="card reveal"><p class="entry-when">2026</p><h3>Event volunteer</h3><p class="org">SailGP Canada</p><p>Event operations at the Canada Sail Grand Prix in Halifax.</p></li>
         <li class="card reveal"><p class="entry-when">Aug 2024 to Jul 2025</p><h3>Volunteer of Administration</h3><p class="org">PMI Nova Scotia Chapter</p><p>Managed chapter communications and documentation, and helped with event logistics and member engagement.</p></li>
-        <li class="card reveal"><p class="entry-when">2024</p><h3>Volunteer</h3><p class="org">Designing Productivity Conference, Dalhousie University</p><p>Event coordination, speaker management and networking.</p></li>
+        <li class="card reveal"><p class="entry-when">2024</p><h3>Conference volunteer</h3><p class="org">Dalhousie University</p><p>Event coordination, speaker management and networking at the Designing Productivity Conference.</p></li>
       </ol>
       <p class="offclock">Off the clock I hike, swim, and play chess and squash.</p>
     </div>
@@ -1901,7 +1913,7 @@ strong { font-weight: 600; color: var(--text); }
     ai: { aliases: ['ChatGPT and Codex'], kind: 'Tool', title: 'ChatGPT and Codex', mono: 'AI', logo: 'openai',
       body: 'OpenAI’s assistant and coding agent. I use them alongside Lovable to build the Prime apps.' },
 
-    prime: { aliases: ['Prime Material Handling'], kind: 'Employer', title: 'Prime Material Handling', mono: 'PM', logo: 'prime-wide', wide: true,
+    prime: { aliases: ['Prime Material Handling'], kind: 'Employer', title: 'Prime Material Handling', mono: 'PM', logo: 'prime-mark',
       body: 'A lift truck and material handling equipment dealer in Atlantic Canada, with branches in Dartmouth, Moncton and Saint John. I have been its transformation analyst since June 2025.', url: 'https://primematerial.com/' },
     aangi: { aliases: ['Aangi Advanced Composites'], kind: 'Employer', title: 'Aangi Advanced Composites', mono: 'AA', logo: 'aangi',
       body: 'A manufacturer of fibreglass-reinforced plastic (FRP) products in Ahmedabad, India. I worked there from 2021 to 2023, first in process improvement, then running S&OP.' },
@@ -1928,7 +1940,7 @@ strong { font-weight: 600; color: var(--text); }
     m.className = 'lm' + (big ? ' lm-lg' : '');
     const mono = () => { m.className = 'lm' + (big ? ' lm-lg' : '') + (t.mono.length > 2 ? ' lm-3' : ''); m.textContent = t.mono; };
     if (t.logo) {
-      m.classList.add('has-img'); if (t.wide) m.classList.add('lm-wide');
+      m.classList.add('has-img');
       const img = new Image(); img.src = 'logos/tile/' + t.logo + '.png'; img.alt = ''; img.decoding = 'async';
       img.onerror = mono;
       m.append(img);
@@ -1959,7 +1971,12 @@ strong { font-weight: 600; color: var(--text); }
     const rest = text.slice(alias.length);
     el.textContent = '';
     el.append(makeTerm(id, alias, withMark));
-    if (rest) { const r = document.createElement('span'); r.textContent = rest.replace(/^\s*[,\u00B7]\s*/, '\u00B7 ').trim(); el.append(r); }
+    if (rest) {                                                       // the dot is its own element, so phones can drop it
+      const r = document.createElement('span'), lead = /^\s*[,·]\s*/.exec(rest);
+      if (lead) { const d = document.createElement('span'); d.className = 'sep'; d.textContent = '· '; r.append(d); }
+      r.append(rest.slice(lead ? lead[0].length : 0).trim());
+      el.append(r);
+    }
   }
   if (pop) {
     document.querySelectorAll('.chips li, .tags li').forEach(el => upgrade(el, true));
