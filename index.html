@@ -29,6 +29,17 @@
     : (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on');
   d.setAttribute('data-theme', theme);
   d.setAttribute('data-motion', motion);
+
+  // Layout: tabs (default) or one long page. The address picks the tab before first paint.
+  var l = null;
+  try { l = localStorage.getItem('layout'); } catch (e) {}
+  var ql = /[?&]layout=(tabs|scroll)\b/.exec(location.search);
+  var TAB_OF = window.JR_TAB_OF = {            // section id -> the tab that holds it
+    results: 'home', services: 'services', work: 'work', journey: 'experience', experience: 'experience',
+    education: 'education', community: 'education', recommendations: 'contact', contact: 'contact'
+  };
+  d.setAttribute('data-layout', ql ? ql[1] : l === 'scroll' ? 'scroll' : 'tabs');
+  d.setAttribute('data-tab', TAB_OF[location.hash.slice(1)] || 'home');
 })();
 </script>
 
@@ -73,6 +84,7 @@
   --accent-ink: #C2410C;      /* orange text + links (5.2:1) */
   --accent-soft: rgba(234, 88, 12, .10);
   --accent-glow: rgba(249, 115, 22, .24);
+  --tab-ink: #9A3412;         /* open tab on its orange tint: 6.4:1 */
   --btn-bg: #C2410C;          /* white on it: 5.2:1 */
   --btn-bg-hover: #9A3412;    /* white on it: 7.3:1 */
   --btn-fg: #FFFFFF;
@@ -101,6 +113,7 @@
   --accent-ink: #FB923C;      /* 9.3:1 on black */
   --accent-soft: rgba(249, 115, 22, .14);
   --accent-glow: rgba(249, 115, 22, .30);
+  --tab-ink: #FB923C;
   --btn-bg: #F97316;          /* black on it: 7.1:1 */
   --btn-bg-hover: #FB923C;
   --btn-fg: #0A0A0A;
@@ -260,6 +273,25 @@ strong { font-weight: 600; color: var(--text); }
 [data-theme="dark"] .theme-btn .i-sun { display: block; }
 [data-theme="dark"] .theme-btn .i-moon { display: none; }
 .menu-btn { display: none; }
+
+/* Tabs: each tab shows only its own sections. A script turns them on, so without JavaScript the page is one long scroll. */
+.tabs { display: none; position: relative; gap: 2px; }
+.tab {
+  flex: none; height: 40px; padding: 0 15px; border: 0; border-radius: var(--radius-pill);
+  background: transparent; color: var(--text-2); font-size: .9375rem; font-weight: 500; white-space: nowrap; cursor: pointer;
+  transition: color .2s, background-color .2s;
+}
+.tab:hover { color: var(--text); background: var(--surface-2); }
+/* data-tab is set on <html> before first paint, so the right tab is lit from the first frame */
+:root[data-tab="home"] #tab-home, :root[data-tab="services"] #tab-services, :root[data-tab="work"] #tab-work,
+:root[data-tab="experience"] #tab-experience, :root[data-tab="education"] #tab-education, :root[data-tab="contact"] #tab-contact { background: var(--accent-soft); color: var(--tab-ink); }
+:root[data-layout="tabs"] .tabs { display: flex; margin-inline: auto; }
+:root[data-layout="tabs"] .nav { display: none; }
+@media (min-width: 1121px) { :root[data-layout="tabs"] .nav-actions { margin-left: 0; } }   /* centres the tabs */
+.layout-btn { display: none; }
+.js .layout-btn { display: inline-flex; }
+.layout-btn .i-to-tabs, :root[data-layout="scroll"] .layout-btn .i-to-page { display: none; }
+:root[data-layout="scroll"] .layout-btn .i-to-tabs { display: block; }
 
 /* =========================================================
    5. Hero
@@ -769,6 +801,37 @@ strong { font-weight: 600; color: var(--text); }
 .site-footer a { color: var(--text-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .site-footer a:hover { color: var(--accent-ink); text-decoration-color: currentColor; }
 
+/* ---------- Tab panels and the Previous / Next links ---------- */
+/* Until the script takes over, the tab picked from the address decides what shows, so the whole page never flashes up. */
+:root[data-layout="tabs"]:not([data-tabs-ready]) main > .panel { display: none; }
+:root[data-layout="tabs"]:not([data-tabs-ready])[data-tab="home"] #panel-home,
+:root[data-layout="tabs"]:not([data-tabs-ready])[data-tab="services"] #panel-services,
+:root[data-layout="tabs"]:not([data-tabs-ready])[data-tab="work"] #panel-work,
+:root[data-layout="tabs"]:not([data-tabs-ready])[data-tab="experience"] #panel-experience,
+:root[data-layout="tabs"]:not([data-tabs-ready])[data-tab="education"] #panel-education,
+:root[data-layout="tabs"]:not([data-tabs-ready])[data-tab="contact"] #panel-contact { display: block; }
+.panel.is-entering { animation: panel-in .55s var(--ease-out) backwards; }
+@keyframes panel-in { from { opacity: 0; translate: 0 14px; } }
+:root[data-layout="tabs"] body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+:root[data-layout="tabs"] main { flex: 1 0 auto; width: 100%; }
+:root[data-layout="tabs"] .site-footer { flex: none; }
+:root[data-layout="tabs"] .panel > .section:last-of-type { padding-bottom: clamp(44px, 5vw, 72px); }
+.pager { display: none; }
+:root[data-layout="tabs"] .pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-block: clamp(20px, 3vw, 36px) clamp(56px, 7vw, 96px); }
+.pager-link {
+  display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 14px 22px;
+  border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-sm);
+  transition: border-color .25s, background-color .25s, translate .3s var(--ease-out);
+}
+.pager-link:hover { border-color: var(--accent); background: var(--surface-2); translate: 0 -2px; }
+.pager-link small { display: block; font-size: .8125rem; color: var(--text-3); line-height: 1.4; }
+.pager-link b { display: block; font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.35; }
+.pager-link .i { color: var(--accent-ink); font-size: 1.25rem; transition: translate .3s var(--ease-out); }
+.pager-prev .i { rotate: 180deg; }
+.pager-prev:hover .i { translate: -3px 0; }
+.pager-next { grid-column: 2; justify-content: flex-end; text-align: right; }
+.pager-next:hover .i { translate: 3px 0; }
+
 /* =========================================================
    8. Overlays: command menu, mobile sheet, toast
    ========================================================= */
@@ -887,6 +950,45 @@ strong { font-weight: 600; color: var(--text); }
   .brand-name { display: none; }
   .hs-app { display: none; }
 }
+@media (max-width: 1080px) {
+  .cmdk-btn .kbd { display: none; }
+  .cmdk-btn { padding: 0 10px; }
+}
+@media (max-width: 1000px) {
+  :root[data-layout="scroll"] .layout-btn { display: none; }
+}
+@media (max-width: 920px) {
+  .js .layout-btn { display: none; }        /* the menu has it instead */
+}
+/* Tabs on tablets and phones: a second header row that scrolls sideways and stays docked at the top of the screen */
+@media (max-width: 1120px) {
+  :root[data-layout="tabs"] { --tabs-head: 118px; }
+  :root[data-layout="tabs"] .site-header {
+    position: sticky; inset: auto; top: -66px; flex: none;
+    height: var(--tabs-head); margin-bottom: calc(var(--tabs-head) * -1); padding-top: 12px;
+  }
+  :root[data-layout="tabs"] .nav-shell { flex-wrap: wrap; gap: 0 10px; height: auto; padding: 3px 7px 5px; border-radius: 28px; }
+  :root[data-layout="tabs"] .brand, :root[data-layout="tabs"] .nav-actions { height: 50px; }
+  :root[data-layout="tabs"] .tabs {
+    order: 9; flex: 0 0 100%; gap: 4px; height: 46px; margin: 0; padding: 3px 12px;
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  }
+  :root[data-layout="tabs"] .tabs::-webkit-scrollbar { display: none; }
+  .tab:first-child { margin-left: auto; }       /* centred when there's room, scrolls from the start when there isn't */
+  .tab:last-child { margin-right: auto; }
+  :root[data-layout="tabs"] .hero { padding-top: calc(var(--tabs-head) + clamp(26px, 5vw, 60px)); }
+  :root[data-layout="tabs"] .panel:not(#panel-home) > .section:first-of-type,
+  :root[data-layout="tabs"] #recommendations[hidden] + .contact { padding-top: calc(var(--tabs-head) + clamp(30px, 5vw, 60px)); }
+}
+@media (max-width: 380px) {
+  :root[data-layout="tabs"] .brand-name { display: inline; }        /* the two-row header has room for it */
+}
+@media (max-width: 480px) {
+  .pager-link { gap: 10px; min-height: 68px; padding: 12px 14px; }
+  .pager-link b { font-size: 1rem; }
+}
 
 /* =========================================================
    11. Forced colours + print
@@ -894,9 +996,12 @@ strong { font-weight: 600; color: var(--text); }
 @media (forced-colors: active) {
   .display .serif-accent, .grad-text { -webkit-text-fill-color: currentColor; color: CanvasText; background: none; }
   .btn, .badge, .entry-flag { border: 1px solid ButtonText; }
+  .tab[aria-selected="true"] { outline: 2px solid currentColor; outline-offset: -4px; }
 }
 @media print {
-  .site-header, .progress, .hero-bg, .hero-visual, .toast, .palette, .sheet, .skip { display: none !important; }
+  .site-header, .progress, .hero-bg, .hero-visual, .toast, .palette, .sheet, .skip, .pager { display: none !important; }
+  :root[data-layout] main > .panel { display: block !important; content-visibility: visible !important; }   /* print every tab */
+  :root[data-layout="tabs"] body { display: block; }
   :root, :root[data-theme] { --bg: #fff; --bg-alt: #fff; --surface: #fff; --surface-2: #f5f5f4; --text: #000; --text-2: #222; --text-3: #444; --line: #ddd; --line-strong: #ccc; }
   .js .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
   .hero { padding-top: 24px; }
@@ -960,6 +1065,8 @@ strong { font-weight: 600; color: var(--text); }
   <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M8 10.5V16M8 7.6v.01M11.5 16v-5.5M11.5 13c0-1.6 1.1-2.6 2.4-2.6s2.1 1 2.1 2.6V16"/></symbol>
   <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
   <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-tabs" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M9 4v5.5M15 4v5.5"/></symbol>
+  <symbol id="i-page" viewBox="0 0 24 24"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5"/><path d="M9 7.5h6M9 12h6M9 16.5h6"/></symbol>
   <symbol id="i-cycle" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 2.5v4h-4M6 21.5v-4h4"/></symbol>
     <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
     <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
@@ -986,11 +1093,23 @@ strong { font-weight: 600; color: var(--text); }
       <a href="#experience">Experience</a>
       <a href="#contact">Contact</a>
     </nav>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" type="button" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true">Home</button>
+      <button class="tab" type="button" role="tab" id="tab-services" aria-controls="panel-services" aria-selected="false" tabindex="-1">Services</button>
+      <button class="tab" type="button" role="tab" id="tab-work" aria-controls="panel-work" aria-selected="false" tabindex="-1">Work</button>
+      <button class="tab" type="button" role="tab" id="tab-experience" aria-controls="panel-experience" aria-selected="false" tabindex="-1">Experience</button>
+      <button class="tab" type="button" role="tab" id="tab-education" aria-controls="panel-education" aria-selected="false" tabindex="-1">Education</button>
+      <button class="tab" type="button" role="tab" id="tab-contact" aria-controls="panel-contact" aria-selected="false" tabindex="-1">Contact</button>
+    </div>
     <div class="nav-actions">
       <button class="icon-btn cmdk-btn" type="button" id="open-palette" aria-haspopup="dialog" aria-controls="palette" aria-label="Search sections and actions">
         <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
         <span class="cmdk-label" aria-hidden="true">Search</span>
         <kbd class="kbd" data-kbd aria-hidden="true">Ctrl K</kbd>
+      </button>
+      <button class="icon-btn layout-btn" type="button" data-layout-toggle aria-label="Show everything on one page" title="Show everything on one page">
+        <svg class="i i-to-page" aria-hidden="true"><use href="#i-page"/></svg>
+        <svg class="i i-to-tabs" aria-hidden="true"><use href="#i-tabs"/></svg>
       </button>
       <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to dark theme">
         <svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
@@ -1006,7 +1125,9 @@ strong { font-weight: 600; color: var(--text); }
   </div>
 </header>
 
+<!-- Each .panel is one tab. The script adds the Previous / Next links at the end of each panel. -->
 <main id="main" tabindex="-1">
+<div class="panel" id="panel-home">
 
   <!-- ================= HERO ================= -->
   <section class="hero" aria-labelledby="hero-title">
@@ -1164,6 +1285,9 @@ strong { font-weight: 600; color: var(--text); }
     </div>
   </section>
 
+</div>
+<div class="panel" id="panel-services">
+
   <!-- ================= 02 SERVICES ================= -->
   <section class="section section-alt" id="services" aria-labelledby="services-title">
     <div class="container">
@@ -1209,6 +1333,9 @@ strong { font-weight: 600; color: var(--text); }
       </ol>
     </div>
   </section>
+
+</div>
+<div class="panel" id="panel-work">
 
   <!-- ================= 03 CASE STUDIES ================= -->
   <section class="section" id="work" aria-labelledby="work-title">
@@ -1266,6 +1393,9 @@ strong { font-weight: 600; color: var(--text); }
       </ul>
     </div>
   </section>
+
+</div>
+<div class="panel" id="panel-experience">
 
   <!-- ================= 04 JOURNEY ================= -->
   <section class="section section-alt" id="journey" aria-labelledby="journey-title">
@@ -1342,6 +1472,9 @@ strong { font-weight: 600; color: var(--text); }
     </div>
   </section>
 
+</div>
+<div class="panel" id="panel-education">
+
   <!-- ================= 06 EDUCATION ================= -->
   <section class="section section-alt" id="education" aria-labelledby="education-title">
     <div class="container">
@@ -1401,6 +1534,9 @@ strong { font-weight: 600; color: var(--text); }
     </div>
   </section>
 
+</div>
+<div class="panel" id="panel-contact">
+
   <!-- ================= RECOMMENDATIONS (hidden until real quotes are added to QUOTES in the script) ================= -->
   <section class="section section-alt" id="recommendations" aria-labelledby="rec-title" hidden>
     <div class="container">
@@ -1440,6 +1576,7 @@ strong { font-weight: 600; color: var(--text); }
       </div>
     </div>
   </section>
+</div>
 </main>
 
 <div class="term-pop" id="term-pop" popover role="dialog" aria-labelledby="tp-title">
@@ -1485,6 +1622,7 @@ strong { font-weight: 600; color: var(--text); }
   <div class="sheet-foot">
     <a class="btn btn-primary" href="Jay_Raval_Resume.pdf" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Résumé<span class="sr-only">(PDF, opens in a new tab)</span></a>
     <button class="btn btn-ghost" type="button" data-theme-toggle><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span data-theme-label>Dark theme</span></button>
+    <button class="btn btn-ghost" type="button" data-layout-toggle><svg class="i" aria-hidden="true"><use href="#i-page"/></svg><span data-layout-label>One-page layout</span></button>
   </div>
 </dialog>
 
@@ -1506,6 +1644,7 @@ strong { font-weight: 600; color: var(--text); }
   };
   const motionOn = () => root.dataset.motion !== 'off';
   const motionListeners = [];
+  const onShow = [];                                                  // redraws to run when a hidden tab opens
 
   /* ---------- Theme: light (white + orange) / dark (black + orange) ---------- */
   const metaTheme = $('meta[name="theme-color"]');
@@ -1596,9 +1735,10 @@ strong { font-weight: 600; color: var(--text); }
   }), { threshold: 0.6 });
   $$('[data-count]').forEach(el => {
     const r = el.getBoundingClientRect();
-    if (motionOn() && r.top > innerHeight) el.textContent = '0';
+    if (motionOn() && (r.top > innerHeight || !r.width)) el.textContent = '0';   // no width = inside a closed tab
     cio.observe(el);
   });
+  addEventListener('beforeprint', () => $$('[data-count]').forEach(el => { el.textContent = el.dataset.count; }));
 
   /* ---------- Hero diagrams: tabs (arrow keys), auto-advance while motion is on ---------- */
   const dgFigure = $('.diagrams'), dgTabs = $$('.dg-tab'), dgPanels = $$('.dg-panel'), dgTitle = $('#dg-title');
@@ -1661,6 +1801,7 @@ strong { font-weight: 600; color: var(--text); }
     addEventListener('resize', jUpdate);
     jBtns.forEach(b => b.addEventListener('click', () => jTrack.scrollBy({ left: +b.dataset.dir * Math.min(jTrack.clientWidth * .8, 640), behavior: motionOn() ? 'smooth' : 'auto' })));
     jUpdate();
+    onShow.push(jUpdate);
   }
 
   /* ---------- Recommendations deck ----------
@@ -1898,6 +2039,7 @@ strong { font-weight: 600; color: var(--text); }
       header.classList.toggle('is-scrolled', y > 24);
       bar.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
       drawTimeline();
+      if (layout === 'tabs') { clearTimeout(spotTimer); spotTimer = setTimeout(saveSpot, 250); }
     });
   }
   addEventListener('scroll', onScroll, { passive: true });
@@ -1911,7 +2053,7 @@ strong { font-weight: 600; color: var(--text); }
     const id = '#' + en.target.id;
     navLinks.forEach(a => a.getAttribute('href') === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  $$('main > section').forEach(s => spy.observe(s));      // sections without a nav link clear the highlight
+  $$('main section').forEach(s => spy.observe(s));        // sections without a nav link clear the highlight
 
   /* ---------- Pointer spotlight on cards ---------- */
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -1947,14 +2089,188 @@ strong { font-weight: 600; color: var(--text); }
   }
   $$('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy)));
 
+  /* ---------- Layout: horizontal tabs (default) or one long page ----------
+     In tabs, each .panel is one tab and only the open one shows. TAB_OF (set in <head>) says which tab holds a section.
+     Closed panels use hidden="until-found": Ctrl+F in Chrome and Edge still finds their text and opens the right tab. */
+  const TAB_OF = window.JR_TAB_OF || {};
+  const tablist = $('.tabs'), tabBtns = $$('.tab'), mainEl = $('#main'), brand = $('.brand');
+  const TABS = tabBtns.map(b => b.id.slice(4));                       // 'home', 'services', 'work', ...
+  const panels = TABS.map(t => $('#panel-' + t));
+  const layoutToggles = $$('[data-layout-toggle]');
+  const siteTitle = document.title;
+  const findable = 'onbeforematch' in HTMLElement.prototype;
+  let layout = root.dataset.layout === 'scroll' ? 'scroll' : 'tabs';
+  let tab = TABS.includes(root.dataset.tab) ? root.dataset.tab : 'home';
+  let spotTimer = null;
+
+  const tabName = t => tabBtns[TABS.indexOf(t)].textContent;
+  const firstSection = p => $$('section', p).find(s => !s.hidden);
+  const jumpTo = y => scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+  const glideTop = () => scrollTo({ top: 0, behavior: motionOn() ? 'smooth' : 'instant' });
+  const closeTermPop = () => { if (pop && pop.matches(':popover-open')) pop.hidePopover(); };
+  const redraw = () => { onShow.forEach(fn => fn()); onScroll(); };
+  function tabUrl(t) {                                                // Home keeps a clean address, other tabs use their first section
+    const first = t === 'home' ? null : firstSection(panels[TABS.indexOf(t)]);
+    return first ? '#' + first.id : location.pathname + location.search;
+  }
+  function saveSpot() {                                               // the reading position, for the Back button and reloads
+    try { history.replaceState({ tab, y: Math.round(scrollY) }, ''); } catch (e) {}
+  }
+
+  function paintPanels() {
+    const on = layout === 'tabs';
+    panels.forEach((p, i) => {
+      const open = TABS[i] === tab;
+      if (on && !open) p.setAttribute('hidden', findable ? 'until-found' : '');
+      else p.removeAttribute('hidden');
+      if (on && open) { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'tab-' + TABS[i]); p.tabIndex = -1; }
+      else ['role', 'aria-labelledby', 'tabindex'].forEach(a => p.removeAttribute(a));
+    });
+    tabBtns.forEach((b, i) => { const sel = TABS[i] === tab; b.setAttribute('aria-selected', String(sel)); b.tabIndex = sel ? 0 : -1; });
+    root.dataset.layout = layout;
+    root.dataset.tab = tab;
+    root.dataset.tabsReady = '';                                      // from here on, the hidden attribute decides what shows
+    document.title = on && tab !== 'home' ? tabName(tab) + ' · Jay Raval' : siteTitle;
+  }
+  function paintLayoutToggles() {
+    const label = layout === 'tabs' ? 'Show everything on one page' : 'Show one section at a time';
+    layoutToggles.forEach(b => {
+      const text = $('[data-layout-label]', b);
+      if (text) text.textContent = layout === 'tabs' ? 'One-page layout' : 'Tabbed layout';
+      else { b.setAttribute('aria-label', label); b.title = label; }
+    });
+    brand.setAttribute('aria-label', layout === 'tabs' ? 'Jay Raval, home' : 'Jay Raval, back to top');
+  }
+  function centerTab(smooth) {                                        // keeps the open tab in view when the row scrolls (phones)
+    const b = tabBtns[TABS.indexOf(tab)];
+    if (tablist.scrollWidth <= tablist.clientWidth) return;
+    tablist.scrollTo({ left: b.offsetLeft - (tablist.clientWidth - b.offsetWidth) / 2, behavior: smooth && motionOn() ? 'smooth' : 'instant' });
+  }
+
+  // mode: 'push' adds a step for the Back button, 'replace' reuses the current one, 'none' leaves the address alone
+  function showTab(next, { mode = 'push', section = null, y = null, focus = null, stay = false } = {}) {
+    const i = TABS.indexOf(next);
+    if (i < 0) return;
+    const panel = panels[i];
+    if (next === tab && mode === 'push') mode = 'replace';
+    if (next !== tab) {
+      if (mode === 'push') saveSpot();
+      closeTermPop();
+      tab = next;
+      paintPanels();
+      centerTab(true);
+      panel.classList.remove('is-entering'); void panel.offsetWidth; panel.classList.add('is-entering');
+    }
+    const inner = section && section !== firstSection(panel) ? section : null;   // a tab's first section means the top of the tab
+    if (!stay) {
+      if (y != null) jumpTo(y);
+      else if (inner) inner.scrollIntoView({ behavior: 'instant', block: 'start' });
+      else jumpTo(0);
+    }
+    try {
+      const state = { tab, y: Math.round(scrollY) }, url = inner ? '#' + inner.id : tabUrl(tab);
+      if (mode === 'push') history.pushState(state, '', url);
+      else if (mode === 'replace') history.replaceState(state, '', url);
+    } catch (e) {}
+    redraw();
+    const target = focus === 'panel' ? panel : focus === 'tab' ? tabBtns[i] : focus;
+    if (target) { if (!target.hasAttribute('tabindex')) target.tabIndex = -1; target.focus({ preventScroll: true }); }
+  }
+
+  function setLayout(next) {
+    if (next === layout) return;
+    const open = panels.filter(p => !p.hasAttribute('hidden')).flatMap(p => $$('section', p)).filter(s => !s.hidden);
+    const anchor = open.reduce((a, s) => s.getBoundingClientRect().top <= innerHeight * .35 ? s : a, open[0]);
+    const before = anchor.getBoundingClientRect().top;
+    closeTermPop();
+    layout = next;
+    store.set('layout', next);
+    if (next === 'tabs') tab = TAB_OF[anchor.id] || 'home';
+    paintPanels();
+    paintLayoutToggles();
+    try { history.scrollRestoration = next === 'tabs' ? 'manual' : 'auto'; } catch (e) {}
+    jumpTo(scrollY + anchor.getBoundingClientRect().top - before);      // keep the same section in front of the reader
+    const search = location.search.replace(/([?&])layout=(tabs|scroll)(&|$)/, '$1').replace(/[?&]$/, '');
+    const inner = next === 'scroll' ? anchor.id : anchor !== firstSection(panels[TABS.indexOf(tab)]) && anchor.id;
+    const first = next === 'tabs' && tab !== 'home' ? firstSection(panels[TABS.indexOf(tab)]).id : '';
+    const hash = inner || first;
+    try { history.replaceState(next === 'tabs' ? { tab, y: Math.round(scrollY) } : null, '', location.pathname + search + (hash ? '#' + hash : '')); } catch (e) {}
+    centerTab(false);
+    redraw();
+    showToast(next === 'tabs' ? 'Showing one section at a time' : 'Showing everything on one page');
+  }
+
+  tablist.addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if (!b) return;
+    if (b.id.slice(4) === tab) glideTop(); else showTab(b.id.slice(4));
+  });
+  tablist.addEventListener('keydown', e => {
+    const i = TABS.indexOf(tab), n = TABS.length;
+    const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    showTab(TABS[to], { mode: 'replace', focus: 'tab' });
+  });
+  layoutToggles.forEach(b => b.addEventListener('click', () => {
+    if (menu.open) menu.close();
+    setLayout(layout === 'tabs' ? 'scroll' : 'tabs');
+  }));
+  panels.forEach((p, i) => {
+    p.addEventListener('animationend', e => { if (e.target === p) p.classList.remove('is-entering'); });
+    p.addEventListener('beforematch', () => { if (layout === 'tabs' && TABS[i] !== tab) showTab(TABS[i], { stay: true }); });
+    const nav = document.createElement('nav');
+    nav.className = 'pager container';
+    nav.setAttribute('aria-label', 'Previous and next sections');
+    [[i - 1, 'Previous', 'pager-prev'], [i + 1, 'Next', 'pager-next']].forEach(([k, word, cls]) => {
+      if (!TABS[k]) return;
+      const a = document.createElement('a');
+      a.className = 'pager-link ' + cls; a.href = tabUrl(TABS[k]); a.dataset.tabLink = TABS[k];
+      const arrow = '<svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg>';
+      const words = '<span><small>' + word + '</small><b></b></span>';
+      a.innerHTML = cls === 'pager-prev' ? arrow + words : words + arrow;
+      $('b', a).textContent = tabName(TABS[k]);
+      nav.append(a);
+    });
+    p.append(nav);
+  });
+  // Links inside the page (buttons in the hero, the name in the header, Previous / Next) open the right tab
+  document.addEventListener('click', e => {
+    if (layout !== 'tabs' || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[data-tab-link], a[href^="#"]');
+    if (!a) return;
+    const id = a.dataset.tabLink ? '' : a.getAttribute('href').slice(1);
+    if (a.dataset.tabLink) showTab(a.dataset.tabLink, { focus: 'panel' });
+    else if (a === brand) { if (tab === 'home') glideTop(); else showTab('home', { focus: 'panel' }); }
+    else if (id === 'main') { if (a.classList.contains('skip')) jumpTo(0); else glideTop(); mainEl.focus({ preventScroll: true }); }
+    else if (id && document.getElementById(id)) goTo(id);
+    else return;
+    e.preventDefault();
+  });
+  addEventListener('popstate', e => {                                 // Back and Forward
+    if (layout !== 'tabs') return;
+    const id = location.hash.slice(1);
+    if (id && !TAB_OF[id]) return;
+    const next = TAB_OF[id] || 'home', sec = id ? document.getElementById(id) : null;
+    const y = e.state && e.state.tab === next && e.state.y != null ? e.state.y : null;
+    if (next !== tab) showTab(next, { mode: 'none', y, section: y == null ? sec : null });
+    else if (y != null) jumpTo(y);
+    else if (sec) showTab(next, { mode: 'none', section: sec });
+  });
+  addEventListener('hashchange', () => {                              // an address typed in by hand
+    const id = location.hash.slice(1);
+    if (layout === 'tabs' && TAB_OF[id] && TAB_OF[id] !== tab) showTab(TAB_OF[id], { mode: 'none', section: document.getElementById(id) });
+  });
+
   /* ---------- Section jump with focus management ---------- */
   function goTo(id) {
     const sec = document.getElementById(id);
     if (!sec) return;
-    sec.scrollIntoView({ behavior: motionOn() ? 'smooth' : 'auto', block: 'start' });
     const h = $('h2', sec);
+    if (layout === 'tabs' && TAB_OF[id] && TAB_OF[id] !== tab) { showTab(TAB_OF[id], { section: sec, focus: h }); return; }
+    sec.scrollIntoView({ behavior: motionOn() ? 'smooth' : 'auto', block: 'start' });
     if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
-    history.replaceState(null, '', '#' + id);
+    history.replaceState(layout === 'tabs' ? { tab, y: Math.round(scrollY) } : null, '', '#' + id);
   }
 
   /* ---------- Command menu ---------- */
@@ -1973,6 +2289,7 @@ strong { font-weight: 600; color: var(--text); }
     { label: 'Copy email address', hint: 'Action', icon: 'i-copy', keys: 'mail clipboard', run: () => copyText(EMAIL) },
     { label: () => root.dataset.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme', hint: 'Action', icon: 'i-moon', keys: 'theme dark light mode', run: () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark') },
     { label: 'Match system theme', hint: 'Action', icon: 'i-monitor', keys: 'theme auto os', run: () => setTheme(null) },
+    { label: () => layout === 'tabs' ? 'Show everything on one page' : 'Show one section at a time', hint: 'Action', icon: 'i-tabs', keys: 'layout tabs scroll page view', run: () => setLayout(layout === 'tabs' ? 'scroll' : 'tabs') },
     { label: () => motionOn() ? 'Pause animations' : 'Resume animations', hint: 'Action', icon: 'i-pause', keys: 'motion reduce stop', run: () => motionBtn && motionBtn.click() },
     { label: 'Download résumé (PDF)', hint: 'Link', icon: 'i-download', keys: 'resume cv', run: () => openTab(RESUME) },
     { label: 'LinkedIn', hint: 'Link', icon: 'i-arrow-up-right', keys: 'social profile', run: () => openTab('https://www.linkedin.com/in/jayr28/') },
@@ -2056,6 +2373,27 @@ strong { font-weight: 600; color: var(--text); }
   /* ---------- Misc ---------- */
   const year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
+
+  /* ---------- First paint of the layout, then land on the right spot ---------- */
+  paintPanels();
+  paintLayoutToggles();
+  centerTab(false);
+  if (layout === 'tabs') {
+    try { history.scrollRestoration = 'manual'; } catch (e) {}
+    const id = location.hash.slice(1), st = history.state;
+    const y = st && st.tab === tab && st.y != null ? st.y : null;      // a reload keeps your place
+    const sec = TAB_OF[id] ? document.getElementById(id) : null;
+    let moved = false;                                                 // never pull the page away from someone already scrolling
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { moved = true; }, { once: true, passive: true }));
+    const land = () => {
+      if (moved) return;
+      if (y != null) jumpTo(y);
+      else if (sec && sec !== firstSection(panels[TABS.indexOf(tab)])) sec.scrollIntoView({ behavior: 'instant', block: 'start' });
+      else if (sec) jumpTo(0);
+    };
+    land();
+    addEventListener('load', () => setTimeout(land, 0), { once: true });   // again once fonts and logos have settled
+  }
 
   applyMotion(motionOn());
   onScroll();
