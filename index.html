@@ -1028,15 +1028,10 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
   .hero-meta { margin-top: clamp(14px, 3vh, 32px); padding-top: clamp(12px, 2vh, 20px); }
 }
 
-/* Portrait: transparent cutout over a warm disc. The disc and the shadow follow the theme. */
+/* Portrait: a transparent illustration. The shadow follows the theme. */
 .portrait { position: relative; display: grid; place-items: end center; margin: 0; isolation: isolate; }
-.portrait::before {
-  content: ""; position: absolute; z-index: -1; left: 50%; bottom: 3%; width: min(86%, 500px); aspect-ratio: 1; border-radius: 50%; translate: -50% 0;
-  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--accent) 34%, transparent), color-mix(in srgb, var(--accent) 12%, transparent) 62%, transparent 74%);
-}
 .portrait img { width: auto; max-width: 100%; height: auto; filter: drop-shadow(0 22px 26px rgba(87, 38, 12, .30)) drop-shadow(0 4px 8px rgba(28, 25, 23, .16)); }
-:root[data-theme="dark"] .portrait::before { background: radial-gradient(circle at 50% 38%, rgba(249, 115, 22, .62), rgba(249, 115, 22, .22) 58%, transparent 74%); }
-:root[data-theme="dark"] .portrait img { filter: drop-shadow(0 0 1px rgba(255, 214, 178, .55)) drop-shadow(0 20px 34px rgba(0, 0, 0, .75)); }
+:root[data-theme="dark"] .portrait img { filter: drop-shadow(0 0 1px rgba(255, 224, 196, .9)) drop-shadow(0 0 1px rgba(255, 224, 196, .5)) drop-shadow(0 20px 34px rgba(0, 0, 0, .75)); }
 .systems-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: clamp(32px, 6vw, 88px); align-items: center; }
 .systems-grid .section-head { margin-bottom: 0; }
 @media (min-width: 1081px) {
@@ -1051,7 +1046,6 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
 @media (max-width: 700px) {
   .portrait { order: -1; margin-bottom: -26px; }
   .portrait img { max-height: 25vh; max-height: 25svh; }
-  .portrait::before { width: 26svh; }
   .hero-sub { margin-top: 14px; } .typed-line { margin-top: 6px; } .hero-pitch { margin-top: 12px; } .hero-ctas { margin-top: 20px; }
   .hero-ctas .btn-lg { --btn-h: 48px; padding: 0 20px; }
   .hero-copy { display: flex; flex-direction: column; align-items: flex-start; }
@@ -1059,7 +1053,7 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
 }
 /* Large monitors: scale up instead of leaving wide empty sides */
 @media (min-width: 1700px) { :root { --container: 1340px; } .portrait img { max-height: min(70vh, 600px); } }
-@media (min-width: 2200px) and (min-height: 1050px) { html { font-size: 118%; } :root { --container: 1620px; } .portrait img { width: min(100%, 740px); max-height: none; } .portrait::before { width: 620px; } }
+@media (min-width: 2200px) and (min-height: 1050px) { html { font-size: 118%; } :root { --container: 1620px; } .portrait img { width: min(100%, 740px); max-height: none; } }
 
 @media print {
   .site-header, .progress, .hero-bg, .hero-visual, .toast, .palette, .sheet, .skip, .pager { display: none !important; }
@@ -1215,7 +1209,7 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
       </div>
 
       <figure class="portrait">
-        <img src="jay-raval.webp" width="860" height="738" alt="Jay Raval, smiling, in a grey suit and patterned tie" fetchpriority="high">
+        <img src="jay-raval-portrait.webp" width="1040" height="892" alt="Illustrated portrait of Jay Raval, smiling, in glasses, a grey suit and a blue tie" fetchpriority="high">
       </figure>
     </div>
   </section>
