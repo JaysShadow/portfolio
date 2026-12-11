@@ -32,7 +32,7 @@
 
   // The address picks the tab before first paint.
   var TAB_OF = window.JR_TAB_OF = {            // section id -> the tab that holds it
-    results: 'home', services: 'services', work: 'work', journey: 'experience', experience: 'experience',
+    systems: 'home', results: 'home', services: 'services', work: 'work', journey: 'experience', experience: 'experience',
     education: 'education', community: 'education', recommendations: 'contact', contact: 'contact'
   };
   d.setAttribute('data-layout', 'tabs');
@@ -350,7 +350,7 @@ strong { font-weight: 600; color: var(--text); }
 .hero-meta div { display: grid; gap: 2px; align-content: start; max-width: 24ch; }
 .hero-meta dt { font-size: .8125rem; color: var(--text-3); }
 .hero-meta dd { font-size: .9375rem; font-weight: 500; color: var(--text); }
-.hero-meta time { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.hero-meta time { display: inline-block; white-space: nowrap; color: var(--text-2); font-variant-numeric: tabular-nums; }
 
 /* Ops console: the real automation backbone, drawn as a live flow */
 .console {
@@ -1005,10 +1005,62 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
    11. Forced colours + print
    ========================================================= */
 @media (forced-colors: active) {
-  .display .serif-accent, .grad-text { -webkit-text-fill-color: currentColor; color: CanvasText; background: none; }
+  .hero-name .serif-accent, .grad-text { -webkit-text-fill-color: currentColor; color: CanvasText; background: none; }
   .btn, .badge, .entry-flag { border: 1px solid ButtonText; }
   .tab[aria-selected="true"] { outline: 2px solid currentColor; outline-offset: -4px; }
 }
+/* ---------- Home screen: name first, sized from the window so the whole first page fits ---------- */
+.hero-title { margin-top: clamp(12px, 2.4vh, 24px); letter-spacing: -.04em; }
+.hero-name { display: block; font-size: clamp(2.75rem, 11.5vw, 4.5rem); line-height: 1; }
+.hero-name .serif-accent { display: inline-block; font-size: 1.1em; line-height: .95; letter-spacing: -.02em; padding: 0 .06em .16em 0; margin-bottom: -.16em; white-space: nowrap; }
+.hero-line { display: block; margin-top: clamp(10px, 1.8vh, 18px); font-size: clamp(1.5rem, 5.4vw, 2.25rem); line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
+.hero-name .serif-accent { background: linear-gradient(100deg, var(--accent-ink) 10%, var(--accent) 90%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+@media (min-width: 1081px) {
+  .hero { display: grid; align-items: center; min-height: 100vh; min-height: 100svh; padding: calc(var(--header-h) + 22px) 0 26px; }
+  :root[data-layout="tabs"] .hero { padding-top: calc(var(--header-h) + 22px); }
+  .hero-name { font-size: clamp(3rem, min(5.6vw, 10.4vh), 5.75rem); }
+  .hero-line { font-size: clamp(1.5rem, min(2.7vw, 5vh), 2.625rem); }
+  .hero-sub { margin-top: clamp(10px, 2.2vh, 22px); font-size: clamp(1.0625rem, 2.4vh, 1.3125rem); }
+  .typed-line { margin-top: clamp(2px, .8vh, 8px); }
+  .hero-pitch { margin-top: clamp(8px, 1.6vh, 16px); font-size: clamp(.96875rem, 2vh, 1.0625rem); line-height: 1.6; }
+  .hero-ctas { margin-top: clamp(14px, 2.8vh, 30px); }
+  .hero-ctas .btn-lg { --btn-h: clamp(46px, 6.2vh, 54px); }
+  .hero-meta { margin-top: clamp(14px, 3vh, 32px); padding-top: clamp(12px, 2vh, 20px); }
+}
+
+/* Portrait: transparent cutout over a warm disc. The disc and the shadow follow the theme. */
+.portrait { position: relative; display: grid; place-items: end center; margin: 0; isolation: isolate; }
+.portrait::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; bottom: 3%; width: min(86%, 500px); aspect-ratio: 1; border-radius: 50%; translate: -50% 0;
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--accent) 34%, transparent), color-mix(in srgb, var(--accent) 12%, transparent) 62%, transparent 74%);
+}
+.portrait img { width: auto; max-width: 100%; height: auto; filter: drop-shadow(0 22px 26px rgba(87, 38, 12, .30)) drop-shadow(0 4px 8px rgba(28, 25, 23, .16)); }
+:root[data-theme="dark"] .portrait::before { background: radial-gradient(circle at 50% 38%, rgba(249, 115, 22, .62), rgba(249, 115, 22, .22) 58%, transparent 74%); }
+:root[data-theme="dark"] .portrait img { filter: drop-shadow(0 0 1px rgba(255, 214, 178, .55)) drop-shadow(0 20px 34px rgba(0, 0, 0, .75)); }
+.systems-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: clamp(32px, 6vw, 88px); align-items: center; }
+.systems-grid .section-head { margin-bottom: 0; }
+@media (min-width: 1081px) {
+  .hero-inner { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: clamp(28px, 4vw, 64px); }
+  .portrait img { max-height: min(70vh, 560px); }
+}
+@media (max-width: 1080px) {
+  .systems-grid { grid-template-columns: minmax(0, 1fr); }
+  .portrait img { max-height: 420px; }
+}
+@media (min-width: 701px) and (max-width: 1080px) { .hero-inner { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 28px; } }
+@media (max-width: 700px) {
+  .portrait { order: -1; margin-bottom: -26px; }
+  .portrait img { max-height: 25vh; max-height: 25svh; }
+  .portrait::before { width: 26svh; }
+  .hero-sub { margin-top: 14px; } .typed-line { margin-top: 6px; } .hero-pitch { margin-top: 12px; } .hero-ctas { margin-top: 20px; }
+  .hero-ctas .btn-lg { --btn-h: 48px; padding: 0 20px; }
+  .hero-copy { display: flex; flex-direction: column; align-items: flex-start; }
+  .hero-pitch { order: 1; margin-top: 24px; } .hero-meta { order: 2; align-self: stretch; }        /* buttons before the longer text, so they show without scrolling */
+}
+/* Large monitors: scale up instead of leaving wide empty sides */
+@media (min-width: 1700px) { :root { --container: 1340px; } .portrait img { max-height: min(70vh, 600px); } }
+@media (min-width: 2200px) and (min-height: 1050px) { html { font-size: 118%; } :root { --container: 1620px; } .portrait img { width: min(100%, 740px); max-height: none; } .portrait::before { width: 620px; } }
+
 @media print {
   .site-header, .progress, .hero-bg, .hero-visual, .toast, .palette, .sheet, .skip, .pager { display: none !important; }
   :root[data-layout] main > .panel { display: block !important; content-visibility: visible !important; }   /* print every tab */
@@ -1147,10 +1199,10 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
     <div class="container hero-inner">
       <div class="hero-copy">
         <p class="status"><span class="pulse-dot" aria-hidden="true"></span>Open to management and consulting work</p>
-        <h1 id="hero-title" class="display">I fix how work moves <span class="serif-accent">between teams.</span></h1>
-        <p class="hero-sub"><strong>I'm Jay Raval,</strong> an industrial engineer and part-time MBA student.</p>
+        <h1 id="hero-title" class="hero-title"><span class="hero-name">Hi, I'm <span class="serif-accent">Jay Raval</span></span> <span class="hero-line">I fix how work moves between teams.</span></h1>
+        <p class="hero-sub">Industrial engineer and part-time MBA student.</p>
         <p class="typed-line"><span class="typed-label">Right now I'm</span> <span class="typed" id="typed" aria-hidden="true" data-phrases='["mapping handoffs between teams", "directing five internal apps at Prime", "studying for a part-time MBA", "writing SOPs and in-app guides"]'>mapping handoffs between teams</span><span class="sr-only">Right now I'm mapping handoffs between teams, directing five internal apps at Prime, studying for a part-time MBA, and writing SOPs and in-app guides.</span></p>
-        <p class="hero-pitch">A technician drafts a quote, the service team reviews it, and the parts team orders the parts. I map handoffs like that one, take out the steps that cause delays and re-typing, and build the new process into the apps, guides and reports people use every day.</p>
+        <p class="hero-pitch">I map how work passes from one team to the next, take out the steps that cause delays and re-typing, and build the new process into the apps, guides and reports people use every day.</p>
         <div class="hero-ctas">
           <a class="btn btn-primary btn-lg" href="#contact">Get in touch <svg class="i i-go" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
           <a class="btn btn-ghost btn-lg" href="#work">See my work</a>
@@ -1162,6 +1214,20 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
         </dl>
       </div>
 
+      <figure class="portrait">
+        <img src="jay-raval.webp" width="860" height="738" alt="Jay Raval, smiling, in a grey suit and patterned tie" fetchpriority="high">
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================= SYSTEMS ================= -->
+  <section class="section section-alt" id="systems" aria-labelledby="systems-title">
+    <div class="container systems-grid">
+      <header class="section-head">
+        <p class="eyebrow">Systems</p>
+        <h2 id="systems-title">How the systems <span class="serif-accent">fit together.</span></h2>
+        <p class="lead">Four views of my work at Prime: the platform from my first year, the apps that came next, where their data comes from, and how one quote passes between three teams. Select any box for details.</p>
+      </header>
       <div class="hero-visual">
         <figure class="console diagrams spot" aria-label="Systems I've built at Prime Material Handling">
           <div class="console-head">
@@ -2315,6 +2381,7 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
   const palette = $('#palette'), pInput = $('#palette-input'), pList = $('#palette-list'), pEmpty = $('#palette-empty'), pCount = $('#palette-count');
   const openTab = url => window.open(url, '_blank', 'noopener');
   const commands = [
+    { label: 'Systems', hint: 'Section', icon: 'i-layers', tint: 'indigo', keys: 'diagram apps data platform built', run: () => goTo('systems') },
     { label: 'Results', hint: 'Section', icon: 'i-chart', tint: 'green', keys: 'impact stats numbers', run: () => goTo('results') },
     { label: 'Services', hint: 'Section', icon: 'i-layers', tint: 'indigo', keys: 'consulting hire management roles', run: () => goTo('services') },
     { label: 'Case studies', hint: 'Section', icon: 'i-grid', tint: 'blue', keys: 'work projects portfolio', run: () => goTo('work') },
