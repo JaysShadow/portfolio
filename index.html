@@ -1025,15 +1025,18 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
   .hero-meta { margin-top: clamp(14px, 3vh, 32px); padding-top: clamp(12px, 2vh, 20px); }
 }
 
-/* Portrait: a transparent photo. Its source holds about 600px of real detail, so keep it under 500px wide or it blurs. The shadow follows the theme. */
-.portrait { position: relative; display: grid; place-items: end center; margin: 0; isolation: isolate; }
-.portrait img { width: auto; max-width: 100%; height: auto; filter: drop-shadow(0 22px 26px rgba(87, 38, 12, .30)) drop-shadow(0 4px 8px rgba(28, 25, 23, .16)); }
-:root[data-theme="dark"] .portrait img { filter: drop-shadow(0 0 1px rgba(255, 224, 196, .9)) drop-shadow(0 0 1px rgba(255, 224, 196, .5)) drop-shadow(0 20px 34px rgba(0, 0, 0, .75)); }
+/* Portrait: a framed 4:5 photo */
+.portrait { display: grid; place-items: center; margin: 0; }
+.portrait img {
+  display: block; width: auto; max-width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 60%;
+  border-radius: var(--radius-lg); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(28, 25, 23, .06), 0 36px 70px -26px rgba(87, 38, 12, .42);
+}
+:root[data-theme="dark"] .portrait img { border-color: rgba(255, 255, 255, .14); box-shadow: 0 34px 80px -28px rgba(249, 115, 22, .42); }
 .systems-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: clamp(32px, 6vw, 88px); align-items: center; }
 .systems-grid .section-head { margin-bottom: 0; }
 @media (min-width: 1081px) {
   .hero-inner { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: clamp(28px, 4vw, 64px); }
-  .portrait img { width: min(100%, 470px, 78vh); }
+  .portrait img { width: min(100%, 430px, 53vh); }
 }
 @media (max-width: 1080px) {
   .systems-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1041,16 +1044,16 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
 }
 @media (min-width: 701px) and (max-width: 1080px) { .hero-inner { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 28px; } }
 @media (max-width: 700px) {
-  .portrait { order: -1; margin-bottom: -26px; }
-  .portrait img { max-height: 25vh; max-height: 25svh; }
+  .portrait { order: -1; margin-bottom: -20px; justify-items: start; }
+  .portrait img { width: 22svh; aspect-ratio: 1; object-position: 50% 62%; border-radius: 22px; }
   .hero-sub { margin-top: 14px; } .typed-line { margin-top: 6px; } .hero-pitch { margin-top: 12px; } .hero-ctas { margin-top: 20px; }
   .hero-ctas .btn-lg { --btn-h: 48px; padding: 0 20px; }
   .hero-copy { display: flex; flex-direction: column; align-items: flex-start; }
   .hero-pitch { order: 1; margin-top: 24px; } .hero-meta { order: 2; align-self: stretch; }        /* buttons before the longer text, so they show without scrolling */
 }
 /* Large monitors: scale up instead of leaving wide empty sides */
-@media (min-width: 1700px) { :root { --container: 1340px; } .portrait img { width: min(100%, 500px, 78vh); } }
-@media (min-width: 2200px) and (min-height: 1050px) { html { font-size: 118%; } :root { --container: 1620px; } .portrait img { width: 560px; } }
+@media (min-width: 1700px) { :root { --container: 1340px; } .portrait img { width: min(100%, 500px, 55vh); } }
+@media (min-width: 2200px) and (min-height: 1050px) { html { font-size: 118%; } :root { --container: 1620px; } .portrait img { width: 620px; } }
 
 @media print {
   .site-header, .progress, .hero-bg, .hero-visual, .toast, .palette, .sheet, .skip, .pager { display: none !important; }
@@ -1206,7 +1209,7 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
       </div>
 
       <figure class="portrait">
-        <img src="jay-raval-photo.webp" width="900" height="772" alt="Jay Raval, smiling, in glasses, a grey suit and a blue tie" fetchpriority="high">
+        <img src="jay-raval-dalhousie.jpg" width="1200" height="1500" alt="Jay Raval, smiling, in a grey blazer and white shirt, in front of the clock tower at Dalhousie University" fetchpriority="high">
       </figure>
     </div>
   </section>
