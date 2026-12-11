@@ -30,15 +30,13 @@
   d.setAttribute('data-theme', theme);
   d.setAttribute('data-motion', motion);
 
-  // Layout: tabs (default) or one long page. The address picks the tab before first paint.
-  var l = null;
-  try { l = localStorage.getItem('layout'); } catch (e) {}
-  var ql = /[?&]layout=(tabs|scroll)\b/.exec(location.search);
+  // The address picks the tab before first paint.
   var TAB_OF = window.JR_TAB_OF = {            // section id -> the tab that holds it
     results: 'home', services: 'services', work: 'work', journey: 'experience', experience: 'experience',
     education: 'education', community: 'education', recommendations: 'contact', contact: 'contact'
   };
-  d.setAttribute('data-layout', ql ? ql[1] : l === 'scroll' ? 'scroll' : 'tabs');
+  d.setAttribute('data-layout', 'tabs');
+  try { localStorage.removeItem('layout'); } catch (e) {}
   d.setAttribute('data-tab', TAB_OF[location.hash.slice(1)] || 'home');
 })();
 </script>
@@ -221,10 +219,6 @@ strong { font-weight: 600; color: var(--text); }
   transition: background-color .2s, color .2s, border-color .2s;
 }
 .icon-btn:hover { background: var(--surface-2); color: var(--text); }
-.kbd {
-  font: 500 .75rem/1 var(--font-sans); padding: 4px 6px; border-radius: 6px;
-  border: 1px solid var(--line-strong); background: var(--bg); color: var(--text-3);
-}
 
 /* =========================================================
    4. Header (floating glass pill)
@@ -268,7 +262,7 @@ strong { font-weight: 600; color: var(--text); }
   width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--accent);
 }
 .nav-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-.cmdk-btn { border-color: var(--line); padding: 0 8px 0 12px; font-size: .875rem; }
+.cmdk-btn { border-color: var(--line); padding: 0 16px 0 12px; font-size: .875rem; }
 .theme-btn .i-sun { display: none; }
 [data-theme="dark"] .theme-btn .i-sun { display: block; }
 [data-theme="dark"] .theme-btn .i-moon { display: none; }
@@ -288,10 +282,6 @@ strong { font-weight: 600; color: var(--text); }
 :root[data-layout="tabs"] .tabs { display: flex; margin-inline: auto; }
 :root[data-layout="tabs"] .nav { display: none; }
 @media (min-width: 1121px) { :root[data-layout="tabs"] .nav-actions { margin-left: 0; } }   /* centres the tabs */
-.layout-btn { display: none; }
-.js .layout-btn { display: inline-flex; }
-.layout-btn .i-to-tabs, :root[data-layout="scroll"] .layout-btn .i-to-page { display: none; }
-:root[data-layout="scroll"] .layout-btn .i-to-tabs { display: block; }
 
 /* =========================================================
    5. Hero
@@ -773,6 +763,23 @@ strong { font-weight: 600; color: var(--text); }
 }
 :root[data-motion="off"] .term-pop { transition: none; }
 
+/* ---------- Colourful app-style icons: white drawing on a colour tile (3:1 or better) ---------- */
+.ci { background: linear-gradient(145deg, var(--c1), var(--c2)) !important; color: #FFFFFF !important; border-color: transparent !important; }
+.ci-blue { --c1: #3B82F6; --c2: #1D4ED8; } .ci-sky { --c1: #0284C7; --c2: #0369A1; } .ci-indigo { --c1: #6366F1; --c2: #4338CA; }
+.ci-violet { --c1: #8B5CF6; --c2: #6D28D9; } .ci-pink { --c1: #DB2777; --c2: #BE185D; } .ci-red { --c1: #EF4444; --c2: #B91C1C; }
+.ci-orange { --c1: #EA580C; --c2: #C2410C; } .ci-amber { --c1: #D97706; --c2: #B45309; } .ci-green { --c1: #16A34A; --c2: #15803D; } .ci-teal { --c1: #0D9488; --c2: #0F766E; }
+.step-top { display: flex; align-items: center; justify-content: space-between; }
+.steps .service-icon { width: 42px; height: 42px; border-radius: 13px; font-size: 1.2rem; }
+.service h3 .term, .steps h4 .term { font: inherit; letter-spacing: inherit; }
+button.flow-node { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: var(--accent); }
+.cert-list .term { gap: 12px; font-weight: 500; }
+.cert-list .lm { width: 32px; height: 32px; border-radius: 8px; }
+.cl-ic { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; }
+.cl-ic .i { width: 12px; height: 12px; }
+.is-found { animation: found 2.4s var(--ease-out); }
+@keyframes found { 0%, 60% { outline: 3px solid var(--accent); outline-offset: 5px; } 100% { outline: 3px solid transparent; outline-offset: 5px; } }
+
 /* ---------- Community ---------- */
 .community-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .community-list li { display: grid; gap: 4px; align-content: start; padding: 28px; }
@@ -863,9 +870,12 @@ strong { font-weight: 600; color: var(--text); }
 .palette-item { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 12px; color: var(--text-2); cursor: pointer; }
 .palette-item[aria-selected="true"] { background: var(--surface-2); color: var(--text); }
 .pi-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--accent-ink); flex: none; }
-.pi-hint { margin-left: auto; font-size: .75rem; color: var(--text-3); }
+.pi-hint { flex: none; margin-left: auto; font-size: .75rem; color: var(--text-3); }
+.pi-label { display: grid; gap: 1px; min-width: 0; }
+.pi-title { color: var(--text); font-weight: 500; line-height: 1.35; }
+.pi-text { font-size: .8125rem; line-height: 1.45; color: var(--text-2); }
+.palette mark { background: var(--selection); color: var(--text); border-radius: 3px; }
 .palette-empty { padding: 28px 16px; text-align: center; color: var(--text-3); }
-.palette-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 18px; border-top: 1px solid var(--line); font-size: .75rem; color: var(--text-3); }
 
 .sheet {
   width: 100%; max-width: none; height: 100%; max-height: none;
@@ -923,6 +933,7 @@ strong { font-weight: 600; color: var(--text); }
    ========================================================= */
 @media (max-width: 1180px) {
   .cmdk-label { display: none; }
+  .cmdk-btn { padding: 0 10px; }
 }
 @media (max-width: 1080px) {
   .hero-inner { grid-template-columns: minmax(0, 1fr); }
@@ -935,7 +946,7 @@ strong { font-weight: 600; color: var(--text); }
   .edu-grid, .tools-card { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 920px) {
-  .nav, .nav-resume, .cmdk-btn .kbd { display: none; }
+  .nav, .nav-resume { display: none; }
   .menu-btn { display: inline-flex; }
   .cmdk-btn { border-color: transparent; padding: 0 10px; }
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -959,16 +970,6 @@ strong { font-weight: 600; color: var(--text); }
 @media (max-width: 380px) {
   .brand-name { display: none; }
   .hs-app { display: none; }
-}
-@media (max-width: 1080px) {
-  .cmdk-btn .kbd { display: none; }
-  .cmdk-btn { padding: 0 10px; }
-}
-@media (max-width: 1000px) {
-  :root[data-layout="scroll"] .layout-btn { display: none; }
-}
-@media (max-width: 920px) {
-  .js .layout-btn { display: none; }        /* the menu has it instead */
 }
 /* Tabs on tablets and phones: a second header row that scrolls sideways and stays docked at the top of the screen */
 @media (max-width: 1120px) {
@@ -1075,8 +1076,8 @@ strong { font-weight: 600; color: var(--text); }
   <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M8 10.5V16M8 7.6v.01M11.5 16v-5.5M11.5 13c0-1.6 1.1-2.6 2.4-2.6s2.1 1 2.1 2.6V16"/></symbol>
   <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
   <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
-  <symbol id="i-tabs" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M9 4v5.5M15 4v5.5"/></symbol>
-  <symbol id="i-page" viewBox="0 0 24 24"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5"/><path d="M9 7.5h6M9 12h6M9 16.5h6"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-8 8l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 8-8z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21.5 2.5 10.5 13.5M21.5 2.5l-7 19-4-8-8-4z"/></symbol>
   <symbol id="i-cycle" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 2.5v4h-4M6 21.5v-4h4"/></symbol>
     <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
     <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
@@ -1112,14 +1113,9 @@ strong { font-weight: 600; color: var(--text); }
       <button class="tab" type="button" role="tab" id="tab-contact" aria-controls="panel-contact" aria-selected="false" tabindex="-1">Contact</button>
     </div>
     <div class="nav-actions">
-      <button class="icon-btn cmdk-btn" type="button" id="open-palette" aria-haspopup="dialog" aria-controls="palette" aria-label="Search sections and actions">
+      <button class="icon-btn cmdk-btn" type="button" id="open-palette" aria-haspopup="dialog" aria-controls="palette" aria-label="Search this site">
         <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
         <span class="cmdk-label" aria-hidden="true">Search</span>
-        <kbd class="kbd" data-kbd aria-hidden="true">Ctrl K</kbd>
-      </button>
-      <button class="icon-btn layout-btn" type="button" data-layout-toggle aria-label="Show everything on one page" title="Show everything on one page">
-        <svg class="i i-to-page" aria-hidden="true"><use href="#i-page"/></svg>
-        <svg class="i i-to-tabs" aria-hidden="true"><use href="#i-tabs"/></svg>
       </button>
       <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to dark theme">
         <svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
@@ -1222,13 +1218,13 @@ strong { font-weight: 600; color: var(--text); }
               <div class="flow" aria-hidden="true">
                 <div class="flow-node"><span class="fi fi-logo"><img src="logos/tile/oracle.png" alt=""></span><span><b>EBS ERP</b><small>Customers, sites, equipment</small></span></div>
                 <span class="wire"></span>
-                <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-code"/></svg></span><span><b>SQL</b><small>Extracts and queries</small></span></div>
+                <div class="flow-node"><span class="fi ci ci-indigo"><svg class="i"><use href="#i-database"/></svg></span><span><b>SQL</b><small>Extracts and queries</small></span></div>
                 <span class="wire"></span>
                 <div class="flow-node is-hot"><span class="fi fi-logo"><img src="logos/tile/supabase.png" alt=""></span><span><b>Supabase</b><small>Synced app data</small></span></div>
                 <svg class="fork" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M100 0v10q0 8-8 8H58q-8 0-8 8v10"/><path d="M100 0v10q0 8 8 8h34q8 0 8 8v10"/></svg>
                 <div class="flow-pair">
-                  <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-truck"/></svg></span><span><b>Field app</b><small>Customer and equipment lookup</small></span></div>
-                  <div class="flow-node"><span class="fi"><svg class="i"><use href="#i-box"/></svg></span><span><b>Parts app</b><small>Branch and PO details</small></span></div>
+                  <div class="flow-node"><span class="fi ci ci-blue"><svg class="i"><use href="#i-truck"/></svg></span><span><b>Field app</b><small>Customer and equipment lookup</small></span></div>
+                  <div class="flow-node"><span class="fi ci ci-amber"><svg class="i"><use href="#i-box"/></svg></span><span><b>Parts app</b><small>Branch and PO details</small></span></div>
                 </div>
               </div>
               <div class="console-foot" aria-hidden="true"><span>ERP → SQL → Supabase → apps</span><span class="accent">No re-typing customer data</span></div>
@@ -1237,11 +1233,11 @@ strong { font-weight: 600; color: var(--text); }
             <div class="dg-panel dg-handoff" id="dp-4" role="tabpanel" aria-labelledby="dt-4" data-title="one quote, three teams">
               <p class="sr-only">A quote handoff I redesigned: the field technician drafts the quote in the field app, the service team reviews it in the service app, and the parts team orders the parts in the parts app.</p>
               <div class="flow" aria-hidden="true">
-                <div class="flow-node hs" style="--n:0"><span class="fi"><svg class="i"><use href="#i-truck"/></svg></span><span class="hs-text"><b>Field technician</b><small>Drafts the quote on site</small></span><span class="hs-app">Field app</span></div>
+                <div class="flow-node hs" style="--n:0"><span class="fi ci ci-blue"><svg class="i"><use href="#i-truck"/></svg></span><span class="hs-text"><b>Field technician</b><small>Drafts the quote on site</small></span><span class="hs-app">Field app</span></div>
                 <span class="wire"></span>
-                <div class="flow-node hs is-now" style="--n:1"><span class="fi"><svg class="i"><use href="#i-clipboard"/></svg></span><span class="hs-text"><b>Service team</b><small>Reviews the quote</small></span><span class="hs-app">Service app</span></div>
+                <div class="flow-node hs is-now" style="--n:1"><span class="fi ci ci-green"><svg class="i"><use href="#i-clipboard"/></svg></span><span class="hs-text"><b>Service team</b><small>Reviews the quote</small></span><span class="hs-app">Service app</span></div>
                 <span class="wire"></span>
-                <div class="flow-node hs" style="--n:2"><span class="fi"><svg class="i"><use href="#i-box"/></svg></span><span class="hs-text"><b>Parts team</b><small>Orders the parts</small></span><span class="hs-app">Parts app</span></div>
+                <div class="flow-node hs" style="--n:2"><span class="fi ci ci-amber"><svg class="i"><use href="#i-box"/></svg></span><span class="hs-text"><b>Parts team</b><small>Orders the parts</small></span><span class="hs-app">Parts app</span></div>
               </div>
               <div class="console-foot" aria-hidden="true"><span>Prime Material Handling</span><span class="accent">Details pulled from existing records</span></div>
             </div>
@@ -1309,25 +1305,25 @@ strong { font-weight: 600; color: var(--text); }
 
       <div class="services">
         <article class="card card-hover spot service reveal">
-          <span class="service-icon" aria-hidden="true"><svg class="i"><use href="#i-route"/></svg></span>
+          <span class="service-icon ci ci-violet" aria-hidden="true"><svg class="i"><use href="#i-route"/></svg></span>
           <h3>Process mapping and improvement</h3>
           <p>I walk the process with the people who run it, map every step and handoff, and redesign the parts that cause delays, rework or double entry.</p>
           <ul class="ticks"><li>Current and future-state maps in Visio</li><li>Lean Six Sigma: DMAIC, root cause, value stream mapping</li><li>SOPs written for the new process</li></ul>
         </article>
         <article class="card card-hover spot service reveal">
-          <span class="service-icon" aria-hidden="true"><svg class="i"><use href="#i-grid"/></svg></span>
+          <span class="service-icon ci ci-blue" aria-hidden="true"><svg class="i"><use href="#i-grid"/></svg></span>
           <h3>Operations apps and automation</h3>
           <p>I turn a mapped process into apps and automated flows: who submits, who reviews, who gets notified and what each person can see.</p>
           <ul class="ticks"><li>Power Apps, Power Automate and SharePoint</li><li>Custom apps on Lovable and Supabase, with Microsoft sign-in</li><li>Previews, tests and release checks before each change</li></ul>
         </article>
         <article class="card card-hover spot service reveal">
-          <span class="service-icon" aria-hidden="true"><svg class="i"><use href="#i-chart"/></svg></span>
+          <span class="service-icon ci ci-green" aria-hidden="true"><svg class="i"><use href="#i-chart"/></svg></span>
           <h3>Planning, inventory and reporting</h3>
           <p>From my S&amp;OP work in manufacturing: matching purchasing to demand, setting stock levels, and reporting the numbers managers plan with.</p>
           <ul class="ticks"><li>S&amp;OP, MRP and replenishment rules</li><li>ABC/XYZ and lead-time analysis</li><li>KPI dashboards in Power BI and Excel</li></ul>
         </article>
         <article class="card card-hover spot service reveal">
-          <span class="service-icon" aria-hidden="true"><svg class="i"><use href="#i-users"/></svg></span>
+          <span class="service-icon ci ci-pink" aria-hidden="true"><svg class="i"><use href="#i-users"/></svg></span>
           <h3>Rollout and adoption</h3>
           <p>I plan how a change reaches each team: guides inside the app, SOPs, training, and user access sorted before day one.</p>
           <ul class="ticks"><li>In-app guides and SOP packs</li><li>Access, licensing and onboarding</li><li>Project plans and change management</li></ul>
@@ -1336,10 +1332,10 @@ strong { font-weight: 600; color: var(--text); }
 
       <h3 class="steps-title">How a project usually runs</h3>
       <ol class="steps">
-        <li class="card reveal"><span class="step-num">01</span><h4>Map</h4><p>I sit with the people doing the work and map each step and handoff as it happens today.</p></li>
-        <li class="card reveal"><span class="step-num">02</span><h4>Fix</h4><p>We agree who acts next at each step, what each role can see, and which data already exists so nobody types it twice.</p></li>
-        <li class="card reveal"><span class="step-num">03</span><h4>Build</h4><p>The new process goes into the tools in small releases, each one previewed and tested on desktop, mobile and Teams.</p></li>
-        <li class="card reveal"><span class="step-num">04</span><h4>Roll out</h4><p>Guides and SOPs ship with each release. Afterwards I check with each team how it's working.</p></li>
+        <li class="card reveal"><div class="step-top"><span class="service-icon ci ci-violet" aria-hidden="true"><svg class="i"><use href="#i-search"/></svg></span><span class="step-num">01</span></div><h4>Map</h4><p>I sit with the people doing the work and map each step and handoff as it happens today.</p></li>
+        <li class="card reveal"><div class="step-top"><span class="service-icon ci ci-amber" aria-hidden="true"><svg class="i"><use href="#i-wrench"/></svg></span><span class="step-num">02</span></div><h4>Fix</h4><p>We agree who acts next at each step, what each role can see, and which data already exists so nobody types it twice.</p></li>
+        <li class="card reveal"><div class="step-top"><span class="service-icon ci ci-blue" aria-hidden="true"><svg class="i"><use href="#i-code"/></svg></span><span class="step-num">03</span></div><h4>Build</h4><p>The new process goes into the tools in small releases, each one previewed and tested on desktop, mobile and Teams.</p></li>
+        <li class="card reveal"><div class="step-top"><span class="service-icon ci ci-green" aria-hidden="true"><svg class="i"><use href="#i-send"/></svg></span><span class="step-num">04</span></div><h4>Roll out</h4><p>Guides and SOPs ship with each release. Afterwards I check with each team how it's working.</p></li>
       </ol>
     </div>
   </section>
@@ -1495,7 +1491,7 @@ strong { font-weight: 600; color: var(--text); }
       </header>
       <div class="edu-grid">
         <div class="card bg-col reveal">
-          <h3 class="col-title"><span class="fi" aria-hidden="true"><svg class="i"><use href="#i-cap"/></svg></span>Degrees</h3>
+          <h3 class="col-title"><span class="fi ci ci-blue" aria-hidden="true"><svg class="i"><use href="#i-cap"/></svg></span>Degrees</h3>
           <ol class="entries">
             <li class="entry-now"><p class="entry-when">2025 to 2027 <span class="entry-flag">Part-time, in progress</span></p><h4>MBA, Business Management</h4><p>NMIMS (Narsee Monjee Institute of Management Studies)</p></li>
             <li><p class="entry-when">2023 to 2025</p><h4>Master of Engineering, Industrial Engineering</h4><p>Dalhousie University, Halifax</p></li>
@@ -1503,7 +1499,7 @@ strong { font-weight: 600; color: var(--text); }
           </ol>
         </div>
         <div class="card bg-col reveal">
-          <h3 class="col-title"><span class="fi" aria-hidden="true"><svg class="i"><use href="#i-badge"/></svg></span>Certifications</h3>
+          <h3 class="col-title"><span class="fi ci ci-amber" aria-hidden="true"><svg class="i"><use href="#i-badge"/></svg></span>Certifications</h3>
           <ul class="cert-list">
             <li>Lean Six Sigma Green Belt</li>
             <li>ISO 9001:2015 Lead Auditor</li>
@@ -1578,10 +1574,10 @@ strong { font-weight: 600; color: var(--text); }
           <button class="btn btn-ghost btn-lg" type="button" data-copy="jay.raval@dal.ca"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copy email</button>
         </div>
         <ul class="contact-links">
-          <li><a href="tel:+17828822694"><span class="cl-k">Phone</span><span class="cl-v">+1 782 882 2694</span></a></li>
+          <li><a href="tel:+17828822694"><span class="cl-k"><span class="cl-ic ci ci-green" aria-hidden="true"><svg class="i"><use href="#i-phone"/></svg></span> Phone</span><span class="cl-v">+1 782 882 2694</span></a></li>
           <li><a href="https://www.linkedin.com/in/jayr28/" target="_blank" rel="noopener"><span class="cl-k"><img class="cl-img" src="logos/tile/linkedin.png" alt=""> LinkedIn</span><span class="cl-v">linkedin.com/in/jayr28 <svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span><span class="sr-only">(opens in a new tab)</span></a></li>
           <li><a href="https://github.com/JaysShadow" target="_blank" rel="noopener"><span class="cl-k"><img class="cl-img" src="logos/tile/github.png" alt=""> GitHub</span><span class="cl-v">github.com/JaysShadow <svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span><span class="sr-only">(opens in a new tab)</span></a></li>
-          <li><a href="Jay_Raval_Resume.pdf" target="_blank" rel="noopener"><span class="cl-k">Résumé</span><span class="cl-v">Download PDF <svg class="i" aria-hidden="true"><use href="#i-download"/></svg></span><span class="sr-only">(opens in a new tab)</span></a></li>
+          <li><a href="Jay_Raval_Resume.pdf" target="_blank" rel="noopener"><span class="cl-k"><span class="cl-ic ci ci-orange" aria-hidden="true"><svg class="i"><use href="#i-download"/></svg></span> Résumé</span><span class="cl-v">Download PDF <svg class="i" aria-hidden="true"><use href="#i-download"/></svg></span><span class="sr-only">(opens in a new tab)</span></a></li>
         </ul>
       </div>
     </div>
@@ -1603,16 +1599,16 @@ strong { font-weight: 600; color: var(--text); }
   </div>
 </footer>
 
-<!-- Command menu (Ctrl/⌘ K or "/") -->
-<dialog class="palette" id="palette" aria-label="Command menu">
+<!-- Search -->
+<dialog class="palette" id="palette" aria-label="Search this site">
   <div class="palette-search">
     <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
-    <input class="palette-input" id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" aria-label="Search sections and actions" placeholder="Jump to a section or run an action…" autocomplete="off" spellcheck="false">
-    <kbd class="kbd" aria-hidden="true">Esc</kbd>
+    <input class="palette-input" id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" aria-label="Search this site" placeholder="Search anything: Power BI, inventory, MBA" autocomplete="off" spellcheck="false">
+    <button class="icon-btn" type="button" id="close-palette" aria-label="Close search"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
   <ul class="palette-list" id="palette-list" role="listbox" aria-label="Results"></ul>
-  <p class="palette-empty" id="palette-empty" hidden>No matches. Try “work”, “email” or “theme”.</p>
-  <div class="palette-foot" aria-hidden="true"><span>↑ ↓ to move</span><span>↵ to select</span><span>Esc to close</span></div>
+  <p class="palette-empty" id="palette-empty" hidden></p>
+  <p class="sr-only" id="palette-count" role="status"></p>
 </dialog>
 
 <!-- Mobile menu -->
@@ -1632,7 +1628,6 @@ strong { font-weight: 600; color: var(--text); }
   <div class="sheet-foot">
     <a class="btn btn-primary" href="Jay_Raval_Resume.pdf" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Résumé<span class="sr-only">(PDF, opens in a new tab)</span></a>
     <button class="btn btn-ghost" type="button" data-theme-toggle><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span data-theme-label>Dark theme</span></button>
-    <button class="btn btn-ghost" type="button" data-layout-toggle><svg class="i" aria-hidden="true"><use href="#i-page"/></svg><span data-layout-label>One-page layout</span></button>
   </div>
 </dialog>
 
@@ -1928,8 +1923,60 @@ strong { font-weight: 600; color: var(--text); }
     sailgp: { aliases: ['SailGP Canada'], kind: 'Community', title: 'SailGP Canada', mono: 'SG', logo: 'sailgp',
       body: 'The Canada Sail Grand Prix, an international sailing race held in Halifax. I volunteered in event operations in 2026.', url: 'https://sailgp.com/' },
     nshealth: { aliases: ['Nova Scotia Health'], kind: 'Organization', title: 'Nova Scotia Health', mono: 'NS', logo: 'ns-health',
-      body: 'Nova Scotia’s provincial health authority. My project looked at appointment no-shows of up to 30%.', url: 'https://www.nshealth.ca/' }
+      body: 'Nova Scotia’s provincial health authority. My project looked at appointment no-shows of up to 30%.', url: 'https://www.nshealth.ca/' },
+
+    greenbelt: { aliases: [], kind: 'Certification', title: 'Lean Six Sigma Green Belt', mono: 'LS', icon: 'i-cycle', tint: 'green',
+      body: 'Certifies that I can run improvement projects with DMAIC. I used it on the paper-boat production line project, where quality went from 77% to 90%.' },
+    iso: { aliases: [], kind: 'Certification', title: 'ISO 9001:2015 Lead Auditor', mono: 'ISO', icon: 'i-clipboard', tint: 'blue',
+      body: 'ISO 9001 is the international standard for quality management systems. A lead auditor is trained to plan and lead audits against it.' },
+    pmp: { aliases: [], kind: 'Certification, in progress', title: 'Project Management Professional (PMP)', mono: 'PMP', logo: 'pmi-ns',
+      body: 'The Project Management Institute’s certification for people who lead projects. I am working towards it now.' },
+    pbicert: { aliases: [], kind: 'Certification', title: 'Power BI for Data Analysts, Microsoft', mono: 'BI', logo: 'power-bi',
+      body: 'Training in preparing data, building models and designing reports in Power BI. I have built 6 Power BI dashboards at Prime.' },
+    qmf: { aliases: [], kind: 'Certification', title: 'Quality Management Foundations', mono: 'QM', icon: 'i-badge', tint: 'violet',
+      body: 'Training in the basics of quality management: setting a standard, measuring against it and improving the process.' },
+    mysql: { aliases: [], kind: 'Certification', title: 'MySQL Essential Training', mono: 'SQL', logo: 'mysql.svg',
+      body: 'Training in MySQL, a widely used open-source database, and in writing SQL queries.' },
+    autocad: { aliases: [], kind: 'Certification', title: 'AutoCAD and Fusion 360, Autodesk', mono: 'A', logo: 'autocad.svg',
+      body: 'Autodesk’s design tools: AutoCAD for technical drawings and Fusion 360 for 3D modelling.' },
+
+    svcmap: { aliases: [], kind: 'Service', title: 'Process mapping and improvement', mono: 'PM', icon: 'i-route', tint: 'violet',
+      body: 'An example: at Prime I mapped how a parts quote moves from the technician to the service team to the parts counter, then designed one process that works at all three branches.' },
+    svcapps: { aliases: [], kind: 'Service', title: 'Operations apps and automation', mono: 'OA', icon: 'i-grid', tint: 'blue',
+      body: 'In my first year at Prime I built 7 Power Apps, 18 Power Automate flows and 6 Power BI dashboards. Today I direct five internal apps: access, field, service, parts and safety.' },
+    svcplan: { aliases: [], kind: 'Service', title: 'Planning, inventory and reporting', mono: 'PI', icon: 'i-chart', tint: 'green',
+      body: 'At Aangi I ran S&OP, set purchasing with MRP and replenishment rules, and built KPI tracking in Power BI and Excel. Raw-material utilization rose 18%.' },
+    svcroll: { aliases: [], kind: 'Service', title: 'Rollout and adoption', mono: 'RA', icon: 'i-users', tint: 'pink',
+      body: 'The field and parts apps at Prime ship with 25 step-by-step guides: 14 for technicians and 11 for the parts team. I also handle access, licensing and onboarding.' },
+
+    stepmap: { aliases: [], kind: 'Step 1', title: 'Map', mono: '1', icon: 'i-search', tint: 'violet',
+      body: 'For the parts quote at Prime, I mapped in Visio how it passes between the technician on site, the service team and the parts counter.' },
+    stepfix: { aliases: [], kind: 'Step 2', title: 'Fix', mono: '2', icon: 'i-wrench', tint: 'amber',
+      body: 'For the parts quote, we settled who does what: technicians draft it, service reviews it and parts takes it from there. Customer and equipment details come from existing records.' },
+    stepbuild: { aliases: [], kind: 'Step 3', title: 'Build', mono: '3', icon: 'i-code', tint: 'blue',
+      body: 'The first version ran on Power Apps with 18 automated flows. The connected field, service and parts apps came next, with every release previewed and tested first.' },
+    steproll: { aliases: [], kind: 'Step 4', title: 'Roll out', mono: '4', icon: 'i-send', tint: 'green',
+      body: 'The first version went live at all three branches. The current apps ship with 25 step-by-step guides.' },
+
+    lists: { aliases: [], kind: 'Tool', title: 'Microsoft Lists', mono: 'ML', logo: 'lists',
+      body: 'Microsoft’s app for tracking information in lists. It captured the shop-floor data that fed the first Prime platform.' },
+    primeapps: { aliases: [], kind: 'App suite', title: 'Prime apps', mono: 'PA', logo: 'prime-apps',
+      body: 'Five internal apps with one Microsoft sign-in: access, field, service, parts and safety. I direct all five.' },
+    ebs: { aliases: [], kind: 'System', title: 'EBS ERP (Oracle)', mono: 'EB', logo: 'oracle',
+      body: 'The ERP that holds customer, site and equipment records. The apps reuse those records, so nobody types them in again.' },
+    fieldapp: { aliases: [], kind: 'App', title: 'Field app', mono: 'FA', icon: 'i-truck', tint: 'blue',
+      body: 'Used by technicians on site to draft quotes and look up customers and equipment. It has 14 step-by-step guides built in.' },
+    partsapp: { aliases: [], kind: 'App', title: 'Parts app', mono: 'PA', icon: 'i-box', tint: 'amber',
+      body: 'Used by the parts team to pick up reviewed quotes and order the parts, with branch and purchase-order details. It has 11 step-by-step guides built in.' },
+    tech: { aliases: [], kind: 'Handoff, step 1', title: 'Field technician', mono: 'FT', icon: 'i-truck', tint: 'blue',
+      body: 'Drafts the quote on site in the field app. The request picks up the technician’s branch automatically.' },
+    serviceteam: { aliases: [], kind: 'Handoff, step 2', title: 'Service team', mono: 'ST', icon: 'i-clipboard', tint: 'green',
+      body: 'Reviews the technician’s quote in the service app before it goes to the parts team.' },
+    partsteam: { aliases: [], kind: 'Handoff, step 3', title: 'Parts team', mono: 'PT', icon: 'i-box', tint: 'amber',
+      body: 'Takes the reviewed quote from there and orders the parts in the parts app.' }
   };
+  const TINTS = { dmaic: 'green', rca: 'red', vsm: 'violet', sop: 'blue', mrp: 'amber', abc: 'teal', forecast: 'pink', change: 'indigo', agile: 'orange', sso: 'sky', sql: 'indigo' };
+  for (const id in TINTS) TERMS[id].tint = TINTS[id];
   const termIndex = [];
   for (const [id, t] of Object.entries(TERMS)) for (const a of t.aliases) termIndex.push([a, id]);
   termIndex.sort((x, y) => y[0].length - x[0].length);   // longest alias wins
@@ -1941,11 +1988,11 @@ strong { font-weight: 600; color: var(--text); }
     const mono = () => { m.className = 'lm' + (big ? ' lm-lg' : '') + (t.mono.length > 2 ? ' lm-3' : ''); m.textContent = t.mono; };
     if (t.logo) {
       m.classList.add('has-img');
-      const img = new Image(); img.src = 'logos/tile/' + t.logo + '.png'; img.alt = ''; img.decoding = 'async';
+      const img = new Image(); img.src = 'logos/tile/' + t.logo + (t.logo.includes('.') ? '' : '.png'); img.alt = ''; img.decoding = 'async';
       img.onerror = mono;
       m.append(img);
     } else if (t.icon) {
-      m.classList.add('lm-ic');
+      m.classList.add('lm-ic', 'ci', 'ci-' + (t.tint || 'orange'));
       m.innerHTML = '<svg class="i"><use href="#' + t.icon + '"/></svg>';
     } else mono();
     return m;
@@ -1983,6 +2030,31 @@ strong { font-weight: 600; color: var(--text); }
     document.querySelectorAll('.badge-kind').forEach(el => upgrade(el, false));
     document.querySelectorAll('.xp-org, .entries li > p:not(.entry-when), .community-list .org, .more-top > span:first-child, .case-top > span:last-child').forEach(el => upgrade(el, true));
 
+    // Certificates, services and steps: the name opens a card with details
+    const CERTS = ['greenbelt', 'iso', 'pmp', 'pbicert', 'qmf', 'mysql', 'autocad'];
+    $$('.cert-list li').forEach((li, k) => { const n = li.firstChild; n.replaceWith(makeTerm(CERTS[k], n.textContent.trim(), true)); });
+    const SERVICES = ['svcmap', 'svcapps', 'svcplan', 'svcroll'], STEPS = ['stepmap', 'stepfix', 'stepbuild', 'steproll'];
+    $$('.service h3').forEach((h, k) => h.replaceChildren(makeTerm(SERVICES[k], h.textContent, false)));
+    $$('.steps h4').forEach((h, k) => h.replaceChildren(makeTerm(STEPS[k], h.textContent, false)));
+
+    // Boxes in the hero diagrams are buttons too
+    const NODES = {
+      'MS Lists': 'lists', 'SharePoint': 'sharepoint', 'Power Automate': 'automate', 'Power Apps': 'powerapps', 'Power BI': 'powerbi',
+      'Lovable + Codex': 'lovable', 'GitHub': 'github', 'Prime apps': 'primeapps', 'Supabase': 'supabase', 'Microsoft Entra': 'entra',
+      'EBS ERP': 'ebs', 'SQL': 'sql', 'Field app': 'fieldapp', 'Parts app': 'partsapp',
+      'Field technician': 'tech', 'Service team': 'serviceteam', 'Parts team': 'partsteam'
+    };
+    $$('.flow-node').forEach(n => {
+      const id = NODES[$('b', n).textContent];
+      if (!id) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = n.className; b.style.cssText = n.style.cssText; b.dataset.term = id;
+      b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'term-pop');
+      b.append(...n.childNodes);
+      n.replaceWith(b);
+    });
+    $$('.flow').forEach(f => { f.removeAttribute('aria-hidden'); $$('.wire, .fork', f).forEach(w => w.setAttribute('aria-hidden', 'true')); });
+
     const head = pop.querySelector('.tp-head'), kind = pop.querySelector('.tp-kind'), title = pop.querySelector('.tp-title'),
           body = pop.querySelector('.tp-body'), link = pop.querySelector('.tp-link');
     function place() {
@@ -2006,9 +2078,10 @@ strong { font-weight: 600; color: var(--text); }
       pop.querySelector('.tp-close').focus({ preventScroll: true });
     }
     document.addEventListener('click', e => {
-      const btn = e.target.closest('.term');
+      const btn = e.target.closest('[data-term]');
       if (!btn) return;
       if (popFor === btn && pop.matches(':popover-open')) { pop.hidePopover(); return; }
+      if (btn.closest('.diagrams')) dgHeld = true;                    // stop the diagrams rotating once someone explores them
       openTerm(btn);
     });
     pop.querySelector('.tp-close').addEventListener('click', () => pop.hidePopover());
@@ -2054,21 +2127,12 @@ strong { font-weight: 600; color: var(--text); }
       header.classList.toggle('is-scrolled', y > 24);
       bar.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
       drawTimeline();
-      if (layout === 'tabs') { clearTimeout(spotTimer); spotTimer = setTimeout(saveSpot, 250); }
+      clearTimeout(spotTimer); spotTimer = setTimeout(saveSpot, 250);
     });
   }
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
   motionListeners.push(() => onScroll());
-
-  /* ---------- Scrollspy for the primary nav ---------- */
-  const navLinks = $$('.nav a[href^="#"]');
-  const spy = new IntersectionObserver(entries => entries.forEach(en => {
-    if (!en.isIntersecting) return;
-    const id = '#' + en.target.id;
-    navLinks.forEach(a => a.getAttribute('href') === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
-  }), { rootMargin: '-45% 0px -50% 0px' });
-  $$('main section').forEach(s => spy.observe(s));        // sections without a nav link clear the highlight
 
   /* ---------- Pointer spotlight on cards ---------- */
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -2104,17 +2168,15 @@ strong { font-weight: 600; color: var(--text); }
   }
   $$('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy)));
 
-  /* ---------- Layout: horizontal tabs (default) or one long page ----------
-     In tabs, each .panel is one tab and only the open one shows. TAB_OF (set in <head>) says which tab holds a section.
+  /* ---------- Horizontal tabs ----------
+     Each .panel is one tab and only the open one shows. TAB_OF (set in <head>) says which tab holds a section.
      Closed panels use hidden="until-found": Ctrl+F in Chrome and Edge still finds their text and opens the right tab. */
   const TAB_OF = window.JR_TAB_OF || {};
   const tablist = $('.tabs'), tabBtns = $$('.tab'), mainEl = $('#main'), brand = $('.brand');
   const TABS = tabBtns.map(b => b.id.slice(4));                       // 'home', 'services', 'work', ...
   const panels = TABS.map(t => $('#panel-' + t));
-  const layoutToggles = $$('[data-layout-toggle]');
   const siteTitle = document.title;
   const findable = 'onbeforematch' in HTMLElement.prototype;
-  let layout = root.dataset.layout === 'scroll' ? 'scroll' : 'tabs';
   let tab = TABS.includes(root.dataset.tab) ? root.dataset.tab : 'home';
   let spotTimer = null;
 
@@ -2133,28 +2195,17 @@ strong { font-weight: 600; color: var(--text); }
   }
 
   function paintPanels() {
-    const on = layout === 'tabs';
     panels.forEach((p, i) => {
       const open = TABS[i] === tab;
-      if (on && !open) p.setAttribute('hidden', findable ? 'until-found' : '');
+      if (!open) p.setAttribute('hidden', findable ? 'until-found' : '');
       else p.removeAttribute('hidden');
-      if (on && open) { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'tab-' + TABS[i]); p.tabIndex = -1; }
+      if (open) { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'tab-' + TABS[i]); p.tabIndex = -1; }
       else ['role', 'aria-labelledby', 'tabindex'].forEach(a => p.removeAttribute(a));
     });
     tabBtns.forEach((b, i) => { const sel = TABS[i] === tab; b.setAttribute('aria-selected', String(sel)); b.tabIndex = sel ? 0 : -1; });
-    root.dataset.layout = layout;
     root.dataset.tab = tab;
     root.dataset.tabsReady = '';                                      // from here on, the hidden attribute decides what shows
-    document.title = on && tab !== 'home' ? tabName(tab) + ' · Jay Raval' : siteTitle;
-  }
-  function paintLayoutToggles() {
-    const label = layout === 'tabs' ? 'Show everything on one page' : 'Show one section at a time';
-    layoutToggles.forEach(b => {
-      const text = $('[data-layout-label]', b);
-      if (text) text.textContent = layout === 'tabs' ? 'One-page layout' : 'Tabbed layout';
-      else { b.setAttribute('aria-label', label); b.title = label; }
-    });
-    brand.setAttribute('aria-label', layout === 'tabs' ? 'Jay Raval, home' : 'Jay Raval, back to top');
+    document.title = tab !== 'home' ? tabName(tab) + ' · Jay Raval' : siteTitle;
   }
   function centerTab(smooth) {                                        // keeps the open tab in view when the row scrolls (phones)
     const b = tabBtns[TABS.indexOf(tab)];
@@ -2192,29 +2243,6 @@ strong { font-weight: 600; color: var(--text); }
     if (target) { if (!target.hasAttribute('tabindex')) target.tabIndex = -1; target.focus({ preventScroll: true }); }
   }
 
-  function setLayout(next) {
-    if (next === layout) return;
-    const open = panels.filter(p => !p.hasAttribute('hidden')).flatMap(p => $$('section', p)).filter(s => !s.hidden);
-    const anchor = open.reduce((a, s) => s.getBoundingClientRect().top <= innerHeight * .35 ? s : a, open[0]);
-    const before = anchor.getBoundingClientRect().top;
-    closeTermPop();
-    layout = next;
-    store.set('layout', next);
-    if (next === 'tabs') tab = TAB_OF[anchor.id] || 'home';
-    paintPanels();
-    paintLayoutToggles();
-    try { history.scrollRestoration = next === 'tabs' ? 'manual' : 'auto'; } catch (e) {}
-    jumpTo(scrollY + anchor.getBoundingClientRect().top - before);      // keep the same section in front of the reader
-    const search = location.search.replace(/([?&])layout=(tabs|scroll)(&|$)/, '$1').replace(/[?&]$/, '');
-    const inner = next === 'scroll' ? anchor.id : anchor !== firstSection(panels[TABS.indexOf(tab)]) && anchor.id;
-    const first = next === 'tabs' && tab !== 'home' ? firstSection(panels[TABS.indexOf(tab)]).id : '';
-    const hash = inner || first;
-    try { history.replaceState(next === 'tabs' ? { tab, y: Math.round(scrollY) } : null, '', location.pathname + search + (hash ? '#' + hash : '')); } catch (e) {}
-    centerTab(false);
-    redraw();
-    showToast(next === 'tabs' ? 'Showing one section at a time' : 'Showing everything on one page');
-  }
-
   tablist.addEventListener('click', e => {
     const b = e.target.closest('.tab');
     if (!b) return;
@@ -2227,13 +2255,9 @@ strong { font-weight: 600; color: var(--text); }
     e.preventDefault();
     showTab(TABS[to], { mode: 'replace', focus: 'tab' });
   });
-  layoutToggles.forEach(b => b.addEventListener('click', () => {
-    if (menu.open) menu.close();
-    setLayout(layout === 'tabs' ? 'scroll' : 'tabs');
-  }));
   panels.forEach((p, i) => {
     p.addEventListener('animationend', e => { if (e.target === p) p.classList.remove('is-entering'); });
-    p.addEventListener('beforematch', () => { if (layout === 'tabs' && TABS[i] !== tab) showTab(TABS[i], { stay: true }); });
+    p.addEventListener('beforematch', () => { if (TABS[i] !== tab) showTab(TABS[i], { stay: true }); });
     const nav = document.createElement('nav');
     nav.className = 'pager container';
     nav.setAttribute('aria-label', 'Previous and next sections');
@@ -2251,7 +2275,7 @@ strong { font-weight: 600; color: var(--text); }
   });
   // Links inside the page (buttons in the hero, the name in the header, Previous / Next) open the right tab
   document.addEventListener('click', e => {
-    if (layout !== 'tabs' || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest && e.target.closest('a[data-tab-link], a[href^="#"]');
     if (!a) return;
     const id = a.dataset.tabLink ? '' : a.getAttribute('href').slice(1);
@@ -2263,7 +2287,6 @@ strong { font-weight: 600; color: var(--text); }
     e.preventDefault();
   });
   addEventListener('popstate', e => {                                 // Back and Forward
-    if (layout !== 'tabs') return;
     const id = location.hash.slice(1);
     if (id && !TAB_OF[id]) return;
     const next = TAB_OF[id] || 'home', sec = id ? document.getElementById(id) : null;
@@ -2274,7 +2297,7 @@ strong { font-weight: 600; color: var(--text); }
   });
   addEventListener('hashchange', () => {                              // an address typed in by hand
     const id = location.hash.slice(1);
-    if (layout === 'tabs' && TAB_OF[id] && TAB_OF[id] !== tab) showTab(TAB_OF[id], { mode: 'none', section: document.getElementById(id) });
+    if (TAB_OF[id] && TAB_OF[id] !== tab) showTab(TAB_OF[id], { mode: 'none', section: document.getElementById(id) });
   });
 
   /* ---------- Section jump with focus management ---------- */
@@ -2282,34 +2305,109 @@ strong { font-weight: 600; color: var(--text); }
     const sec = document.getElementById(id);
     if (!sec) return;
     const h = $('h2', sec);
-    if (layout === 'tabs' && TAB_OF[id] && TAB_OF[id] !== tab) { showTab(TAB_OF[id], { section: sec, focus: h }); return; }
+    if (TAB_OF[id] && TAB_OF[id] !== tab) { showTab(TAB_OF[id], { section: sec, focus: h }); return; }
     sec.scrollIntoView({ behavior: motionOn() ? 'smooth' : 'auto', block: 'start' });
     if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
-    history.replaceState(layout === 'tabs' ? { tab, y: Math.round(scrollY) } : null, '', '#' + id);
+    history.replaceState({ tab, y: Math.round(scrollY) }, '', '#' + id);
   }
 
   /* ---------- Command menu ---------- */
-  const palette = $('#palette'), pInput = $('#palette-input'), pList = $('#palette-list'), pEmpty = $('#palette-empty');
+  const palette = $('#palette'), pInput = $('#palette-input'), pList = $('#palette-list'), pEmpty = $('#palette-empty'), pCount = $('#palette-count');
   const openTab = url => window.open(url, '_blank', 'noopener');
   const commands = [
-    { label: 'Results', hint: 'Section', icon: 'i-chart', keys: 'impact stats numbers', run: () => goTo('results') },
-    { label: 'Services', hint: 'Section', icon: 'i-layers', keys: 'consulting hire management roles', run: () => goTo('services') },
-    { label: 'Case studies', hint: 'Section', icon: 'i-grid', keys: 'work projects portfolio', run: () => goTo('work') },
-    { label: 'Journey', hint: 'Section', icon: 'i-route', keys: 'timeline history years', run: () => goTo('journey') },
-    { label: 'Experience', hint: 'Section', icon: 'i-route', keys: 'jobs timeline career', run: () => goTo('experience') },
-    ...(quotes.length ? [{ label: 'Recommendations', hint: 'Section', icon: 'i-users', keys: 'testimonials feedback references', run: () => goTo('recommendations') }] : []),
-    { label: 'Education', hint: 'Section', icon: 'i-cap', keys: 'mba degrees certifications skills tools', run: () => goTo('education') },
-    { label: 'Community', hint: 'Section', icon: 'i-users', keys: 'volunteering pmi', run: () => goTo('community') },
-    { label: 'Contact', hint: 'Section', icon: 'i-mail', keys: 'email phone hire', run: () => goTo('contact') },
-    { label: 'Copy email address', hint: 'Action', icon: 'i-copy', keys: 'mail clipboard', run: () => copyText(EMAIL) },
-    { label: () => root.dataset.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme', hint: 'Action', icon: 'i-moon', keys: 'theme dark light mode', run: () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark') },
-    { label: 'Match system theme', hint: 'Action', icon: 'i-monitor', keys: 'theme auto os', run: () => setTheme(null) },
-    { label: () => layout === 'tabs' ? 'Show everything on one page' : 'Show one section at a time', hint: 'Action', icon: 'i-tabs', keys: 'layout tabs scroll page view', run: () => setLayout(layout === 'tabs' ? 'scroll' : 'tabs') },
-    { label: () => motionOn() ? 'Pause animations' : 'Resume animations', hint: 'Action', icon: 'i-pause', keys: 'motion reduce stop', run: () => motionBtn && motionBtn.click() },
-    { label: 'Download résumé (PDF)', hint: 'Link', icon: 'i-download', keys: 'resume cv', run: () => openTab(RESUME) },
-    { label: 'LinkedIn', hint: 'Link', icon: 'i-arrow-up-right', keys: 'social profile', run: () => openTab('https://www.linkedin.com/in/jayr28/') },
-    { label: 'GitHub', hint: 'Link', icon: 'i-code', keys: 'code repositories', run: () => openTab('https://github.com/JaysShadow') }
+    { label: 'Results', hint: 'Section', icon: 'i-chart', tint: 'green', keys: 'impact stats numbers', run: () => goTo('results') },
+    { label: 'Services', hint: 'Section', icon: 'i-layers', tint: 'indigo', keys: 'consulting hire management roles', run: () => goTo('services') },
+    { label: 'Case studies', hint: 'Section', icon: 'i-grid', tint: 'blue', keys: 'work projects portfolio', run: () => goTo('work') },
+    { label: 'Journey', hint: 'Section', icon: 'i-route', tint: 'violet', keys: 'timeline history years', run: () => goTo('journey') },
+    { label: 'Experience', hint: 'Section', icon: 'i-route', tint: 'violet', keys: 'jobs timeline career', run: () => goTo('experience') },
+    ...(quotes.length ? [{ label: 'Recommendations', hint: 'Section', icon: 'i-users', tint: 'pink', keys: 'testimonials feedback references', run: () => goTo('recommendations') }] : []),
+    { label: 'Education', hint: 'Section', icon: 'i-cap', tint: 'blue', keys: 'mba degrees certifications skills tools', run: () => goTo('education') },
+    { label: 'Community', hint: 'Section', icon: 'i-users', tint: 'pink', keys: 'volunteering pmi', run: () => goTo('community') },
+    { label: 'Contact', hint: 'Section', icon: 'i-mail', tint: 'sky', keys: 'email phone hire', run: () => goTo('contact') },
+    { label: 'Copy email address', hint: 'Action', icon: 'i-copy', tint: 'teal', keys: 'mail clipboard', run: () => copyText(EMAIL) },
+    { label: () => root.dataset.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme', hint: 'Action', icon: 'i-moon', tint: 'indigo', keys: 'theme dark light mode', run: () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark') },
+    { label: 'Match system theme', hint: 'Action', icon: 'i-monitor', tint: 'sky', keys: 'theme auto os', run: () => setTheme(null) },
+    { label: () => motionOn() ? 'Pause animations' : 'Resume animations', hint: 'Action', icon: 'i-pause', tint: 'amber', keys: 'motion reduce stop', run: () => motionBtn && motionBtn.click() },
+    { label: 'Download résumé (PDF)', hint: 'Link', icon: 'i-download', tint: 'orange', keys: 'resume cv', run: () => openTab(RESUME) },
+    { label: 'LinkedIn', hint: 'Link', icon: 'i-arrow-up-right', tint: 'blue', keys: 'social profile', run: () => openTab('https://www.linkedin.com/in/jayr28/') },
+    { label: 'GitHub', hint: 'Link', icon: 'i-code', tint: 'violet', keys: 'code repositories', run: () => openTab('https://github.com/JaysShadow') }
   ];
+  /* ---------- Keyword search over everything written on the page ---------- */
+  const SEARCHABLE = [                                                  // [block, its title]
+    ['.hero-copy', 'h1'], ['.dg-panel', null], ['.tile', '.tile-label'], ['.service', 'h3'], ['.steps li', 'h4'], ['.case', 'h3'], ['.more-list li', 'h4'],
+    ['.jm', 'h3'], ['.xp', '.xp-role'], ['.entries li', 'h4'], ['.cert-list li', '.term-label'], ['.chips li', '.term-label'],
+    ['.community-list li', 'h3'], ['.offclock', null], ['.contact-links li', '.cl-k']
+  ];
+  const plain = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  function wordsIn(el) {                                                // readable text, with a space between separate elements
+    const out = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) if (!walk.currentNode.parentElement.closest('[aria-hidden="true"]')) out.push(walk.currentNode.data);
+    return out.join(' ').replace(/\((PDF, )?opens in a new tab\)/g, '').replace(/\s+/g, ' ').replace(/ ([.,:;?!)])/g, '$1').trim();
+  }
+  const TAB_ICON = { home: ['i-spark', 'orange'], services: ['i-layers', 'indigo'], work: ['i-grid', 'blue'], experience: ['i-route', 'violet'], education: ['i-cap', 'green'], contact: ['i-mail', 'sky'] };
+  let pageIndex = null;
+  function buildIndex() {
+    pageIndex = [];
+    const seen = new Set();
+    for (const [sel, titleSel] of SEARCHABLE) $$('main ' + sel).forEach(el => {
+      const home = el.closest('.panel'), dg = el.classList.contains('dg-panel');
+      const t = titleSel && $(titleSel, el);
+      const title = dg ? 'Diagram: ' + $('#' + el.getAttribute('aria-labelledby')).textContent : t ? wordsIn(t) : el.matches('.offclock') ? 'Off the clock' : wordsIn(el);
+      let text = wordsIn(el);
+      if (t && text.startsWith(title)) text = text.slice(title.length).trim();
+      const term = el.matches('.chips li, .cert-list li, .service, .steps li') && $('[data-term]', el);
+      if (term) text = (text + ' ' + TERMS[term.dataset.term].body).trim();
+      pageIndex.push({ el, title, text, tab: home.id.slice(6), t: plain(title), x: plain(text) });
+      if (term) seen.add(term.dataset.term);
+    });
+  }
+  const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // One or two letters must start a word ("R", "BI"); longer words match anywhere ("sql" finds MySQL)
+  const wordRe = w => new RegExp((w.length < 3 ? '(?<![\\p{L}\\p{N}])' : '') + escapeRe(w) + (w.length < 2 ? '(?![\\p{L}\\p{N}])' : ''), 'gu');
+  function findInPage(q) {
+    if (!pageIndex) buildIndex();
+    const words = q.split(/\s+/).filter(Boolean), has = (w, s) => s.search(wordRe(w)) >= 0;
+    return pageIndex.map(e => {
+      if (!words.every(w => has(w, e.t) || has(w, e.x))) return null;
+      const rank = e.t === q ? 0 : e.t.startsWith(q) ? 1 : words.every(w => has(w, e.t)) ? 2 : e.x.includes(q) ? 3 : 4;
+      return { e, rank };
+    }).filter(Boolean).sort((a, b) => a.rank - b.rank).slice(0, 30).map(({ e }) => ({
+      label: e.title, text: e.text, hint: tabName(e.tab), hit: true, icon: TAB_ICON[e.tab][0], tint: TAB_ICON[e.tab][1], run: () => openHit(e)
+    }));
+  }
+  function openHit(e) {
+    let el = e.el;
+    if (e.tab !== tab) showTab(e.tab, { stay: true });
+    if (el.classList.contains('dg-panel')) { dgHeld = true; showDiagram(dgPanels.indexOf(el)); el = dgFigure; }
+    (el.closest('.reveal') || el).classList.add('is-in');
+    el.scrollIntoView({ behavior: 'instant', block: el.offsetHeight > innerHeight * .7 ? 'start' : 'center', inline: 'center' });
+    if (!el.hasAttribute('tabindex')) el.tabIndex = -1;
+    el.focus({ preventScroll: true });
+    el.classList.remove('is-found'); void el.offsetWidth; el.classList.add('is-found');
+    setTimeout(() => el.classList.remove('is-found'), 2600);
+  }
+  function markWords(into, text, words) {                               // highlights matches without ever parsing the text as HTML
+    const p = plain(text), spots = [];
+    if (p.length === text.length) words.forEach(w => { for (const m of p.matchAll(wordRe(w))) spots.push([m.index, m.index + m[0].length]); });
+    spots.sort((a, b) => a[0] - b[0]);
+    let at = 0;
+    for (const [from, to] of spots) {
+      if (from < at) continue;
+      into.append(text.slice(at, from));
+      const m = document.createElement('mark'); m.textContent = text.slice(from, to); into.append(m);
+      at = to;
+    }
+    into.append(text.slice(at));
+  }
+  function snippet(text, words) {
+    const p = plain(text), first = Math.min(...words.map(w => { const i = p.search(wordRe(w)); return i < 0 ? Infinity : i; }));
+    let from = Number.isFinite(first) ? Math.max(0, first - 36) : 0;
+    if (from) from = text.indexOf(' ', from) + 1;
+    let to = Math.min(text.length, from + 130);
+    if (to < text.length) to = Math.max(text.lastIndexOf(' ', to), from + 60);
+    return (from ? '… ' : '') + text.slice(from, to) + (to < text.length ? ' …' : '');
+  }
+
   const labelOf = c => typeof c.label === 'function' ? c.label() : c.label;
   let shown = [], active = 0, returnFocus = null;
   function setActive(i) {
@@ -2321,26 +2419,31 @@ strong { font-weight: 600; color: var(--text); }
     items[active].scrollIntoView({ block: 'nearest' });
   }
   function renderPalette() {
-    const q = pInput.value.trim().toLowerCase();
-    shown = commands.filter(c => !q || `${labelOf(c)} ${c.hint} ${c.keys || ''}`.toLowerCase().includes(q));
+    const q = plain(pInput.value.trim()).replace(/\s+/g, ' '), words = q.split(' ').filter(Boolean);
+    const cmds = commands.filter(c => { const s = plain(`${labelOf(c)} ${c.keys || ''}`); return !q || words.every(w => s.search(wordRe(w)) >= 0); });
+    shown = q ? [...cmds.filter(c => plain(labelOf(c)).startsWith(q)), ...findInPage(q), ...cmds.filter(c => !plain(labelOf(c)).startsWith(q))] : cmds;
     pList.textContent = '';
     shown.forEach((c, i) => {
       const li = document.createElement('li');
       li.className = 'palette-item'; li.id = 'cmd-' + i; li.setAttribute('role', 'option');
-      li.innerHTML = `<span class="pi-icon" aria-hidden="true"><svg class="i"><use href="#${c.icon}"/></svg></span><span class="pi-label"></span><span class="pi-hint"></span>`;
-      $('.pi-label', li).textContent = labelOf(c);
+      li.innerHTML = `<span class="pi-icon ci ci-${c.tint || 'orange'}" aria-hidden="true"><svg class="i"><use href="#${c.icon}"/></svg></span><span class="pi-label"><span class="pi-title"></span></span><span class="pi-hint"></span>`;
+      markWords($('.pi-title', li), labelOf(c), words);
+      if (c.hit && c.text) { const s = document.createElement('span'); s.className = 'pi-text'; markWords(s, snippet(c.text, words), words); $('.pi-label', li).append(s); }
       $('.pi-hint', li).textContent = c.hint;
       li.addEventListener('click', () => runCommand(i));
       li.addEventListener('pointermove', () => { if (active !== i) setActive(i); });
       pList.appendChild(li);
     });
     pEmpty.hidden = shown.length > 0;
+    pEmpty.textContent = `Nothing found for “${pInput.value.trim()}”. Try “Power BI”, “inventory” or “MBA”.`;
+    pCount.textContent = q ? shown.length + (shown.length === 1 ? ' result' : ' results') : '';
     setActive(0);
+    pList.scrollTop = 0;
   }
   function runCommand(i) {
     const c = shown[i];
     if (!c) return;
-    if (c.hint === 'Section') returnFocus = null;       // focus moves to the section heading instead
+    if (c.hit || c.hint === 'Section') returnFocus = null;       // focus moves to the section heading instead
     palette.close();
     c.run();
   }
@@ -2357,6 +2460,7 @@ strong { font-weight: 600; color: var(--text); }
     returnFocus = null;
   });
   palette.addEventListener('click', e => { if (e.target === palette) palette.close(); });
+  $('#close-palette').addEventListener('click', () => palette.close());
   pInput.addEventListener('input', renderPalette);
   pInput.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
@@ -2370,8 +2474,6 @@ strong { font-weight: 600; color: var(--text); }
     if ((e.metaKey || e.ctrlKey) && k === 'k') { e.preventDefault(); palette.open ? palette.close() : openPalette(); }
     else if (k === '/' && !typing && !palette.open && !menu.open) { e.preventDefault(); openPalette(); }
   });
-  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-  $$('[data-kbd]').forEach(k => { k.textContent = isMac ? '⌘K' : 'Ctrl K'; });
 
   /* ---------- Mobile menu ---------- */
   const menu = $('#menu'), menuBtn = $('#open-menu');
@@ -2391,9 +2493,9 @@ strong { font-weight: 600; color: var(--text); }
 
   /* ---------- First paint of the layout, then land on the right spot ---------- */
   paintPanels();
-  paintLayoutToggles();
+  brand.setAttribute('aria-label', 'Jay Raval, home');
   centerTab(false);
-  if (layout === 'tabs') {
+  {
     try { history.scrollRestoration = 'manual'; } catch (e) {}
     const id = location.hash.slice(1), st = history.state;
     const y = st && st.tab === tab && st.y != null ? st.y : null;      // a reload keeps your place
