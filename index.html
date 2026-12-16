@@ -697,6 +697,12 @@ strong { font-weight: 600; color: var(--text); }
 .rf-done p { color: var(--text-2); max-width: 44ch; }
 .rf-done-icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); }
 .rf-done-icon .i { width: 28px; height: 28px; }
+.mod-who { margin: 0 0 12px; color: var(--text-2); }
+.mod-text { margin: 0; padding: 16px 18px; border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; background: var(--accent-soft); white-space: pre-line; line-height: 1.6; }
+.mod-text:empty { display: none; }
+.mod-dialog .rf-foot { justify-content: flex-end; gap: 10px; }
+.mod-dialog .rf-error.is-ok { color: var(--accent-ink); background: var(--accent-soft); border-color: transparent; }
+.mod-dialog .btn[hidden] { display: none; }
 @media (max-width: 560px) {
   .rf-grid { grid-template-columns: minmax(0, 1fr); }
   .rf-foot { flex-direction: column-reverse; align-items: stretch; }
@@ -1835,6 +1841,26 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
   </div>
 </dialog>
 
+<!-- Approve / reject a recommendation: opened from the buttons in Jay's email (?moderate=approve|reject&id=..&token=..) -->
+<dialog class="rec-dialog mod-dialog" id="mod-dialog" aria-labelledby="mod-title">
+  <div class="rf-head">
+    <div>
+      <p class="eyebrow">Review recommendation</p>
+      <h2 id="mod-title">Loading…</h2>
+    </div>
+    <button class="icon-btn" type="button" data-mod-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="rf-body">
+    <p class="mod-who" id="mod-who"></p>
+    <blockquote class="mod-text" id="mod-text"></blockquote>
+    <p class="rf-error" id="mod-msg" role="status" hidden></p>
+  </div>
+  <div class="rf-foot">
+    <button class="btn btn-ghost" type="button" id="mod-reject">Reject</button>
+    <button class="btn btn-primary" type="button" id="mod-approve"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Approve and publish</span></button>
+  </div>
+</dialog>
+
 <!-- Mobile menu -->
 <dialog class="sheet" id="menu" aria-label="Site menu">
   <div class="sheet-head">
@@ -2039,8 +2065,8 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
      (see supabase/README.md). Until then the form falls back to an email, and QUOTES can hold any added by hand:
      { name: '', title: '', company: '', relation: 'Managed Jay directly', created_at: '2026-12-01', text: '' } */
   const REC_API = {
-    url: '',        // https://<project-ref>.supabase.co
-    anonKey: ''     // the project's publishable (anon) key; it can only read approved rows and call the submit function
+    url: 'https://hqvqinussziedcbozvvr.supabase.co',             // Supabase project "j's portfolio"
+    anonKey: 'sb_publishable_5L2mk_tmzD2xBpadPBa8Nw_G1OvHL8g'    // publishable key: safe in a browser; it can only read approved rows and call the functions
   };
   const QUOTES = [];
   const demoQuotes = /[?&]demo=quotes\b/.test(location.search) ? [
@@ -2049,7 +2075,7 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
     { name: 'Third Sample', title: 'Sample title', company: 'Sample company', relation: 'Sample only', text: 'A third placeholder card. Longer recommendations wrap inside the card and the stack behind it keeps its shape.' }
   ] : [];
   const apiOn = !!(REC_API.url && REC_API.anonKey);
-  const apiHeaders = () => ({ apikey: REC_API.anonKey, Authorization: 'Bearer ' + REC_API.anonKey });
+  const apiHeaders = () => ({ apikey: REC_API.anonKey });
   const deck = $('#deck'), deckNav = $('#deck-nav'), deckDots = $('#deck-dots'), deckCount = $('#deck-count'), recEmpty = $('#rec-empty'), recStage = $('#rec-stage');
   const initials = n => n.split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
   const monthYear = d => { const t = d ? new Date(d) : null; return t && !isNaN(t) ? t.toLocaleDateString('en-CA', { month: 'short', year: 'numeric' }) : ''; };
@@ -2153,6 +2179,37 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
   });
   // A link with ?recommend opens the form straight away, for sending to people Jay has worked with
   if (/[?&]recommend\b/.test(location.search)) setTimeout(openRecForm, 400);
+
+  /* ---------- Approve / reject (from the buttons in Jay's email) ---------- */
+  const modQ = new URLSearchParams(location.search);
+  if (apiOn && /^(approve|reject)$/.test(modQ.get('moderate') || '') && modQ.get('id') && modQ.get('token')) {
+    const modDialog = $('#mod-dialog'), modTitle = $('#mod-title'), modWho = $('#mod-who'), modText = $('#mod-text'), modMsg = $('#mod-msg'), modApprove = $('#mod-approve'), modReject = $('#mod-reject');
+    const ids = { id: modQ.get('id'), token: modQ.get('token') };
+    history.replaceState(null, '', location.pathname + '#recommendations');   // keep the token out of the address bar and history
+    const call = action => fetch(REC_API.url + '/functions/v1/moderate-recommendation', { method: 'POST', headers: { ...apiHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ ...ids, action }) })
+      .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; });
+    const say = (t, ok) => { modMsg.textContent = /fetch/i.test(t) ? "Couldn't reach the server. Check your connection and try again." : t; modMsg.classList.toggle('is-ok', !!ok); modMsg.hidden = false; };
+    const show = rec => {
+      modWho.textContent = [rec.name, [rec.title, rec.company].filter(Boolean).join(', '), rec.relation].filter(Boolean).join(' · ');
+      modText.textContent = rec.text;
+      const done = rec.status !== 'pending';
+      modTitle.textContent = done ? (rec.status === 'approved' ? 'Published ✓' : 'Rejected') : (modQ.get('moderate') === 'approve' ? 'Approve and publish this?' : 'Reject this?');
+      modApprove.hidden = rec.status === 'approved'; modReject.hidden = rec.status === 'rejected';
+      if (done) say(rec.status === 'approved' ? 'This recommendation is live on your site.' : "This recommendation won't appear on your site.", true);
+    };
+    const act = action => {
+      modApprove.disabled = modReject.disabled = true; modMsg.hidden = true;
+      call(action).then(j => { show(j.rec); if (j.status === 'approved') fetch(REC_API.url + '/rest/v1/recommendations_public?select=name,title,company,relation,text,linkedin,created_at&order=created_at.desc', { headers: apiHeaders() }).then(r => r.json()).then(rows => { if (Array.isArray(rows) && rows.length) renderDeck([...rows, ...QUOTES]); }).catch(() => {}); })
+        .catch(e => say(e.message)).finally(() => { modApprove.disabled = modReject.disabled = false; });
+    };
+    modApprove.addEventListener('click', () => act('approve'));
+    modReject.addEventListener('click', () => act('reject'));
+    $$('[data-mod-close]').forEach(b => b.addEventListener('click', () => modDialog.close()));
+    setTimeout(() => {
+      modDialog.showModal();
+      call('peek').then(j => show(j.rec)).catch(e => { modTitle.textContent = 'Link problem'; modApprove.hidden = modReject.hidden = true; say(e.message); });
+    }, 300);
+  }
 
   /* ---------- Clickable terms: methods, tools and organizations ----------
      Each entry: aliases (text as it appears on the page), kind, mono (fallback letters),
