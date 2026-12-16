@@ -33,7 +33,7 @@
   // The address picks the tab before first paint.
   var TAB_OF = window.JR_TAB_OF = {            // section id -> the tab that holds it
     systems: 'home', results: 'home', services: 'services', work: 'work', journey: 'experience', experience: 'experience',
-    education: 'education', community: 'education', recommendations: 'contact', contact: 'contact'
+    education: 'education', community: 'education', recommendations: 'recommendations', contact: 'contact'
   };
   d.setAttribute('data-layout', 'tabs');
   try { localStorage.removeItem('layout'); } catch (e) {}
@@ -271,7 +271,7 @@ strong { font-weight: 600; color: var(--text); }
 .tab:hover { color: var(--text); background: var(--surface-2); }
 /* data-tab is set on <html> before first paint, so the right tab is lit from the first frame */
 :root[data-tab="home"] #tab-home, :root[data-tab="services"] #tab-services, :root[data-tab="work"] #tab-work,
-:root[data-tab="experience"] #tab-experience, :root[data-tab="education"] #tab-education, :root[data-tab="contact"] #tab-contact { background: var(--accent-soft); color: var(--tab-ink); }
+:root[data-tab="experience"] #tab-experience, :root[data-tab="education"] #tab-education, :root[data-tab="recommendations"] #tab-recommendations, :root[data-tab="contact"] #tab-contact { background: var(--accent-soft); color: var(--tab-ink); }
 :root[data-layout="tabs"] .tabs { display: flex; margin-inline: auto; }
 :root[data-layout="tabs"] .nav { display: none; }
 @media (min-width: 1121px) { :root[data-layout="tabs"] .nav-actions { margin-left: 0; } }   /* centres the tabs */
@@ -633,6 +633,76 @@ strong { font-weight: 600; color: var(--text); }
 .deck-nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 48px; }
 .deck-count { min-width: 6ch; text-align: center; font-size: .875rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
 
+/* Recommendations tab: header row, premium quote cards, dots, empty state */
+.q-link[hidden], .rec-empty[hidden], .deck-nav[hidden], .deck[hidden], .rf-done[hidden], .rec-form[hidden], .rf-error[hidden] { display: none; }
+.rec-section { position: relative; overflow: hidden; }
+.rec-aura { position: absolute; inset: -20% -10% auto; height: 70%; pointer-events: none; z-index: 0;
+  background: radial-gradient(40% 60% at 75% 30%, rgba(249, 115, 22, .16), transparent 70%), radial-gradient(35% 50% at 15% 10%, rgba(234, 88, 12, .10), transparent 70%); }
+.rec-section > .container { position: relative; z-index: 1; }
+.rec-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px 48px; align-items: end; max-width: none; }
+.rec-head .lead { max-width: 58ch; }
+.rec-head-actions { display: grid; gap: 12px; justify-items: end; }
+.rec-note { display: flex; align-items: center; gap: 8px; font-size: .8125rem; color: var(--text-2); }
+.rec-note .i { width: 16px; height: 16px; color: var(--accent-ink); }
+.rec-stage { margin-top: clamp(28px, 4vw, 48px); outline: none; }
+.rec-stage .deck { max-width: 780px; }
+.rec-stage .quote { position: relative; overflow: hidden; gap: 26px; padding: clamp(30px, 4.5vw, 48px); min-height: 300px; }
+.rec-stage .quote.is-front { background: linear-gradient(150deg, #1c1917 0%, #292524 55%, #431407 140%); color: #fafaf9; }
+:root[data-theme="dark"] .rec-stage .quote.is-front { background: linear-gradient(150deg, #fafaf9 0%, #f5f5f4 60%, #ffedd5 140%); color: #1c1917; }
+.q-mark { position: absolute; top: -34px; right: 18px; font: 700 9rem/1 Georgia, "Times New Roman", serif; color: var(--accent); opacity: .22; pointer-events: none; }
+.rec-stage .quote blockquote { font-size: clamp(1.0625rem, 1rem + .45vw, 1.375rem); line-height: 1.62; letter-spacing: -.005em; }
+.rec-stage .q-avatar { width: 52px; height: 52px; font-size: .95rem; background: linear-gradient(135deg, #f97316, #c2410c); color: #fff; box-shadow: 0 0 0 3px rgba(249, 115, 22, .25); }
+.q-link { margin-left: auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #fff; }
+.q-link img { width: 22px; height: 22px; border-radius: 4px; }
+.deck-dots { display: flex; gap: 8px; }
+.deck-dot { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 99px; background: var(--line-strong); cursor: pointer; transition: width .35s var(--ease-out), background-color .3s; }
+.deck-dot[aria-current="true"] { width: 26px; background: var(--accent); }
+.rec-empty { position: relative; overflow: hidden; max-width: 780px; margin-inline: auto; display: grid; gap: 14px; justify-items: start; padding: clamp(30px, 5vw, 56px); }
+.rec-empty h3 { font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem); letter-spacing: -.02em; line-height: 1.2; }
+.rec-empty p { color: var(--text-2); max-width: 56ch; }
+.rec-empty .btn { margin-top: 8px; }
+.rec-empty-mark { position: absolute; top: -26px; right: 26px; font: 700 11rem/1 Georgia, "Times New Roman", serif; color: var(--accent); opacity: .14; }
+@media (max-width: 760px) {
+  .rec-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .rec-head-actions { justify-items: start; }
+  .rec-stage .quote { min-height: 0; }
+}
+
+/* Write-a-recommendation dialog */
+.rec-dialog { width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); overflow: auto; }
+.rec-dialog::backdrop { background: rgba(12, 10, 9, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.rec-dialog[open] { animation: panel-in .35s var(--ease-out); }
+.rf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 26px 28px 8px; }
+.rf-head h2 { font-size: clamp(1.25rem, 1.1rem + .7vw, 1.625rem); line-height: 1.25; letter-spacing: -.02em; }
+.rf-body { display: grid; gap: 16px; padding: 14px 28px 8px; }
+.rf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.rf-field { display: grid; gap: 6px; font-size: .875rem; font-weight: 600; }
+.rf-field > span { display: flex; justify-content: space-between; gap: 8px; }
+.rf-field small { font-weight: 400; color: var(--text-3); }
+.rf-field input, .rf-field select, .rf-field textarea {
+  width: 100%; box-sizing: border-box; padding: 11px 13px; border: 1px solid var(--line-strong); border-radius: 12px;
+  background: var(--bg); color: var(--text); font: inherit; font-weight: 400; font-size: .9375rem; transition: border-color .2s, box-shadow .2s;
+}
+.rf-field textarea { resize: vertical; min-height: 140px; line-height: 1.55; }
+.rf-field input:focus, .rf-field select:focus, .rf-field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.rf-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.rf-check { display: flex; gap: 10px; align-items: flex-start; font-size: .875rem; color: var(--text-2); }
+.rf-check input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
+.rf-error { padding: 10px 12px; border-radius: 10px; background: rgba(220, 38, 38, .10); color: #b91c1c; font-size: .875rem; }
+:root[data-theme="dark"] .rf-error { color: #fca5a5; }
+.rf-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 28px 26px; }
+.rf-foot p { display: flex; align-items: center; gap: 8px; font-size: .8125rem; color: var(--text-2); }
+.rf-foot p .i { width: 16px; height: 16px; color: var(--accent-ink); }
+.rf-done { display: grid; justify-items: center; gap: 12px; padding: 48px 28px; text-align: center; }
+.rf-done p { color: var(--text-2); max-width: 44ch; }
+.rf-done-icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); }
+.rf-done-icon .i { width: 28px; height: 28px; }
+@media (max-width: 560px) {
+  .rf-grid { grid-template-columns: minmax(0, 1fr); }
+  .rf-foot { flex-direction: column-reverse; align-items: stretch; }
+  .rf-head, .rf-body, .rf-foot { padding-inline: 18px; }
+}
+
 /* ---------- Experience ---------- */
 .exp-layout { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
 .exp-head { position: sticky; top: calc(var(--header-h) + 52px); margin-bottom: 0; }
@@ -823,6 +893,7 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
 :root[data-layout="tabs"]:not([data-tabs-ready])[data-tab="work"] #panel-work,
 :root[data-layout="tabs"]:not([data-tabs-ready])[data-tab="experience"] #panel-experience,
 :root[data-layout="tabs"]:not([data-tabs-ready])[data-tab="education"] #panel-education,
+:root[data-layout="tabs"]:not([data-tabs-ready])[data-tab="recommendations"] #panel-recommendations,
 :root[data-layout="tabs"]:not([data-tabs-ready])[data-tab="contact"] #panel-contact { display: block; }
 .panel.is-entering { animation: panel-in .55s var(--ease-out) backwards; }
 @keyframes panel-in { from { opacity: 0; translate: 0 14px; } }
@@ -1028,10 +1099,25 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
 /* Portrait: a framed 4:5 photo */
 .portrait { display: grid; place-items: center; margin: 0; }
 .portrait img {
-  display: block; width: auto; max-width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 60%;
+  display: block; width: auto; max-width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%;
   border-radius: var(--radius-lg); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(28, 25, 23, .06), 0 36px 70px -26px rgba(87, 38, 12, .42);
 }
 :root[data-theme="dark"] .portrait img { border-color: rgba(255, 255, 255, .14); box-shadow: 0 34px 80px -28px rgba(249, 115, 22, .42); }
+/* Frame + name tag over the photo, like a lanyard badge */
+.portrait-frame { position: relative; display: block; max-width: 100%; isolation: isolate; }
+.portrait-frame::before {
+  content: ""; position: absolute; inset: -10px; z-index: -1; border-radius: calc(var(--radius-lg) + 10px);
+  background: linear-gradient(150deg, rgba(249, 115, 22, .28), rgba(249, 115, 22, 0) 45%, rgba(234, 88, 12, .18));
+}
+.portrait-tag {
+  position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: 14px; color: #fff;
+  background: rgba(20, 16, 14, .52); border: 1px solid rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  font-size: .82rem; line-height: 1.25;
+}
+.portrait-tag b { display: block; font-weight: 650; font-size: .92rem; }
+.portrait-tag small { display: block; opacity: .82; font-size: .78rem; }
 .systems-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: clamp(32px, 6vw, 88px); align-items: center; }
 .systems-grid .section-head { margin-bottom: 0; }
 @media (min-width: 1081px) {
@@ -1045,7 +1131,8 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
 @media (min-width: 701px) and (max-width: 1080px) { .hero-inner { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 28px; } }
 @media (max-width: 700px) {
   .portrait { order: -1; margin-bottom: -20px; justify-items: start; }
-  .portrait img { width: 22svh; aspect-ratio: 1; object-position: 50% 62%; border-radius: 22px; }
+  .portrait img { width: 22svh; aspect-ratio: 1; object-position: 50% 22%; border-radius: 22px; }
+  .portrait-tag, .portrait-frame::before { display: none; }
   .hero-sub { margin-top: 14px; } .typed-line { margin-top: 6px; } .hero-pitch { margin-top: 12px; } .hero-ctas { margin-top: 20px; }
   .hero-ctas .btn-lg { --btn-h: 48px; padding: 0 20px; }
   .hero-copy { display: flex; flex-direction: column; align-items: flex-start; }
@@ -1156,6 +1243,7 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
       <button class="tab" type="button" role="tab" id="tab-work" aria-controls="panel-work" aria-selected="false" tabindex="-1">Work</button>
       <button class="tab" type="button" role="tab" id="tab-experience" aria-controls="panel-experience" aria-selected="false" tabindex="-1">Experience</button>
       <button class="tab" type="button" role="tab" id="tab-education" aria-controls="panel-education" aria-selected="false" tabindex="-1">Education</button>
+      <button class="tab" type="button" role="tab" id="tab-recommendations" aria-controls="panel-recommendations" aria-selected="false" tabindex="-1">Recommendations</button>
       <button class="tab" type="button" role="tab" id="tab-contact" aria-controls="panel-contact" aria-selected="false" tabindex="-1">Contact</button>
     </div>
     <div class="nav-actions">
@@ -1209,7 +1297,10 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
       </div>
 
       <figure class="portrait">
-        <img src="jay-raval-dalhousie.jpg" width="1200" height="1500" alt="Jay Raval, smiling, in a grey blazer and white shirt, in front of the clock tower at Dalhousie University" fetchpriority="high">
+        <span class="portrait-frame">
+          <img src="jay-raval-headshot.jpg" width="960" height="1200" alt="Jay Raval, smiling, in a grey blazer and white shirt, on the Dalhousie University campus in Halifax" fetchpriority="high">
+          <figcaption class="portrait-tag"><span class="pulse-dot" aria-hidden="true"></span><span><b>Jay Raval</b><small>Transformation Analyst · Halifax, NS</small></span></figcaption>
+        </span>
       </figure>
     </div>
   </section>
@@ -1601,24 +1692,45 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
   </section>
 
 </div>
-<div class="panel" id="panel-contact">
+<div class="panel" id="panel-recommendations">
 
-  <!-- ================= RECOMMENDATIONS (hidden until real quotes are added to QUOTES in the script) ================= -->
-  <section class="section section-alt" id="recommendations" aria-labelledby="rec-title" hidden>
+  <!-- ================= 08 RECOMMENDATIONS =================
+       Approved recommendations load from Supabase (REC_API in the script). New ones wait for Jay's approval by email. -->
+  <section class="section rec-section" id="recommendations" aria-labelledby="rec-title">
+    <div class="rec-aura" aria-hidden="true"></div>
     <div class="container">
-      <header class="section-head">
-        <p class="eyebrow">Recommendations</p>
-        <h2 id="rec-title">In their <span class="serif-accent">words.</span></h2>
-        <p class="lead">Written by people I've worked with, quoted in full.</p>
+      <header class="section-head rec-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-num">08</span>Recommendations</p>
+          <h2 id="rec-title">In their <span class="serif-accent">words.</span></h2>
+          <p class="lead">From managers, teammates and clients I've worked with. Each one is quoted in full and shown with the writer's permission.</p>
+        </div>
+        <div class="rec-head-actions">
+          <button class="btn btn-primary btn-lg" type="button" data-rec-open><svg class="i" aria-hidden="true"><use href="#i-send"/></svg>Write a recommendation</button>
+          <p class="rec-note"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Every recommendation is reviewed by me before it goes live.</p>
+        </div>
       </header>
-      <div class="deck" id="deck"></div>
-      <div class="deck-nav">
-        <button class="icon-btn deck-btn" type="button" data-step="-1" aria-label="Previous recommendation"><svg class="i" aria-hidden="true"><use href="#i-chev-left"/></svg></button>
-        <p class="deck-count" id="deck-count" aria-live="polite"></p>
-        <button class="icon-btn deck-btn" type="button" data-step="1" aria-label="Next recommendation"><svg class="i" aria-hidden="true"><use href="#i-chev-right"/></svg></button>
+
+      <div class="rec-stage" id="rec-stage" aria-roledescription="carousel" aria-label="Recommendations">
+        <div class="deck" id="deck" aria-live="polite"></div>
+        <div class="rec-empty card" id="rec-empty" hidden>
+          <span class="rec-empty-mark" aria-hidden="true">&ldquo;</span>
+          <h3>Worked with me? <span class="serif-accent">I'd love to hear it.</span></h3>
+          <p>No recommendations are live yet. If we've worked together at Prime, Aangi, Dalhousie or PMI Nova Scotia, a few honest lines about what it was like would mean a lot.</p>
+          <button class="btn btn-ghost" type="button" data-rec-open><svg class="i" aria-hidden="true"><use href="#i-send"/></svg>Be the first to write one</button>
+        </div>
+        <div class="deck-nav" id="deck-nav" hidden>
+          <button class="icon-btn deck-btn" type="button" data-step="-1" aria-label="Previous recommendation"><svg class="i" aria-hidden="true"><use href="#i-chev-left"/></svg></button>
+          <div class="deck-dots" id="deck-dots" role="group" aria-label="Choose a recommendation"></div>
+          <button class="icon-btn deck-btn" type="button" data-step="1" aria-label="Next recommendation"><svg class="i" aria-hidden="true"><use href="#i-chev-right"/></svg></button>
+          <p class="deck-count sr-only" id="deck-count"></p>
+        </div>
       </div>
     </div>
   </section>
+
+</div>
+<div class="panel" id="panel-contact">
 
   <!-- ================= 08 CONTACT ================= -->
   <section class="section contact" id="contact" aria-labelledby="contact-title">
@@ -1626,7 +1738,7 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
       <div class="card spot contact-panel reveal">
         <div class="hero-grid" aria-hidden="true"></div>
         <div class="contact-glow" aria-hidden="true"></div>
-        <p class="eyebrow"><span class="eyebrow-num">08</span>Contact</p>
+        <p class="eyebrow"><span class="eyebrow-num">09</span>Contact</p>
         <h2 id="contact-title" class="contact-title">Have a process that <span class="serif-accent">needs fixing?</span></h2>
         <p class="lead">I'm open to operations management roles and to consulting projects. Tell me about the role, or the problem you're working on.</p>
         <div class="contact-actions">
@@ -1671,6 +1783,58 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
   <p class="sr-only" id="palette-count" role="status"></p>
 </dialog>
 
+<!-- Write a recommendation -->
+<dialog class="rec-dialog" id="rec-dialog" aria-labelledby="rf-title">
+  <form class="rec-form" id="rec-form" novalidate>
+    <div class="rf-head">
+      <div>
+        <p class="eyebrow">Recommendation for Jay Raval</p>
+        <h2 id="rf-title">Share what it was like <span class="serif-accent">working together.</span></h2>
+      </div>
+      <button class="icon-btn" type="button" data-rec-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="rf-body">
+      <div class="rf-grid">
+        <label class="rf-field"><span>Your name</span><input name="name" required maxlength="80" autocomplete="name"></label>
+        <label class="rf-field"><span>Job title</span><input name="title" required maxlength="80" autocomplete="organization-title" placeholder="e.g. Service Manager"></label>
+        <label class="rf-field"><span>Company or organization</span><input name="company" required maxlength="80" autocomplete="organization"></label>
+        <label class="rf-field"><span>How you know Jay</span>
+          <select name="relation" required>
+            <option value="">Choose one</option>
+            <option>Managed Jay directly</option>
+            <option>Worked with Jay on the same team</option>
+            <option>Worked with Jay on another team</option>
+            <option>Jay managed or mentored me</option>
+            <option>Client or stakeholder</option>
+            <option>Classmate or professor</option>
+            <option>Volunteered together</option>
+          </select>
+        </label>
+      </div>
+      <label class="rf-field"><span>Your recommendation <small class="rf-count" id="rf-count">0 / 1200</small></span>
+        <textarea name="text" required minlength="60" maxlength="1200" rows="6" placeholder="What did Jay work on with you? What changed because of it? What is he like to work with?"></textarea>
+      </label>
+      <div class="rf-grid">
+        <label class="rf-field"><span>Your email <small>Only Jay sees this</small></span><input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+        <label class="rf-field"><span>LinkedIn profile <small>Optional</small></span><input name="linkedin" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/..."></label>
+      </div>
+      <label class="rf-hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="rf-check"><input type="checkbox" name="consent" required><span>Jay can show my name, title, company and this recommendation on his website.</span></label>
+      <p class="rf-error" id="rf-error" role="alert" hidden></p>
+    </div>
+    <div class="rf-foot">
+      <p><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Jay reviews every recommendation before it appears.</p>
+      <button class="btn btn-primary" type="submit" id="rf-submit"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg><span>Send recommendation</span></button>
+    </div>
+  </form>
+  <div class="rf-done" id="rf-done" hidden>
+    <span class="rf-done-icon" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>
+    <h2>Thank you!</h2>
+    <p id="rf-done-text">Your recommendation is with Jay. It will appear on the site once he approves it.</p>
+    <button class="btn btn-ghost" type="button" data-rec-close>Close</button>
+  </div>
+</dialog>
+
 <!-- Mobile menu -->
 <dialog class="sheet" id="menu" aria-label="Site menu">
   <div class="sheet-head">
@@ -1683,6 +1847,7 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
     <a href="#work">Work <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     <a href="#experience">Experience <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     <a href="#education">Education <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    <a href="#recommendations">Recommendations <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     <a href="#contact">Contact <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
   </nav>
   <div class="sheet-foot">
@@ -1869,45 +2034,125 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
     onShow.push(jUpdate);
   }
 
-  /* ---------- Recommendations deck ----------
-     Add real recommendations here, quoted in full. The section stays hidden while this list is empty.
-     { name: '', role: '', relation: 'Managed me directly', date: 'Month Year', text: '' } */
+  /* ---------- Recommendations ----------
+     Approved recommendations come from Supabase. Fill in REC_API once the personal Supabase project exists
+     (see supabase/README.md). Until then the form falls back to an email, and QUOTES can hold any added by hand:
+     { name: '', title: '', company: '', relation: 'Managed Jay directly', created_at: '2026-12-01', text: '' } */
+  const REC_API = {
+    url: '',        // https://<project-ref>.supabase.co
+    anonKey: ''     // the project's publishable (anon) key; it can only read approved rows and call the submit function
+  };
   const QUOTES = [];
-  const demoQuotes = /[?&]demo=quotes\b/.test(location.search) ? [1, 2, 3].map(n => ({
-    name: 'Sample Person ' + n, role: 'Sample title, sample company', relation: 'Sample only', date: '',
-    text: 'Placeholder text showing where a real recommendation will sit. This card only appears with ?demo=quotes in the address and never on the live page.'
-  })) : [];
-  const quotes = QUOTES.length ? QUOTES : demoQuotes;
-  const recSec = $('#recommendations'), deck = $('#deck'), deckCount = $('#deck-count');
-  if (recSec && quotes.length) {
-    recSec.hidden = false;
-    const cards = quotes.map(q => {
+  const demoQuotes = /[?&]demo=quotes\b/.test(location.search) ? [
+    { name: 'Sample Person', title: 'Sample title', company: 'Sample company', relation: 'Sample only', text: 'Placeholder text showing where a real recommendation will sit. Sample cards only appear with ?demo=quotes in the address and never on the live page.' },
+    { name: 'Another Sample', title: 'Sample title', company: 'Sample company', relation: 'Sample only', text: 'A second placeholder, so the carousel, the dots and the auto-advance can be checked before any real recommendation is approved.' },
+    { name: 'Third Sample', title: 'Sample title', company: 'Sample company', relation: 'Sample only', text: 'A third placeholder card. Longer recommendations wrap inside the card and the stack behind it keeps its shape.' }
+  ] : [];
+  const apiOn = !!(REC_API.url && REC_API.anonKey);
+  const apiHeaders = () => ({ apikey: REC_API.anonKey, Authorization: 'Bearer ' + REC_API.anonKey });
+  const deck = $('#deck'), deckNav = $('#deck-nav'), deckDots = $('#deck-dots'), deckCount = $('#deck-count'), recEmpty = $('#rec-empty'), recStage = $('#rec-stage');
+  const initials = n => n.split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const monthYear = d => { const t = d ? new Date(d) : null; return t && !isNaN(t) ? t.toLocaleDateString('en-CA', { month: 'short', year: 'numeric' }) : ''; };
+  let qi = 0, cards = [], autoTimer = null, paused = false;
+
+  function paintDeck() {
+    cards.forEach((c, k) => {
+      const off = (k - qi + cards.length) % cards.length;
+      c.className = 'quote ' + (off === 0 ? 'is-front' : off === 1 ? 'is-back-1' : off === 2 ? 'is-back-2' : 'is-out');
+      c.setAttribute('aria-hidden', String(off !== 0));
+      c.inert = off !== 0;
+    });
+    $$('button', deckDots).forEach((d, k) => d.setAttribute('aria-current', String(k === qi)));
+    deckCount.textContent = cards.length ? `${qi + 1} of ${cards.length}` : '';
+  }
+  const stepDeck = s => { if (cards.length > 1) { qi = (qi + s + cards.length) % cards.length; paintDeck(); } };
+  function autoPlay() {
+    clearInterval(autoTimer);
+    if (cards.length < 2) return;
+    autoTimer = setInterval(() => {
+      if (!paused && motionOn() && root.dataset.tab === 'recommendations' && !document.hidden) stepDeck(1);
+    }, 7000);
+  }
+  function renderDeck(list) {
+    deck.textContent = ''; deckDots.textContent = '';
+    cards = list.map((q, k) => {
       const f = document.createElement('figure');
-      f.innerHTML = '<blockquote><p></p></blockquote><figcaption><span class="q-avatar" aria-hidden="true"></span><span><span class="q-name"></span><span class="q-role"></span></span></figcaption><p class="q-meta"></p>';
+      f.setAttribute('role', 'group'); f.setAttribute('aria-roledescription', 'slide');
+      f.innerHTML = '<span class="q-mark" aria-hidden="true">&ldquo;</span><blockquote><p></p></blockquote><figcaption><span class="q-avatar" aria-hidden="true"></span><span><span class="q-name"></span><span class="q-role"></span></span><a class="q-link" target="_blank" rel="noopener" hidden><img src="logos/tile/linkedin.png" alt=""><span class="sr-only">LinkedIn profile (opens in a new tab)</span></a></figcaption><p class="q-meta"></p>';
       $('blockquote p', f).textContent = q.text;
-      $('.q-avatar', f).textContent = q.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      $('.q-avatar', f).textContent = initials(q.name);
       $('.q-name', f).textContent = q.name;
-      $('.q-role', f).textContent = q.role;
-      $('.q-meta', f).textContent = [q.relation, q.date].filter(Boolean).join(' · ');
+      $('.q-role', f).textContent = [q.title || q.role, q.company].filter(Boolean).join(', ');
+      $('.q-meta', f).textContent = [q.relation, monthYear(q.created_at) || q.date].filter(Boolean).join(' · ');
+      if (q.linkedin && /^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(q.linkedin)) { const a = $('.q-link', f); a.href = q.linkedin; a.hidden = false; }
+      f.setAttribute('aria-label', `${k + 1} of ${list.length}: ${q.name}`);
       deck.appendChild(f);
+      const dot = document.createElement('button');
+      dot.type = 'button'; dot.className = 'deck-dot'; dot.setAttribute('aria-label', `Show recommendation ${k + 1}, from ${q.name}`);
+      dot.addEventListener('click', () => { qi = k; paintDeck(); });
+      deckDots.appendChild(dot);
       return f;
     });
-    let qi = 0;
-    const paintDeck = () => {
-      cards.forEach((c, k) => {
-        const off = (k - qi + cards.length) % cards.length;
-        c.className = 'quote ' + (off === 0 ? 'is-front' : off === 1 ? 'is-back-1' : off === 2 ? 'is-back-2' : 'is-out');
-        c.setAttribute('aria-hidden', String(off !== 0));
-        c.inert = off !== 0;
-      });
-      deckCount.textContent = `${qi + 1} of ${cards.length}`;
-    };
-    $$('.deck-btn').forEach(b => {
-      b.hidden = cards.length < 2;
-      b.addEventListener('click', () => { qi = (qi + +b.dataset.step + cards.length) % cards.length; paintDeck(); });
-    });
-    paintDeck();
+    qi = 0;
+    deck.hidden = !cards.length; recEmpty.hidden = !!cards.length;
+    deckNav.hidden = cards.length < 2;
+    paintDeck(); autoPlay();
   }
+  $$('.deck-btn').forEach(b => b.addEventListener('click', () => stepDeck(+b.dataset.step)));
+  ['pointerenter', 'focusin'].forEach(ev => recStage.addEventListener(ev, () => { paused = true; }));
+  ['pointerleave', 'focusout'].forEach(ev => recStage.addEventListener(ev, () => { paused = false; }));
+  recStage.addEventListener('keydown', e => { if (e.key === 'ArrowRight') stepDeck(1); else if (e.key === 'ArrowLeft') stepDeck(-1); });
+  let touchX = null;
+  recStage.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+  recStage.addEventListener('touchend', e => { if (touchX == null) return; const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 40) stepDeck(dx < 0 ? 1 : -1); touchX = null; });
+
+  renderDeck(QUOTES.length ? QUOTES : demoQuotes);
+  if (apiOn && !demoQuotes.length) {
+    fetch(REC_API.url + '/rest/v1/recommendations_public?select=name,title,company,relation,text,linkedin,created_at&order=created_at.desc', { headers: apiHeaders() })
+      .then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(rows => { if (Array.isArray(rows) && rows.length) renderDeck([...rows, ...QUOTES]); })
+      .catch(() => {});
+  }
+
+  /* ---------- Write a recommendation ---------- */
+  const recDialog = $('#rec-dialog'), recForm = $('#rec-form'), rfDone = $('#rf-done'), rfError = $('#rf-error'), rfSubmit = $('#rf-submit'), rfCount = $('#rf-count');
+  function openRecForm() {
+    recForm.hidden = false; rfDone.hidden = true; rfError.hidden = true;
+    if (!recDialog.open) recDialog.showModal();
+    setTimeout(() => recForm.elements.name.focus(), 30);
+  }
+  $$('[data-rec-open]').forEach(b => b.addEventListener('click', openRecForm));
+  $$('[data-rec-close]').forEach(b => b.addEventListener('click', () => recDialog.close()));
+  recDialog.addEventListener('click', e => { if (e.target === recDialog) recDialog.close(); });
+  recForm.elements.text.addEventListener('input', e => { rfCount.textContent = `${e.target.value.length} / 1200`; });
+  recForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const fd = new FormData(recForm), v = k => String(fd.get(k) || '').trim();
+    if (v('website')) { recForm.hidden = true; rfDone.hidden = false; return; }           // honeypot: quietly drop bots
+    const bad = $$('input, select, textarea', recForm).find(el => el.name !== 'website' && (!el.checkValidity() || (el.name === 'text' && v('text').length < 60)));
+    if (bad) { rfError.textContent = bad.name === 'text' ? 'Please write at least 60 characters.' : bad.name === 'consent' ? 'Please tick the box so Jay can show your recommendation.' : 'Please fill in ' + (bad.closest('label').querySelector('span').firstChild.textContent.trim().toLowerCase()) + '.'; rfError.hidden = false; bad.focus(); return; }
+    const payload = { name: v('name'), title: v('title'), company: v('company'), relation: v('relation'), text: v('text'), email: v('email'), linkedin: v('linkedin') };
+    rfError.hidden = true; rfSubmit.disabled = true; $('span', rfSubmit).textContent = 'Sending…';
+    try {
+      if (apiOn) {
+        const r = await fetch(REC_API.url + '/functions/v1/submit-recommendation', { method: 'POST', headers: { ...apiHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Something went wrong. Please try again.');
+        $('#rf-done-text').textContent = 'Your recommendation is with Jay. It will appear on the site once he approves it.';
+      } else {
+        const body = `Name: ${payload.name}\nTitle: ${payload.title}\nCompany: ${payload.company}\nHow we know each other: ${payload.relation}\nLinkedIn: ${payload.linkedin || '-'}\n\n${payload.text}\n\nI agree that Jay can show my name, title, company and this recommendation on his website.`;
+        location.href = 'mailto:jay.raval@dal.ca?subject=' + encodeURIComponent('Recommendation from ' + payload.name) + '&body=' + encodeURIComponent(body);
+        $('#rf-done-text').textContent = 'Your email app should open with the recommendation filled in. Send it, and Jay will add it to the site.';
+      }
+      recForm.reset(); rfCount.textContent = '0 / 1200';
+      recForm.hidden = true; rfDone.hidden = false;
+    } catch (err) {
+      rfError.textContent = err.message || 'Something went wrong. Please try again.'; rfError.hidden = false;
+    } finally {
+      rfSubmit.disabled = false; $('span', rfSubmit).textContent = 'Send recommendation';
+    }
+  });
+  // A link with ?recommend opens the form straight away, for sending to people Jay has worked with
+  if (/[?&]recommend\b/.test(location.search)) setTimeout(openRecForm, 400);
 
   /* ---------- Clickable terms: methods, tools and organizations ----------
      Each entry: aliases (text as it appears on the page), kind, mono (fallback letters),
@@ -2381,7 +2626,8 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
     { label: 'Case studies', hint: 'Section', icon: 'i-grid', tint: 'blue', keys: 'work projects portfolio', run: () => goTo('work') },
     { label: 'Journey', hint: 'Section', icon: 'i-route', tint: 'violet', keys: 'timeline history years', run: () => goTo('journey') },
     { label: 'Experience', hint: 'Section', icon: 'i-route', tint: 'violet', keys: 'jobs timeline career', run: () => goTo('experience') },
-    ...(quotes.length ? [{ label: 'Recommendations', hint: 'Section', icon: 'i-users', tint: 'pink', keys: 'testimonials feedback references', run: () => goTo('recommendations') }] : []),
+    { label: 'Recommendations', hint: 'Section', icon: 'i-users', tint: 'pink', keys: 'testimonials feedback references reviews', run: () => goTo('recommendations') },
+    { label: 'Write a recommendation', hint: 'Action', icon: 'i-send', tint: 'pink', keys: 'review feedback testimonial add', run: () => openRecForm() },
     { label: 'Education', hint: 'Section', icon: 'i-cap', tint: 'blue', keys: 'mba degrees certifications skills tools', run: () => goTo('education') },
     { label: 'Community', hint: 'Section', icon: 'i-users', tint: 'pink', keys: 'volunteering pmi', run: () => goTo('community') },
     { label: 'Contact', hint: 'Section', icon: 'i-mail', tint: 'sky', keys: 'email phone hire', run: () => goTo('contact') },
