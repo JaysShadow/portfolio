@@ -1,0 +1,7 @@
+# Both functions take the project's publishable key (not a JWT), so JWT verification is off.
+# submit-recommendation validates and rate-limits input itself; moderate-recommendation checks the secret per-row token.
+[functions.submit-recommendation]
+verify_jwt = false
+
+[functions.moderate-recommendation]
+verify_jwt = false
