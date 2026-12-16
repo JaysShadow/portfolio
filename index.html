@@ -556,30 +556,30 @@ strong { font-weight: 600; color: var(--text); }
 .case-body dd { color: var(--text-2); font-size: .96875rem; line-height: 1.6; }
 /* Lead case study: the new quote flow and its numbers */
 .case-flow { margin: 4px 0 0; padding: 20px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface-2); display: grid; gap: 16px; }
-.flow-cap { font-size: .8125rem; font-weight: 600; color: var(--text-3); letter-spacing: .01em; }
-.flow, .flow-stats { margin: 0; padding: 0; list-style: none; }
-.flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; counter-reset: step; }
-.flow-step { position: relative; display: grid; gap: 6px; align-content: start; padding: 16px; border-radius: calc(var(--radius) - 4px); background: var(--surface); border: 1px solid var(--line); }
-.flow-step b { font-size: 1rem; font-weight: 650; letter-spacing: -.01em; }
-.flow-step span:not(.flow-ico) { color: var(--text-2); font-size: .875rem; line-height: 1.5; }
-.flow-step::before { counter-increment: step; content: "0" counter(step); position: absolute; top: 14px; right: 16px; font-size: .75rem; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.flow-step:not(:last-child)::after {
+.qflow-cap { font-size: .8125rem; font-weight: 600; color: var(--text-3); letter-spacing: .01em; }
+.qflow, .qstats { margin: 0; padding: 0; list-style: none; }
+.qflow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; counter-reset: step; }
+.qflow-step { position: relative; display: grid; gap: 6px; align-content: start; padding: 16px; border-radius: calc(var(--radius) - 4px); background: var(--surface); border: 1px solid var(--line); }
+.qflow-step b { font-size: 1rem; font-weight: 650; letter-spacing: -.01em; }
+.qflow-step span:not(.qflow-ico) { color: var(--text-2); font-size: .875rem; line-height: 1.5; }
+.qflow-step::before { counter-increment: step; content: "0" counter(step); position: absolute; top: 14px; right: 16px; font-size: .75rem; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.qflow-step:not(:last-child)::after {
   content: ""; position: absolute; top: 50%; right: -12px; z-index: 1; width: 10px; height: 10px;
   border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); transform: translateY(-50%) rotate(45deg);
 }
-.flow-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink); }
-.flow-ico .i { width: 18px; height: 18px; }
-.flow-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.flow-stats li { display: flex; align-items: baseline; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
-.flow-stats b { font-size: clamp(1.6rem, 1.2rem + 1vw, 2.1rem); font-weight: 700; letter-spacing: -.03em; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
-.flow-stats span { color: var(--text-2); font-size: .875rem; line-height: 1.35; }
+.qflow-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink); }
+.qflow-ico .i { width: 18px; height: 18px; }
+.qstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.qstats li { display: flex; align-items: baseline; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.qstats b { font-size: clamp(1.6rem, 1.2rem + 1vw, 2.1rem); font-weight: 700; letter-spacing: -.03em; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.qstats span { color: var(--text-2); font-size: .875rem; line-height: 1.35; }
 .case-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: auto; }
 .case-stats li { flex-direction: column; gap: 2px; }
 .case-stats + .tags { margin-top: 0; }
 .footer-inner a[href="#main"] { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
 @media (max-width: 760px) {
-  .flow, .flow-stats:not(.case-stats) { grid-template-columns: minmax(0, 1fr); }
-  .flow-step:not(:last-child)::after { top: auto; bottom: -12px; right: 50%; transform: translateX(50%) rotate(135deg); }
+  .qflow, .qstats:not(.case-stats) { grid-template-columns: minmax(0, 1fr); }
+  .qflow-step:not(:last-child)::after { top: auto; bottom: -12px; right: 50%; transform: translateX(50%) rotate(135deg); }
 }
 .more-title { margin: 64px 0 6px; font-size: 1rem; font-weight: 600; letter-spacing: -.01em; color: var(--text-2); }
 .more-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
@@ -1199,9 +1199,9 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
   .section { padding-block: 28px; }
   .card { box-shadow: none !important; break-inside: avoid; }
   .hero-glow, .rec-dialog, .portrait-frame::before { display: none !important; }
-  .case-flow, .flow-step, .flow-stats li, .xp-item, .entries li { break-inside: avoid; }
+  .case-flow, .qflow-step, .qstats li, .xp-item, .entries li { break-inside: avoid; }
   h2, h3 { break-after: avoid; }
-  .flow-stats b { color: #000 !important; }
+  .qstats b { color: #000 !important; }
   .contact-links a[href^="http"]::after { content: " " attr(href); font-size: .75rem; color: #444; }
 }
 </style>
@@ -1561,14 +1561,14 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
             <div><dt>What I did</dt><dd>I mapped the process in Visio and designed the new one. The first version ran on Power Apps with 18 automated flows and shop-floor displays. I then specified connected field, service and parts apps: technicians draft the quote, service reviews it, and parts takes it from there. Requests pick up the technician's branch automatically, and customer and equipment details come from existing records.</dd></div>
             <div><dt>The result</dt><dd>The first version went live at all three branches. The current apps ship with 25 step-by-step guides, and every release is previewed, tested and checked against real data before it goes out.</dd></div>
           </dl>
-          <figure class="case-flow" aria-labelledby="flow-cap">
-            <figcaption id="flow-cap" class="flow-cap">How a parts quote moves now</figcaption>
-            <ol class="flow">
-              <li class="flow-step"><span class="flow-ico" aria-hidden="true"><svg class="i"><use href="#i-wrench"/></svg></span><b>Technician</b><span>Drafts the quote on site. Branch, customer and equipment fill in from existing records.</span></li>
-              <li class="flow-step"><span class="flow-ico" aria-hidden="true"><svg class="i"><use href="#i-clipboard"/></svg></span><b>Service team</b><span>Reviews the quote in its own app, with nothing re-typed.</span></li>
-              <li class="flow-step"><span class="flow-ico" aria-hidden="true"><svg class="i"><use href="#i-box"/></svg></span><b>Parts counter</b><span>Takes the approved quote from there and fills it.</span></li>
+          <figure class="case-flow" aria-labelledby="qflow-cap">
+            <figcaption id="qflow-cap" class="qflow-cap">How a parts quote moves now</figcaption>
+            <ol class="qflow">
+              <li class="qflow-step"><span class="qflow-ico" aria-hidden="true"><svg class="i"><use href="#i-wrench"/></svg></span><b>Technician</b><span>Drafts the quote on site. Branch, customer and equipment fill in from existing records.</span></li>
+              <li class="qflow-step"><span class="qflow-ico" aria-hidden="true"><svg class="i"><use href="#i-clipboard"/></svg></span><b>Service team</b><span>Reviews the quote in its own app, with nothing re-typed.</span></li>
+              <li class="qflow-step"><span class="qflow-ico" aria-hidden="true"><svg class="i"><use href="#i-box"/></svg></span><b>Parts counter</b><span>Takes the approved quote from there and fills it.</span></li>
             </ol>
-            <ul class="flow-stats">
+            <ul class="qstats">
               <li><b>3</b><span>branches live</span></li>
               <li><b>18</b><span>automated flows in version one</span></li>
               <li><b>25</b><span>step-by-step guides</span></li>
@@ -1585,7 +1585,7 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
             <div><dt>What I did</dt><dd>I specified a live sync from Microsoft Entra ID, the company directory, to the apps' database. I also set Prime's standard approach to single sign-on and notifications for new apps.</dd></div>
             <div><dt>The result</dt><dd>The sync runs every five minutes. Its first run added six employees who had been missing.</dd></div>
           </dl>
-          <ul class="flow-stats case-stats" aria-label="Results">
+          <ul class="qstats case-stats" aria-label="Results">
             <li><b>5&nbsp;min</b><span>between syncs</span></li>
             <li><b>6</b><span>missing employees added on the first run</span></li>
           </ul>
@@ -1600,7 +1600,7 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
             <div><dt>What I did</dt><dd>As operations manager and client advisor, I ran sales and operations planning, set purchasing with MRP and replenishment rules, analyzed freight and total cost of ownership in SAP, and built KPI tracking in Power BI and Excel.</dd></div>
             <div><dt>The result</dt><dd>Raw-material utilization rose 18% and the automation rate rose 12%.</dd></div>
           </dl>
-          <ul class="flow-stats case-stats" aria-label="Results">
+          <ul class="qstats case-stats" aria-label="Results">
             <li><b>+18%</b><span>raw-material utilization</span></li>
             <li><b>+12%</b><span>automation rate</span></li>
           </ul>
