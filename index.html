@@ -26,6 +26,10 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Jay Raval","url":"https://jaysshadow.github.io/portfolio/","image":"https://jaysshadow.github.io/portfolio/jay-raval-cutout.webp","jobTitle":"Transformation Analyst","description":"Industrial engineer and part-time MBA student who fixes how work moves between teams: process mapping, operations apps, S&OP and rollout.","address":{"@type":"PostalAddress","addressLocality":"Halifax","addressRegion":"NS","addressCountry":"CA"},"knowsAbout":["Process improvement","Lean Six Sigma","Business process mapping","Sales and operations planning","Operations apps"],"sameAs":["https://www.linkedin.com/in/jayr28/","https://github.com/JaysShadow"]}
 </script>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
+<link rel="preload" as="image" href="jay-raval-cutout.webp" type="image/webp" fetchpriority="high">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23C2410C'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='26' fill='%23fff'%3EJR%3C/text%3E%3C/svg%3E">
 
 <!-- Theme + motion bootstrap: runs before first paint so there is no flash of the wrong theme. -->
@@ -550,6 +554,29 @@ strong { font-weight: 600; color: var(--text); }
 .case-body > div { display: grid; gap: 6px; align-content: start; padding-top: 14px; border-top: 1px solid var(--line); }
 .case-body dt { font-size: .8125rem; font-weight: 600; color: var(--accent-ink); }
 .case-body dd { color: var(--text-2); font-size: .96875rem; line-height: 1.6; }
+/* Lead case study: the new quote flow and its numbers */
+.case-flow { margin: 4px 0 0; padding: 20px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface-2); display: grid; gap: 16px; }
+.flow-cap { font-size: .8125rem; font-weight: 600; color: var(--text-3); letter-spacing: .01em; }
+.flow, .flow-stats { margin: 0; padding: 0; list-style: none; }
+.flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; counter-reset: step; }
+.flow-step { position: relative; display: grid; gap: 6px; align-content: start; padding: 16px; border-radius: calc(var(--radius) - 4px); background: var(--surface); border: 1px solid var(--line); }
+.flow-step b { font-size: 1rem; font-weight: 650; letter-spacing: -.01em; }
+.flow-step span:not(.flow-ico) { color: var(--text-2); font-size: .875rem; line-height: 1.5; }
+.flow-step::before { counter-increment: step; content: "0" counter(step); position: absolute; top: 14px; right: 16px; font-size: .75rem; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.flow-step:not(:last-child)::after {
+  content: ""; position: absolute; top: 50%; right: -12px; z-index: 1; width: 10px; height: 10px;
+  border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); transform: translateY(-50%) rotate(45deg);
+}
+.flow-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink); }
+.flow-ico .i { width: 18px; height: 18px; }
+.flow-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.flow-stats li { display: flex; align-items: baseline; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.flow-stats b { font-size: clamp(1.6rem, 1.2rem + 1vw, 2.1rem); font-weight: 700; letter-spacing: -.03em; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.flow-stats span { color: var(--text-2); font-size: .875rem; line-height: 1.35; }
+@media (max-width: 760px) {
+  .flow, .flow-stats { grid-template-columns: minmax(0, 1fr); }
+  .flow-step:not(:last-child)::after { top: auto; bottom: -12px; right: 50%; transform: translateX(50%) rotate(135deg); }
+}
 .more-title { margin: 64px 0 6px; font-size: 1rem; font-weight: 600; letter-spacing: -.01em; color: var(--text-2); }
 .more-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
 .more-list li { display: grid; gap: 4px; align-content: start; padding: 22px 0; border-bottom: 1px solid var(--line); }
@@ -1526,6 +1553,19 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
             <div><dt>What I did</dt><dd>I mapped the process in Visio and designed the new one. The first version ran on Power Apps with 18 automated flows and shop-floor displays. I then specified connected field, service and parts apps: technicians draft the quote, service reviews it, and parts takes it from there. Requests pick up the technician's branch automatically, and customer and equipment details come from existing records.</dd></div>
             <div><dt>The result</dt><dd>The first version went live at all three branches. The current apps ship with 25 step-by-step guides, and every release is previewed, tested and checked against real data before it goes out.</dd></div>
           </dl>
+          <figure class="case-flow" aria-labelledby="flow-cap">
+            <figcaption id="flow-cap" class="flow-cap">How a parts quote moves now</figcaption>
+            <ol class="flow">
+              <li class="flow-step"><span class="flow-ico" aria-hidden="true"><svg class="i"><use href="#i-wrench"/></svg></span><b>Technician</b><span>Drafts the quote on site. Branch, customer and equipment fill in from existing records.</span></li>
+              <li class="flow-step"><span class="flow-ico" aria-hidden="true"><svg class="i"><use href="#i-clipboard"/></svg></span><b>Service team</b><span>Reviews the quote in its own app, with nothing re-typed.</span></li>
+              <li class="flow-step"><span class="flow-ico" aria-hidden="true"><svg class="i"><use href="#i-box"/></svg></span><b>Parts counter</b><span>Takes the approved quote from there and fills it.</span></li>
+            </ol>
+            <ul class="flow-stats">
+              <li><b>3</b><span>branches live</span></li>
+              <li><b>18</b><span>automated flows in version one</span></li>
+              <li><b>25</b><span>step-by-step guides</span></li>
+            </ul>
+          </figure>
           <ul class="tags"><li>Visio</li><li>Power Apps</li><li>Power Automate</li><li>Lovable</li><li>Supabase</li></ul>
         </article>
 
