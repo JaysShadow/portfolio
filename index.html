@@ -1198,6 +1198,10 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
   .hero { padding-top: 24px; }
   .section { padding-block: 28px; }
   .card { box-shadow: none !important; break-inside: avoid; }
+  .hero-glow, .rec-dialog, .portrait-frame::before { display: none !important; }
+  .case-flow, .flow-step, .flow-stats li, .xp-item, .entries li { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .flow-stats b { color: #000 !important; }
   .contact-links a[href^="http"]::after { content: " " attr(href); font-size: .75rem; color: #444; }
 }
 </style>
@@ -1321,9 +1325,9 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
     <div class="hero-bg" aria-hidden="true"><div class="hero-grid"></div><div class="hero-glow"></div></div>
     <nav class="follow" aria-label="Find me online">
       <span class="follow-label" aria-hidden="true">Follow</span>
-      <a class="follow-link" href="https://www.linkedin.com/in/jayr28/" target="_blank" rel="noopener" aria-label="LinkedIn (opens in a new tab)"><img class="brand-img" src="logos/tile/linkedin.png" alt=""></a>
-      <a class="follow-link" href="https://github.com/JaysShadow" target="_blank" rel="noopener" aria-label="GitHub (opens in a new tab)"><img class="brand-img" src="logos/tile/github.png" alt=""></a>
-      <a class="follow-link" href="mailto:jay.raval@dal.ca" aria-label="Email jay.raval@dal.ca"><img class="brand-img" src="logos/tile/outlook.png" alt=""></a>
+      <a class="follow-link" href="https://www.linkedin.com/in/jayr28/" target="_blank" rel="noopener" aria-label="LinkedIn (opens in a new tab)"><img loading="lazy" decoding="async" class="brand-img" src="logos/tile/linkedin.png" alt=""></a>
+      <a class="follow-link" href="https://github.com/JaysShadow" target="_blank" rel="noopener" aria-label="GitHub (opens in a new tab)"><img loading="lazy" decoding="async" class="brand-img" src="logos/tile/github.png" alt=""></a>
+      <a class="follow-link" href="mailto:jay.raval@dal.ca" aria-label="Email jay.raval@dal.ca"><img loading="lazy" decoding="async" class="brand-img" src="logos/tile/outlook.png" alt=""></a>
     </nav>
     <div class="container hero-inner">
       <div class="hero-copy">
@@ -1379,15 +1383,15 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
             <div class="dg-panel is-active" id="dp-1" role="tabpanel" aria-labelledby="dt-1" data-title="operations platform">
               <p class="sr-only">My first year at Prime: shop-floor data in MS Lists feeds a SharePoint backbone, 18 Power Automate flows move it, and it lands in 7 Power Apps for technicians and 6 Power BI dashboards for leaders.</p>
               <div class="flow" aria-hidden="true">
-                <div class="flow-node"><span class="fi fi-logo"><img src="logos/tile/lists.png" alt=""></span><span><b>MS Lists</b><small>Shop-floor data</small></span></div>
+                <div class="flow-node"><span class="fi fi-logo"><img loading="lazy" decoding="async" src="logos/tile/lists.png" alt=""></span><span><b>MS Lists</b><small>Shop-floor data</small></span></div>
                 <span class="wire"></span>
-                <div class="flow-node"><span class="fi fi-logo"><img src="logos/tile/sharepoint.png" alt=""></span><span><b>SharePoint</b><small>Connected backbone</small></span></div>
+                <div class="flow-node"><span class="fi fi-logo"><img loading="lazy" decoding="async" src="logos/tile/sharepoint.png" alt=""></span><span><b>SharePoint</b><small>Connected backbone</small></span></div>
                 <span class="wire"></span>
-                <div class="flow-node is-hot"><span class="fi fi-logo"><img src="logos/tile/power-automate.png" alt=""></span><span><b>Power Automate</b><small>18 flows</small></span></div>
+                <div class="flow-node is-hot"><span class="fi fi-logo"><img loading="lazy" decoding="async" src="logos/tile/power-automate.png" alt=""></span><span><b>Power Automate</b><small>18 flows</small></span></div>
                 <svg class="fork" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M100 0v10q0 8-8 8H58q-8 0-8 8v10"/><path d="M100 0v10q0 8 8 8h34q8 0 8 8v10"/></svg>
                 <div class="flow-pair">
-                  <div class="flow-node"><span class="fi fi-logo"><img src="logos/tile/power-apps.png" alt=""></span><span><b>Power Apps</b><small>7 apps · technicians</small></span></div>
-                  <div class="flow-node"><span class="fi fi-logo"><img src="logos/tile/power-bi.png" alt=""></span><span><b>Power BI</b><small>6 dashboards · leaders</small></span></div>
+                  <div class="flow-node"><span class="fi fi-logo"><img loading="lazy" decoding="async" src="logos/tile/power-apps.png" alt=""></span><span><b>Power Apps</b><small>7 apps · technicians</small></span></div>
+                  <div class="flow-node"><span class="fi fi-logo"><img loading="lazy" decoding="async" src="logos/tile/power-bi.png" alt=""></span><span><b>Power BI</b><small>6 dashboards · leaders</small></span></div>
                 </div>
               </div>
               <div class="console-foot" aria-hidden="true"><span>Lists → SharePoint → Automate → Apps &amp; BI</span><span class="accent">Zero manual updates</span></div>
@@ -1396,15 +1400,15 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
             <div class="dg-panel" id="dp-2" role="tabpanel" aria-labelledby="dt-2" data-title="prime apps">
               <p class="sr-only">The Prime app suite today: built with Lovable and Codex, kept in GitHub with previews and releases, and running as field, service, parts and safety apps on a Supabase database, with Microsoft Entra sign-in.</p>
               <div class="flow" aria-hidden="true">
-                <div class="flow-node"><span class="fi fi-logo"><img src="logos/tile/lovable.png" alt=""></span><span><b>Lovable + Codex</b><small>AI-assisted build</small></span></div>
+                <div class="flow-node"><span class="fi fi-logo"><img loading="lazy" decoding="async" src="logos/tile/lovable.png" alt=""></span><span><b>Lovable + Codex</b><small>AI-assisted build</small></span></div>
                 <span class="wire"></span>
-                <div class="flow-node"><span class="fi fi-logo"><img src="logos/tile/github.png" alt=""></span><span><b>GitHub</b><small>Code, previews, releases</small></span></div>
+                <div class="flow-node"><span class="fi fi-logo"><img loading="lazy" decoding="async" src="logos/tile/github.png" alt=""></span><span><b>GitHub</b><small>Code, previews, releases</small></span></div>
                 <span class="wire"></span>
-                <div class="flow-node is-hot"><span class="fi fi-logo"><img src="logos/tile/prime-apps.png" alt=""></span><span><b>Prime apps</b><small>Field · service · parts · safety</small></span></div>
+                <div class="flow-node is-hot"><span class="fi fi-logo"><img loading="lazy" decoding="async" src="logos/tile/prime-apps.png" alt=""></span><span><b>Prime apps</b><small>Field · service · parts · safety</small></span></div>
                 <svg class="fork" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M100 0v10q0 8-8 8H58q-8 0-8 8v10"/><path d="M100 0v10q0 8 8 8h34q8 0 8 8v10"/></svg>
                 <div class="flow-pair">
-                  <div class="flow-node"><span class="fi fi-logo"><img src="logos/tile/supabase.png" alt=""></span><span><b>Supabase</b><small>App database</small></span></div>
-                  <div class="flow-node"><span class="fi fi-logo"><img src="logos/tile/entra-id.png" alt=""></span><span><b>Microsoft Entra</b><small>Sign-in · staff sync</small></span></div>
+                  <div class="flow-node"><span class="fi fi-logo"><img loading="lazy" decoding="async" src="logos/tile/supabase.png" alt=""></span><span><b>Supabase</b><small>App database</small></span></div>
+                  <div class="flow-node"><span class="fi fi-logo"><img loading="lazy" decoding="async" src="logos/tile/entra-id.png" alt=""></span><span><b>Microsoft Entra</b><small>Sign-in · staff sync</small></span></div>
                 </div>
               </div>
               <div class="console-foot" aria-hidden="true"><span>5 apps, one sign-in</span><span class="accent">Every release previewed and tested</span></div>
@@ -1413,11 +1417,11 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
             <div class="dg-panel" id="dp-3" role="tabpanel" aria-labelledby="dt-3" data-title="data backbone">
               <p class="sr-only">Where the data comes from: customer, site and equipment records in the EBS ERP are pulled with SQL into the Supabase database, which the field app uses for customer and equipment lookup and the parts app uses for branch and purchase-order details.</p>
               <div class="flow" aria-hidden="true">
-                <div class="flow-node"><span class="fi fi-logo"><img src="logos/tile/oracle.png" alt=""></span><span><b>EBS ERP</b><small>Customers, sites, equipment</small></span></div>
+                <div class="flow-node"><span class="fi fi-logo"><img loading="lazy" decoding="async" src="logos/tile/oracle.png" alt=""></span><span><b>EBS ERP</b><small>Customers, sites, equipment</small></span></div>
                 <span class="wire"></span>
                 <div class="flow-node"><span class="fi ci ci-indigo"><svg class="i"><use href="#i-database"/></svg></span><span><b>SQL</b><small>Extracts and queries</small></span></div>
                 <span class="wire"></span>
-                <div class="flow-node is-hot"><span class="fi fi-logo"><img src="logos/tile/supabase.png" alt=""></span><span><b>Supabase</b><small>Synced app data</small></span></div>
+                <div class="flow-node is-hot"><span class="fi fi-logo"><img loading="lazy" decoding="async" src="logos/tile/supabase.png" alt=""></span><span><b>Supabase</b><small>Synced app data</small></span></div>
                 <svg class="fork" viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M100 0v10q0 8-8 8H58q-8 0-8 8v10"/><path d="M100 0v10q0 8 8 8h34q8 0 8 8v10"/></svg>
                 <div class="flow-pair">
                   <div class="flow-node"><span class="fi ci ci-blue"><svg class="i"><use href="#i-truck"/></svg></span><span><b>Field app</b><small>Customer and equipment lookup</small></span></div>
@@ -1637,14 +1641,14 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
       <div class="journey-progress" aria-hidden="true"><span id="journey-bar"></span></div>
     </div>
     <ol class="journey" id="journey-track" tabindex="0" aria-label="Timeline from 2017 to 2027">
-      <li class="jm"><p class="jm-year">2017</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/gtu.png" alt="" width="48" height="48"></span><h3>Mechanical engineering</h3><p>Started a Bachelor of Engineering at Gujarat Technological University.</p></div></li>
-      <li class="jm"><p class="jm-year">2021</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/aangi.png" alt="" width="48" height="48"></span><h3>Process improvement engineer</h3><p>Graduated ranked 151 of 31,163, then joined Aangi Advanced Composites in Ahmedabad.</p></div></li>
-      <li class="jm"><p class="jm-year">2022</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/aangi.png" alt="" width="48" height="48"></span><h3>Operations manager and client advisor</h3><p>Ran S&amp;OP at Aangi. Raw-material utilization rose 18%.</p></div></li>
-      <li class="jm"><p class="jm-year">2023</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/dalhousie.png" alt="" width="48" height="48"></span><h3>Master's in industrial engineering</h3><p>Started the MEng at Dalhousie University in Halifax.</p></div></li>
-      <li class="jm"><p class="jm-year">2024</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/pmi-ns.png" alt="" width="48" height="48"></span><h3>PMI Nova Scotia volunteer</h3><p>Ran chapter communications and documentation for a year.</p></div></li>
-      <li class="jm"><p class="jm-year">2025</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/prime-mark.png" alt="" width="48" height="48"><img class="jm-logo" src="logos/tile/nmims.png" alt="" width="48" height="48"></span><h3>Transformation analyst, and the MBA</h3><p>Joined Prime Material Handling and started a part-time MBA at NMIMS.</p></div></li>
-      <li class="jm"><p class="jm-year">2026</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/prime-mark.png" alt="" width="48" height="48"><img class="jm-logo" src="logos/tile/prime-apps.png" alt="" width="48" height="48"></span><h3>From Power Platform to an app suite</h3><p>Five internal apps with Microsoft sign-in, each shipped with step-by-step guides.</p></div></li>
-      <li class="jm jm-next"><p class="jm-year">2027</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img class="jm-logo" src="logos/tile/nmims.png" alt="" width="48" height="48"></span><h3>MBA complete</h3><p>Expected finish of the NMIMS MBA. Open to management and consulting work.</p></div></li>
+      <li class="jm"><p class="jm-year">2017</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img loading="lazy" decoding="async" class="jm-logo" src="logos/tile/gtu.png" alt="" width="48" height="48"></span><h3>Mechanical engineering</h3><p>Started a Bachelor of Engineering at Gujarat Technological University.</p></div></li>
+      <li class="jm"><p class="jm-year">2021</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img loading="lazy" decoding="async" class="jm-logo" src="logos/tile/aangi.png" alt="" width="48" height="48"></span><h3>Process improvement engineer</h3><p>Graduated ranked 151 of 31,163, then joined Aangi Advanced Composites in Ahmedabad.</p></div></li>
+      <li class="jm"><p class="jm-year">2022</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img loading="lazy" decoding="async" class="jm-logo" src="logos/tile/aangi.png" alt="" width="48" height="48"></span><h3>Operations manager and client advisor</h3><p>Ran S&amp;OP at Aangi. Raw-material utilization rose 18%.</p></div></li>
+      <li class="jm"><p class="jm-year">2023</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img loading="lazy" decoding="async" class="jm-logo" src="logos/tile/dalhousie.png" alt="" width="48" height="48"></span><h3>Master's in industrial engineering</h3><p>Started the MEng at Dalhousie University in Halifax.</p></div></li>
+      <li class="jm"><p class="jm-year">2024</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img loading="lazy" decoding="async" class="jm-logo" src="logos/tile/pmi-ns.png" alt="" width="48" height="48"></span><h3>PMI Nova Scotia volunteer</h3><p>Ran chapter communications and documentation for a year.</p></div></li>
+      <li class="jm"><p class="jm-year">2025</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img loading="lazy" decoding="async" class="jm-logo" src="logos/tile/prime-mark.png" alt="" width="48" height="48"><img loading="lazy" decoding="async" class="jm-logo" src="logos/tile/nmims.png" alt="" width="48" height="48"></span><h3>Transformation analyst, and the MBA</h3><p>Joined Prime Material Handling and started a part-time MBA at NMIMS.</p></div></li>
+      <li class="jm"><p class="jm-year">2026</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img loading="lazy" decoding="async" class="jm-logo" src="logos/tile/prime-mark.png" alt="" width="48" height="48"><img loading="lazy" decoding="async" class="jm-logo" src="logos/tile/prime-apps.png" alt="" width="48" height="48"></span><h3>From Power Platform to an app suite</h3><p>Five internal apps with Microsoft sign-in, each shipped with step-by-step guides.</p></div></li>
+      <li class="jm jm-next"><p class="jm-year">2027</p><span class="jm-dot" aria-hidden="true"></span><div class="card jm-card"><span class="jm-logos" aria-hidden="true"><img loading="lazy" decoding="async" class="jm-logo" src="logos/tile/nmims.png" alt="" width="48" height="48"></span><h3>MBA complete</h3><p>Expected finish of the NMIMS MBA. Open to management and consulting work.</p></div></li>
     </ol>
   </section>
 
@@ -1809,13 +1813,13 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
         <h2 id="contact-title" class="contact-title">Have a process that <span class="serif-accent">needs fixing?</span></h2>
         <p class="lead">I'm open to operations management roles and to consulting projects. Tell me about the role, or the problem you're working on.</p>
         <div class="contact-actions">
-          <a class="btn btn-primary btn-lg" href="mailto:jay.raval@dal.ca"><span class="btn-logo" aria-hidden="true"><img src="logos/tile/outlook.png" alt=""></span>jay.raval@dal.ca</a>
+          <a class="btn btn-primary btn-lg" href="mailto:jay.raval@dal.ca"><span class="btn-logo" aria-hidden="true"><img loading="lazy" decoding="async" src="logos/tile/outlook.png" alt=""></span>jay.raval@dal.ca</a>
           <button class="btn btn-ghost btn-lg" type="button" data-copy="jay.raval@dal.ca"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copy email</button>
         </div>
         <ul class="contact-links">
           <li><a href="tel:+17828822694"><span class="cl-k"><span class="cl-ic ci ci-green" aria-hidden="true"><svg class="i"><use href="#i-phone"/></svg></span> Phone</span><span class="cl-v">+1 782 882 2694</span></a></li>
-          <li><a href="https://www.linkedin.com/in/jayr28/" target="_blank" rel="noopener"><span class="cl-k"><img class="cl-img" src="logos/tile/linkedin.png" alt=""> LinkedIn</span><span class="cl-v">linkedin.com/in/jayr28 <svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span><span class="sr-only">(opens in a new tab)</span></a></li>
-          <li><a href="https://github.com/JaysShadow" target="_blank" rel="noopener"><span class="cl-k"><img class="cl-img" src="logos/tile/github.png" alt=""> GitHub</span><span class="cl-v">github.com/JaysShadow <svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span><span class="sr-only">(opens in a new tab)</span></a></li>
+          <li><a href="https://www.linkedin.com/in/jayr28/" target="_blank" rel="noopener"><span class="cl-k"><img loading="lazy" decoding="async" class="cl-img" src="logos/tile/linkedin.png" alt=""> LinkedIn</span><span class="cl-v">linkedin.com/in/jayr28 <svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span><span class="sr-only">(opens in a new tab)</span></a></li>
+          <li><a href="https://github.com/JaysShadow" target="_blank" rel="noopener"><span class="cl-k"><img loading="lazy" decoding="async" class="cl-img" src="logos/tile/github.png" alt=""> GitHub</span><span class="cl-v">github.com/JaysShadow <svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span><span class="sr-only">(opens in a new tab)</span></a></li>
           <li><a href="Jay_Raval_Resume.pdf" target="_blank" rel="noopener"><span class="cl-k"><span class="cl-ic ci ci-orange" aria-hidden="true"><svg class="i"><use href="#i-download"/></svg></span> Résumé</span><span class="cl-v">Download PDF <svg class="i" aria-hidden="true"><use href="#i-download"/></svg></span><span class="sr-only">(opens in a new tab)</span></a></li>
         </ul>
       </div>
@@ -1965,6 +1969,8 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
 
   /* ---------- Theme: light (white + orange) / dark (black + orange) ---------- */
   const metaTheme = $('meta[name="theme-color"]');
+  // Printing shows every tab, so load logos that are waiting for their tab to open.
+  addEventListener('beforeprint', () => document.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; }));
   const themeToggles = $$('[data-theme-toggle]');
   function paintTheme(t) {
     root.dataset.theme = t;
@@ -2165,7 +2171,7 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
     cards = list.map((q, k) => {
       const f = document.createElement('figure');
       f.setAttribute('role', 'group'); f.setAttribute('aria-roledescription', 'slide');
-      f.innerHTML = '<span class="q-mark" aria-hidden="true">&ldquo;</span><blockquote><p></p></blockquote><figcaption><span class="q-avatar" aria-hidden="true"></span><span><span class="q-name"></span><span class="q-role"></span></span><a class="q-link" target="_blank" rel="noopener" hidden><img src="logos/tile/linkedin.png" alt=""><span class="sr-only">LinkedIn profile (opens in a new tab)</span></a></figcaption><p class="q-meta"></p>';
+      f.innerHTML = '<span class="q-mark" aria-hidden="true">&ldquo;</span><blockquote><p></p></blockquote><figcaption><span class="q-avatar" aria-hidden="true"></span><span><span class="q-name"></span><span class="q-role"></span></span><a class="q-link" target="_blank" rel="noopener" hidden><img loading="lazy" decoding="async" src="logos/tile/linkedin.png" alt=""><span class="sr-only">LinkedIn profile (opens in a new tab)</span></a></figcaption><p class="q-meta"></p>';
       $('blockquote p', f).textContent = q.text;
       $('.q-avatar', f).textContent = initials(q.name);
       $('.q-name', f).textContent = q.name;
@@ -2411,7 +2417,7 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
     const mono = () => { m.className = 'lm' + (big ? ' lm-lg' : '') + (t.mono.length > 2 ? ' lm-3' : ''); m.textContent = t.mono; };
     if (t.logo) {
       m.classList.add('has-img');
-      const img = new Image(); img.src = 'logos/tile/' + t.logo + (t.logo.includes('.') ? '' : '.png'); img.alt = ''; img.decoding = 'async';
+      const img = new Image(); img.src = 'logos/tile/' + t.logo + (t.logo.includes('.') ? '' : '.png'); img.alt = ''; img.decoding = 'async'; img.loading = 'lazy';
       img.onerror = mono;
       m.append(img);
     } else if (t.icon) {
