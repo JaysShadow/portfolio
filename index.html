@@ -573,8 +573,12 @@ strong { font-weight: 600; color: var(--text); }
 .flow-stats li { display: flex; align-items: baseline; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
 .flow-stats b { font-size: clamp(1.6rem, 1.2rem + 1vw, 2.1rem); font-weight: 700; letter-spacing: -.03em; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .flow-stats span { color: var(--text-2); font-size: .875rem; line-height: 1.35; }
+.case-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: auto; }
+.case-stats li { flex-direction: column; gap: 2px; }
+.case-stats + .tags { margin-top: 0; }
+.footer-inner a[href="#main"] { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
 @media (max-width: 760px) {
-  .flow, .flow-stats { grid-template-columns: minmax(0, 1fr); }
+  .flow, .flow-stats:not(.case-stats) { grid-template-columns: minmax(0, 1fr); }
   .flow-step:not(:last-child)::after { top: auto; bottom: -12px; right: 50%; transform: translateX(50%) rotate(135deg); }
 }
 .more-title { margin: 64px 0 6px; font-size: 1rem; font-weight: 600; letter-spacing: -.01em; color: var(--text-2); }
@@ -1577,6 +1581,10 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
             <div><dt>What I did</dt><dd>I specified a live sync from Microsoft Entra ID, the company directory, to the apps' database. I also set Prime's standard approach to single sign-on and notifications for new apps.</dd></div>
             <div><dt>The result</dt><dd>The sync runs every five minutes. Its first run added six employees who had been missing.</dd></div>
           </dl>
+          <ul class="flow-stats case-stats" aria-label="Results">
+            <li><b>5&nbsp;min</b><span>between syncs</span></li>
+            <li><b>6</b><span>missing employees added on the first run</span></li>
+          </ul>
           <ul class="tags"><li>Microsoft Entra ID</li><li>Supabase</li><li>Single sign-on</li></ul>
         </article>
 
@@ -1588,6 +1596,10 @@ button.flow-node:hover, button.flow-node[aria-expanded="true"] { border-color: v
             <div><dt>What I did</dt><dd>As operations manager and client advisor, I ran sales and operations planning, set purchasing with MRP and replenishment rules, analyzed freight and total cost of ownership in SAP, and built KPI tracking in Power BI and Excel.</dd></div>
             <div><dt>The result</dt><dd>Raw-material utilization rose 18% and the automation rate rose 12%.</dd></div>
           </dl>
+          <ul class="flow-stats case-stats" aria-label="Results">
+            <li><b>+18%</b><span>raw-material utilization</span></li>
+            <li><b>+12%</b><span>automation rate</span></li>
+          </ul>
           <ul class="tags"><li>S&amp;OP</li><li>MRP</li><li>SAP</li><li>Power BI</li></ul>
         </article>
       </div>
