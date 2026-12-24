@@ -79,7 +79,7 @@ input::placeholder{color:#8f8b80;opacity:1}
 #game>*{flex:none}
 .bar{display:flex;align-items:center;gap:8px;padding:6px 12px}
 #sw{border:0;margin:0;padding:0;flex:1;display:flex;justify-content:center;gap:4px}
-#sw label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;font-weight:700;cursor:pointer;color:var(--dim)}
+#sw label{white-space:nowrap;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;font-weight:700;cursor:pointer;color:var(--dim)}
 #sw label:has(:checked){color:var(--cream)}
 #sw input{appearance:none;-webkit-appearance:none;margin:0;width:22px;height:22px;border:2px solid var(--dim);border-radius:50%;flex:none;cursor:pointer}
 #sw input:checked{border-color:var(--cream);background:radial-gradient(circle,var(--red) 0 45%,transparent 50%)}
@@ -163,12 +163,13 @@ input::placeholder{color:#8f8b80;opacity:1}
 <style>
 dialog{border:0;padding:0;background:var(--bg);color:var(--cream);width:min(560px,calc(100vw - 24px));border-radius:14px;overflow:hidden}
 dialog::backdrop{background:#000b}
-dialog h2{margin:0;padding:24px 20px;background:linear-gradient(120deg,#2478d2,#123f74);font-size:34px;line-height:1.1;font-weight:800;overflow-wrap:anywhere}
+dialog{max-height:calc(100dvh - 24px);overflow:auto!important}#style{margin-top:14px}#style td{font-size:16px;font-weight:600}dialog h2{margin:0;padding:24px 20px;background:linear-gradient(120deg,#2478d2,#123f74);font-size:34px;line-height:1.1;font-weight:800;overflow-wrap:anywhere}
 dialog.won h2{background:linear-gradient(120deg,#e62b33,#8c0f15);color:#fff;padding-block:44px;font-size:44px}
 dialog table{width:100%;border-collapse:collapse;table-layout:fixed}dialog :is(th,td){padding:10px 6px;text-align:right;border-bottom:1px solid var(--line)}dialog :is(th,td):first-child{text-align:left;padding-left:20px;width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}dialog :is(th,td):last-child{padding-right:20px}dialog th{font-size:14px;color:var(--dim);font-weight:600}dialog td{font-weight:700;font-size:18px}#info{margin:0;padding:12px 20px 0;color:var(--dim)}
 .acts{display:flex;gap:8px;padding:16px 20px;flex-wrap:wrap}.acts button{flex:1 1 auto;min-height:50px}
 </style>
 <dialog id="dlg"><h2 id="dt"></h2><p id="info"></p><table><thead><tr><th>Player<th>Legs<th>Average<th>Best<th>180s</thead><tbody id="tb"></tbody></table>
+<table id="style"><thead><tr><th>Style<th>Accuracy<th>Drift<th>Darts</thead><tbody id="ts"></tbody></table>
 <div class="acts"><button id="again" class="pri">Rematch</button><button id="fresh">New game</button><button id="dundo">Undo</button><button id="close">Close</button></div></dialog>
 
 <script>
@@ -181,7 +182,7 @@ let S={cfg:{start:501,fmt:'leg',to:3,out:'double',tips:'on'},n:2,names:Array(10)
 const mk=(s,m)=>({s,m}),pts=d=>d.s*d.m,lab=d=>d.s===0?'Miss':d.s===25?(d.m===2?'Bull':'25'):(['','','D','T'][d.m]+d.s);
 function replay(G){
  const n=G.names.length,z=v=>Array(n).fill(v);
- const r={score:z(G.start),legs:z(0),cur:G.first,starter:G.first,darts:[],from:G.start,last:z(null),st:G.names.map(()=>({p:0,d:0,hi:0,c:0})),win:-1,turn:0,note:null,tab:[G.names.map(()=>[])]};
+ const r={score:z(G.start),legs:z(0),cur:G.first,starter:G.first,darts:[],from:G.start,last:z(null),st:G.names.map(()=>({p:0,d:0,hi:0,c:0})),win:-1,turn:0,note:null,tab:[G.names.map(()=>[])],log:G.names.map(()=>[])};
  const end=(bust)=>{const c=r.cur,v=bust?0:r.from-r.score[c],s=r.st[c];s.p+=v;s.hi=Math.max(s.hi,v);if(v===180)s.c++;r.last[c]=bust?'Bust':v;r.tab[r.tab.length-1][c].push(r.last[c]);r.darts=[];r.turn++;return v};
  const next=()=>{r.cur=(r.cur+1)%n;r.from=r.score[r.cur]};
  const hit=d=>{
@@ -192,7 +193,7 @@ function replay(G){
    r.note={t:G.names[c]+' wins the leg'};r.tab.push(G.names.map(()=>[]));r.score=z(G.start);r.last=z(null);r.starter=(r.starter+1)%n;r.cur=r.starter;r.from=G.start;return}
   if(r.darts.length===3){const v=end();if(v>=100)r.note={t:String(v)};next()}
  };
- for(const e of G.ev){if(r.win>=0)break;if(e==='n'){const t=r.turn;while(r.turn===t)hit(mk(0,1))}else hit(e)}
+ for(const e of G.ev){if(r.win>=0)break;if(e==='n'){const t=r.turn;while(r.turn===t)hit(mk(0,1))}else{r.log[r.cur].push([...(e.a||[20,3]),e.s,e.m]);hit(e)}}
  return r}
 const T=[];for(let s=1;s<=20;s++)for(const m of[1,2,3])T.push(mk(s,m));T.push(mk(25,1),mk(25,2));
 const PREF=[20,16,8,12,10,18,4,2,14,6];
@@ -219,6 +220,49 @@ function coach(left,out,n){
  if(co)return{d:co[0],t:co.length>1?`Then ${co.slice(1).map(low).join(', then ')} to win.`:'This wins.'};
  if(left===61&&out!=='any')return{d:mk(20,1),t:'Leaves 41. Triple 20 here is a bust.'};
  return{d:mk(20,3),t:'Thin inner ring at 20, worth 60. The big areas around it score 20.'}}
+
+// ---- learning model: from where a player's darts land against where they aimed, estimate
+// spread and drift, then pick the target that needs the fewest darts on average for that player
+const CELL=3,cells=[],TG=[];
+for(let y=-174;y<=174;y+=CELL)for(let x=-174;x<=174;x+=CELL){const q=Math.hypot(x,y);if(q>175)continue;
+ const k=((Math.round(Math.atan2(x,-y)/(Math.PI/10))%20)+20)%20,s=ORDER[k];cells.push([x,y,...(q<9?[25,2]:q<23?[25,1]:[s,q<97?1:q<111?3:q<160?1:2])])}
+const SEG={};cells.forEach(c=>(SEG[c[2]+'_'+c[3]]??=[]).push(c));const SK=Object.keys(SEG),SD=SK.map(k=>k.split('_').map(Number));
+const spot=(s,m)=>{if(s===25)return[0,0];const a=ORDER.indexOf(s)*Math.PI/10,q=m===3?104:m===2?167.5:135;return[q*Math.sin(a),-q*Math.cos(a)]};
+for(const[s,m]of SD)if(!(s===25&&m===1))TG.push([s,m]);
+const SIG=[8,12,18,26,36,48,64,84],BI=[-32,-16,0,16,32],HYP=[];
+SIG.forEach((g,i)=>BI.forEach(x=>BI.forEach(y=>HYP.push({g,x,y,p:-((i-4.3)**2)/5-(x*x+y*y)/(2*15*15)}))));
+const mass=(list,mx,my,g)=>{let t=0;const c=1/(2*g*g);for(const e of list)t+=Math.exp(-((e[0]-mx)**2+(e[1]-my)**2)*c);return Math.min(1,t*CELL*CELL*c/Math.PI)};
+const LC={};
+function like(as,am,s,m){const k=[as,am,s,m].join();if(LC[k])return LC[k];const[X,Y]=spot(as,am),L=s?SEG[s+'_'+m]:cells,oth=mass(L,0,0,75);
+ return LC[k]=HYP.map(h=>{let v=mass(L,X+h.x,Y+h.y,h.g),o=oth;if(!s){v=1-v;o=1-o}return Math.log(.8*v+.2*o+1e-6)})}
+const fitCache={};
+function fit(name,log){
+ const key=name+'|'+log.length+'|'+log.slice(-3).join();if(fitCache.k===key)return fitCache.v;
+ const lp=HYP.map(h=>h.p);for(const[as,am,s,m]of log){const v=like(as,am,s,m);for(let i=0;i<lp.length;i++)lp[i]+=v[i]}
+ const mx=Math.max(...lp),w=lp.map(v=>Math.exp(v-mx)),W=w.reduce((a,b)=>a+b,0);let g=0,x=0,y=0;HYP.forEach((h,i)=>{g+=w[i]*Math.log(h.g);x+=w[i]*h.x;y+=w[i]*h.y});
+ fitCache.k=key;return fitCache.v={g:Math.exp(g/W),x:x/W,y:y/W,n:log.length,plan:{}}}
+function plan(f,out,max){
+ const P=f.P??=TG.map(([s,m])=>{const[X,Y]=spot(s,m);return SK.map(k=>mass(SEG[k],X+f.x,Y+f.y,f.g))});
+ f.ev??=P.map(q=>q.reduce((a,v,i)=>a+v*SD[i][0]*SD[i][1],0));
+ const pl=f.plan[out]??={V:[0],Q:[]};
+ for(let n=pl.V.length;n<=max;n++){if(out!=='any'&&n===1){pl.V[1]=1e3;pl.Q[1]=[];continue}
+  pl.Q[n]=TG.map(([s,m],t)=>{const l=n-s*m;if(l<0||(out!=='any'&&(l===1||(l===0&&m!==2))))return Infinity;
+   let c=1,go=0;SD.forEach(([a,b],i)=>{const q=P[t][i],z=n-a*b;if(z<0||(out!=='any'&&(z===1||(z===0&&b!==2))))c+=q*1.4;else{go+=q;c+=q*pl.V[z]}});return go>1e-4?c/go:Infinity});
+  pl.V[n]=Math.min(...pl.Q[n])}
+ return pl}
+const LEARN=9;
+const history=i=>[...(S.prof?.[S.game.names[i].toLowerCase()]||[]),...g.log[i]].slice(-150);
+const driftOf=f=>[f.y<-7?'high':f.y>7?'low':'',f.x<-7?'left':f.x>7?'right':''].filter(Boolean).join(' and ');
+function smart(i,left,out,n){
+ const base=coach(left,out,n),log=history(i);if(log.length<LEARN)return base;
+ const f=fit(S.game.names[i],log),Q=plan(f,out,left).Q[left],at=d=>TG.findIndex(t=>t[0]===d.s&&t[1]===d.m),b=at(base.d);
+ let k=Q.indexOf(Math.min(...Q));if(b>=0&&Q[b]-Q[k]<.15)k=b;
+ const who=S.game.names[i],avg=j=>Math.round(f.ev[j]),dr=driftOf(f),d=mk(...TG[k]),l=left-pts(d);
+ if(left>100||(l>60)){const t20=at(mk(20,3));return{d,me:1,t:k===t20?`Best for ${who}: about ${avg(k)} a dart.${dr?` Darts drift ${dr}.`:''}`:`${dr?`${who}'s darts drift ${dr}. `:`Best for ${who}. `}About ${avg(k)} a dart here, ${avg(t20)} at triple 20.`}}
+ if(k===b)return base;
+ return{d,me:1,t:l===0?`Best finish for ${who}. This wins.`:`Best for ${who}. Leaves ${l}.`}}
+// finished or replaced games feed the player's history, by name
+function learn(G){if(!G||G.learnt||!G.ev.length)return;G.learnt=1;S.prof??={};const q=replay(G);G.names.forEach((v,i)=>{if(/^player \d+$/i.test(v)||!q.log[i].length)return;const k=v.toLowerCase();S.prof[k]=[...(S.prof[k]||[]),...q.log[i]].slice(-150)})}
 
 // ---- spoken or typed scores
 const W={one:1,won:1,two:2,to:2,too:2,three:3,tree:3,four:4,for:4,five:5,six:6,seven:7,eight:8,ate:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,fifty:50};
@@ -273,7 +317,7 @@ function draw(){
  $('info').textContent=`${G.start}, ${set?'first to '+G.to+' legs':'one leg'}, ${G.out==='double'?'double out':'any finish'}`;
  $('who').textContent=G.names[c];$('left').textContent=g.score[c]+' left';
  $('slots').innerHTML=[0,1,2].map(i=>g.darts[i]?`<span class="on">${lab(g.darts[i])}</span>`:'<span></span>').join('');
- const tip=aim=S.cfg.tips==='on'&&g.win<0?coach(g.score[c],G.out,3-g.darts.length):null;$('co').classList.toggle('tip',!!tip);
+ const tip=aim=S.cfg.tips==='on'&&g.win<0?smart(c,g.score[c],G.out,3-g.darts.length):null;$('co').classList.toggle('tip',!!tip);
  const co=!tip&&g.win<0&&checkout(g.score[c],3-g.darts.length,G.out);$('co').innerHTML=tip?`<b>Aim ${low(tip.d)}</b><span>${tip.t}</span>`:co?'Checkout '+co.map(d=>`<b>${lab(d)}</b>`).join(''):'';
  const n=G.names.length,L=g.tab.length-1;
  $('grid').innerHTML='<thead><tr><th scope="col">Turn</th>'+G.names.map((v,i)=>`<th scope="col" class="${i===c?'cur':''}"><span>${esc(v)}</span><b>${g.score[i]}</b>${set?`<small>Legs ${g.legs[i]}</small>`:''}</th>`).join('')+'</tr></thead><tbody>'+g.tab.map((t,k)=>{
@@ -291,13 +335,14 @@ function pad(){
 
 function table(won){const G=S.game;$('dlg').classList.toggle('won',!!won);$('dt').textContent=won?G.names[g.win]+' wins'+(G.to>1?' the set':''):'Statistics';
  $('tb').innerHTML=G.names.map((v,i)=>[i,v]).sort((a,b)=>g.legs[b[0]]-g.legs[a[0]]||g.score[a[0]]-g.score[b[0]]).map(([i,v])=>{const s=g.st[i],live=i===g.cur&&g.win<0?g.from-g.score[i]:0;return`<tr><td>${esc(v)}<td>${g.legs[i]}<td>${s.d?((s.p+live)/s.d*3).toFixed(1):'0.0'}<td>${s.hi}<td>${s.c}`}).join('');
+ $('ts').innerHTML=G.names.map((v,i)=>{const L=G.learnt?[...(S.prof?.[v.toLowerCase()]||g.log[i])]:history(i);if(L.length<LEARN)return`<tr><td>${esc(v)}<td>Learning<td><td>${L.length}`;const f=fit(v,L),d=driftOf(f);return`<tr><td>${esc(v)}<td>${f.g<15?'Tight':f.g<30?'Good':f.g<50?'Medium':'Wide'}<td>${d?d[0].toUpperCase()+d.slice(1):'None'}<td>${L.length}`}).join('');
  $('again').hidden=$('dundo').hidden=!won;$('close').textContent=won?'See scores':'Close';if(!$('dlg').open)$('dlg').showModal()}
 
 // ---- actions
-function throwDarts(list){if(!g||g.win>=0)return 0;const t=g.turn;let k=0;for(const d of list){if(g.turn!==t||g.win>=0)break;S.game.ev.push(d);g=replay(S.game);k++}
+function throwDarts(list){if(!g||g.win>=0)return 0;const t=g.turn;let k=0;for(const d of list){if(g.turn!==t||g.win>=0)break;const h=S.cfg.tips==='on'?smart(g.cur,g.score[g.cur],S.game.out,3-g.darts.length).d:null;S.game.ev.push(h?{...d,a:[h.s,h.m]}:d);g=replay(S.game);k++}
  mult=1;const note=g.note;draw();if(note)toast(note.t,note.bad);return k}
 function undo(){if(S.game.ev.length){S.game.ev.pop();mult=1;$('toast').hidden=true;draw()}}
-function newGame(first=0,names){S.game={start:+S.cfg.start,to:S.cfg.fmt==='set'?+S.cfg.to:1,out:S.cfg.out,names:names||S.names.slice(0,S.n).map((v,i)=>v.trim()||'Player '+(i+1)),first,ev:[]};mult=1;draw();scrollTo(0,0)}
+function newGame(first=0,names){learn(S.game);S.game={start:+S.cfg.start,to:S.cfg.fmt==='set'?+S.cfg.to:1,out:S.cfg.out,names:names||S.names.slice(0,S.n).map((v,i)=>v.trim()||'Player '+(i+1)),first,ev:[]};mult=1;draw();scrollTo(0,0)}
 
 let carry=0;
 function speak(text){
@@ -339,7 +384,7 @@ $('shuffle').onclick=()=>{const a=S.names.slice(0,S.n).map((v,i)=>v.trim()||'Pla
 $('play').onclick=()=>newGame();$('resume').onclick=draw;
 const leave=()=>{if(on)mic();$('say').hidden=true;$('dlg').close();setup();scrollTo(0,0)};
 $('back').onclick=leave;$('fresh').onclick=leave;$('stats').onclick=()=>table(g.win>=0);$('close').onclick=()=>$('dlg').close();
-$('again').onclick=()=>{const G=S.game;$('dlg').close();S.game={...G,first:(G.first+1)%G.names.length,ev:[]};mult=1;draw()};
+$('again').onclick=()=>{const G=S.game;$('dlg').close();learn(G);S.game={...G,learnt:0,first:(G.first+1)%G.names.length,ev:[]};mult=1;draw()};
 $('dundo').onclick=undo;
 $('mult').onclick=e=>{const b=e.target.closest('button');if(b){mult=mult===+b.dataset.m?1:+b.dataset.m;pad()}};
 $('pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='undo')return undo();if(b.id==='next'){S.game.ev.push('n');mult=1;return draw()}throwDarts([mk(+b.dataset.s,+(b.dataset.m||mult))])};
