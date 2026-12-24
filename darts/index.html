@@ -127,8 +127,18 @@ input::placeholder{color:#8f8b80;opacity:1}
 .bm #bd{grid-column:1/-1;margin:0 -12px;order:1}.bm #bd svg{width:min(100vw,56vh)}
 .bm #say{grid-column:1/-1;order:2}.bm .row{order:3}.bm #pad{order:4}.bm #pad button{min-height:52px}
 }
-@media(min-width:860px){#game{padding:0 20px}.now{padding:14px 28px}#left{font-size:128px}#bd svg{width:min(100%,430px)}#slots{grid-template-columns:repeat(3,84px)}#slots span{height:76px;font-size:28px}#who{font-size:34px}
- .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;margin:12px 0;align-items:center;grid-template-rows:auto auto 1fr}.in>*{grid-column:2}#bd,.board #bd{display:block;grid-column:1;grid-row:1/4}#view{display:none}.row,.board .row{grid-template-columns:minmax(0,1fr) 52px}.board #mult{display:grid}.board #pad button:not(.k){display:block}.board #pad{grid-template-columns:repeat(5,minmax(0,1fr))}#pad button{min-height:58px}}
+@media(min-width:860px){
+#game{max-width:1720px;height:100vh;min-height:620px;padding:12px 24px;display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,36vw,560px);grid-template-rows:auto auto auto auto auto minmax(0,1fr);column-gap:28px}
+#game>*{grid-column:2}.in{display:contents}
+#bd,.board #bd{display:grid;place-items:center;grid-column:1;grid-row:1/-1;min-height:0}
+#bd svg{width:min(100%,calc(100vh - 24px))}
+.bar{padding:0 0 10px}.now{padding:14px 20px;border-radius:12px 12px 0 0}#who{font-size:26px}#left{font-size:clamp(84px,13vh,132px)}
+#slots{grid-template-columns:repeat(3,58px)}#slots span{height:54px;font-size:21px}#all{padding-bottom:10px}
+.row,.board .row{grid-column:2;grid-template-columns:minmax(0,1fr) 52px;justify-content:stretch;margin-bottom:8px}#view{display:none}.board #mult{display:grid}
+#say{grid-column:2;margin-bottom:8px}
+#pad,.board #pad{grid-column:2;grid-row:6;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(44px,76px);align-content:start}.board #pad button:not(.k){display:block}#pad button{min-height:0}
+#toast{top:16px}
+}
 </style>
 <main id="game" hidden>
  <header class="bar"><button class="icon" id="back" aria-label="Game setup"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p id="info"></p>
