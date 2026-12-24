@@ -127,16 +127,23 @@ input::placeholder{color:#8f8b80;opacity:1}
 .bm #bd{grid-column:1/-1;margin:0 -12px;order:1}.bm #bd svg{width:min(100vw,56vh)}
 .bm #say{grid-column:1/-1;order:2}.bm .row{order:3}.bm #pad{order:4}.bm #pad button{min-height:52px}
 }
+#sw{display:none}
 @media(min-width:860px){
-#game{max-width:1720px;height:100vh;min-height:620px;padding:12px 24px;display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,36vw,560px);grid-template-rows:auto auto auto auto auto minmax(0,1fr);column-gap:28px}
-#game>*{grid-column:2}.in{display:contents}
-#bd,.board #bd{display:grid;place-items:center;grid-column:1;grid-row:1/-1;min-height:0}
-#bd svg{width:min(100%,calc(100vh - 24px))}
-.bar{padding:0 0 10px}.now{padding:14px 20px;border-radius:12px 12px 0 0}#who{font-size:26px}#left{font-size:clamp(84px,13vh,132px)}
-#slots{grid-template-columns:repeat(3,58px)}#slots span{height:54px;font-size:21px}#all{padding-bottom:10px}
-.row,.board .row{grid-column:2;grid-template-columns:minmax(0,1fr) 52px;justify-content:stretch;margin-bottom:8px}#view{display:none}.board #mult{display:grid}
-#say{grid-column:2;margin-bottom:8px}
-#pad,.board #pad{grid-column:2;grid-row:6;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(44px,76px);align-content:start}.board #pad button:not(.k){display:block}#pad button{min-height:0}
+#game{max-width:1760px;height:100vh;min-height:600px;padding:12px 24px;display:grid;grid-template-columns:52px clamp(290px,30vw,500px) minmax(0,1fr);grid-template-rows:repeat(6,auto) minmax(0,1fr);column-gap:8px}
+#game>*{grid-column:1/3}
+.bar{padding:0 0 10px}.now{padding:14px 20px 16px;border-radius:12px 12px 0 0}#who{font-size:28px}#left{font-size:clamp(88px,15vh,150px)}
+#slots{grid-template-columns:repeat(3,clamp(46px,4.4vw,66px))}#slots span{height:54px;font-size:21px}
+#all{grid-template-columns:minmax(0,1fr)!important;padding-bottom:12px}#all.many{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#all div{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 16px;min-height:42px;border-bottom:0;border-left:5px solid transparent}#all span{flex:1;font-size:18px;font-weight:600}#all b{order:3;min-width:52px;text-align:right}#all small{font-size:15px;white-space:nowrap}#all.many div{padding:4px 8px;gap:6px}#all.many span{font-size:16px}#all.many b{min-width:44px;font-size:22px}
+#sw{display:grid;margin-bottom:8px}#view{display:none}
+#game>.in{grid-column:3;grid-row:1/-1;margin:0 0 0 24px;padding:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.in .row{grid-template-columns:minmax(0,1fr) 60px}.in .row .icon{width:60px;height:60px}#mult button{font-size:19px;min-height:52px}
+#pad{flex:1;max-height:760px;gap:10px;grid-auto-rows:minmax(44px,1fr)}#pad button{min-height:0;font-size:32px}#pad button.k{font-size:20px}
+#game>.in.board{display:contents}
+.board #bd{display:grid;place-items:start center;grid-column:3;grid-row:1/-1;min-height:0;margin-left:16px}#bd svg{width:min(100%,calc(100vh - 24px))}
+.board .row{grid-column:1;grid-row:5;display:block}.board .row .icon{width:52px;height:52px}
+.board #pad{grid-column:2;grid-row:5;gap:8px;grid-auto-rows:52px}.board #pad button.k{font-size:18px}
+.board #say{grid-column:1/3;grid-row:6;margin-top:10px}
 #toast{top:16px}
 }
 </style>
@@ -146,6 +153,7 @@ input::placeholder{color:#8f8b80;opacity:1}
  <section class="now" aria-live="polite"><div class="top"><h1 id="who"></h1><span id="legs"></span></div>
   <div class="big"><div id="left"></div><div id="slots"></div></div><div id="co"></div></section>
  <section id="all"></section>
+ <div class="seg" id="sw"><button data-w="board">Board</button><button data-w="pad">Numbers</button></div>
  <section class="in" id="in">
   <div id="bd"><svg viewBox="-200 -200 400 400" role="group" aria-label="Dartboard"></svg></div>
   <div class="row"><div class="seg" id="mult"><button data-m="1">Single</button><button data-m="2">Double</button><button data-m="3">Triple</button></div>
@@ -262,6 +270,7 @@ function draw(){
  const co=!tip&&g.win<0&&checkout(g.score[c],3-g.darts.length,G.out);$('co').innerHTML=tip?`<b>Aim ${tip.d.m===2?'double ':''}${tip.d.s}</b><span>${tip.t}</span>`:co?'Checkout '+co.map(d=>`<b>${lab(d)}</b>`).join(''):'';
  const n=G.names.length;$('all').style.gridTemplateColumns=`repeat(${n<=5?n:Math.ceil(n/2)},minmax(0,1fr))`;
  $('all').innerHTML=G.names.map((v,i)=>`<div class="${i===c?'cur':''}"><span>${esc(v)}</span><b>${g.score[i]}</b>${set?`<small>Legs ${g.legs[i]}</small>`:''}<small>${g.last[i]===null?'&nbsp;':g.last[i]==='Bust'?'Bust':'+'+g.last[i]}</small></div>`).join('');
+ $('all').classList.toggle('many',n>5);$('sw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===S.view));
  $('in').classList.toggle('board',S.view==='board');$('game').classList.toggle('bm',S.view==='board');pad();
  if(g.win>=0)table(true);else if($('dlg').classList.contains('won')&&$('dlg').open)$('dlg').close();save()}
 
@@ -326,13 +335,16 @@ $('dundo').onclick=undo;
 $('mult').onclick=e=>{const b=e.target.closest('button');if(b){mult=mult===+b.dataset.m?1:+b.dataset.m;pad()}};
 $('pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='undo')return undo();if(b.id==='next'){S.game.ev.push('n');mult=1;return draw()}throwDarts([mk(+b.dataset.s,+(b.dataset.m||mult))])};
 $('bd').onclick=e=>{const d=e.target.dataset;if(d.s!==undefined)throwDarts([mk(+d.s,+d.m)])};
-$('view').onclick=()=>{S.view=S.view==='board'?'pad':'board';draw()};
+const show=v=>{S.view=v;S.picked=true;draw()};
+$('view').onclick=()=>show(S.view==='board'?'pad':'board');
+$('sw').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.w)};
 $('mic').onclick=mic;$('shut').onclick=()=>{if(on)mic();$('say').hidden=true;$('txt').value=''};
 $('say').onsubmit=e=>{e.preventDefault();const v=$('txt').value;if(v.trim()){carry=0;phrase(v);if(!$('heard').textContent.startsWith('Not'))$('txt').value=''}};
 
 function start(d){let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(s?.cfg&&Array.isArray(s.names))S={...S,...s,cfg:{...S.cfg,...s.cfg}};if(d?.txt){$('txt').value=d.txt;$('say').hidden=false}
  document.querySelector('.hero svg.b').innerHTML=board();document.querySelector('#bd svg').innerHTML=board(true);
+ if(!S.picked&&matchMedia('(min-width:860px)').matches)S.view='board';
  S.screen==='game'&&S.game?draw():setup()}
 start();
 // keep the screen on during a game, and work offline
