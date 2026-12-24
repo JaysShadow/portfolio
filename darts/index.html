@@ -118,6 +118,15 @@ input::placeholder{color:#8f8b80;opacity:1}
 #say p{grid-column:1/-1;margin:0;color:var(--dim);font-size:15px}
 #toast{position:fixed;left:50%;top:8px;transform:translateX(-50%);background:var(--cream);color:var(--ink);font-weight:800;font-size:22px;padding:10px 22px;border-radius:8px;z-index:5;max-width:92vw;text-align:center;pointer-events:none}
 #toast.bad{background:var(--red);color:#fff}
+@media(max-width:859px){
+.bm .bar{padding:4px 12px}.bm .now{padding:6px 14px 8px}.bm #who{font-size:19px}.bm #left{font-size:60px}
+.bm #slots{grid-template-columns:auto repeat(3,46px);align-items:center}.bm #slots span{height:42px;font-size:17px}.bm #visit{grid-column:1;grid-row:1;padding-right:6px;font-size:14px}
+.bm #co{margin-top:4px}.bm #co.tip{min-height:0;padding:5px 8px;font-size:14px}.bm #co.tip b{font-size:18px;padding:5px 9px}
+.bm #all div{padding:3px 6px;border-bottom-width:3px}.bm #all b{font-size:20px}.bm #all small{display:none}
+.bm .in{grid-template-columns:auto minmax(0,1fr);padding:4px 12px max(8px,env(safe-area-inset-bottom));margin:auto 0}
+.bm #bd{grid-column:1/-1;margin:0 -12px;order:1}.bm #bd svg{width:min(100vw,56vh)}
+.bm #say{grid-column:1/-1;order:2}.bm .row{order:3}.bm #pad{order:4}.bm #pad button{min-height:52px}
+}
 @media(min-width:860px){#game{padding:0 20px}.now{padding:14px 28px}#left{font-size:128px}#bd svg{width:min(100%,430px)}#slots{grid-template-columns:repeat(3,84px)}#slots span{height:76px;font-size:28px}#who{font-size:34px}
  .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;margin:12px 0;align-items:center;grid-template-rows:auto auto 1fr}.in>*{grid-column:2}#bd,.board #bd{display:block;grid-column:1;grid-row:1/4}#view{display:none}.row,.board .row{grid-template-columns:minmax(0,1fr) 52px}.board #mult{display:grid}.board #pad button:not(.k){display:block}.board #pad{grid-template-columns:repeat(5,minmax(0,1fr))}#pad button{min-height:58px}}
 </style>
@@ -221,10 +230,10 @@ function toast(t,bad){clearTimeout(tt);const e=$('toast');e.textContent=t;e.clas
 // ---- drawing
 function board(tap){const P=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)].map(v=>v.toFixed(1)).join(' '),h=Math.PI/20;
  let o=`<circle r="199" fill="#0c0c0e" ${tap?'data-s="0" data-m="1"':''}/>`;
- ORDER.forEach((s,i)=>{const a=i*h*2,b=i%2===0;for(const[r1,r2,m]of[[27,92,1],[92,114,3],[114,150,1],[150,172,2]])
+ ORDER.forEach((s,i)=>{const a=i*h*2,b=i%2===0;for(const[r1,r2,m]of tap?[[30,82,1],[82,112,3],[112,143,1],[143,174,2]]:[[27,92,1],[92,114,3],[114,150,1],[150,172,2]])
   o+=`<path d="M${P(r1,a-h)}L${P(r2,a-h)}A${r2} ${r2} 0 0 1 ${P(r2,a+h)}L${P(r1,a+h)}A${r1} ${r1} 0 0 0 ${P(r1,a-h)}Z" fill="${m===1?(b?'#2f78cc':'#f0e8d2'):(b?'#f0e8d2':'#b3262e')}" stroke="#0c0c0e" stroke-width="2.5" ${tap?`data-s="${s}" data-m="${m}"`:''}/>`;
-  const[x,y]=P(186,a).split(' ');o+=`<text x="${x}" y="${y}" fill="#fff" font-size="19" font-weight="700" text-anchor="middle" dominant-baseline="central" pointer-events="none">${s}</text>`});
- return o+`<circle r="27" fill="#2f78cc" stroke="#0c0c0e" stroke-width="2.5" ${tap?'data-s="25" data-m="1"':''}/><circle r="13" fill="#b3262e" stroke="#0c0c0e" stroke-width="2.5" ${tap?'data-s="25" data-m="2"':''}/>`}
+  const[x,y]=P(tap?187:186,a).split(' ');o+=`<text x="${x}" y="${y}" fill="#fff" font-size="19" font-weight="700" text-anchor="middle" dominant-baseline="central" pointer-events="none">${s}</text>`});
+ return o+`<circle r="${tap?30:27}" fill="#2f78cc" stroke="#0c0c0e" stroke-width="2.5" ${tap?'data-s="25" data-m="1"':''}/><circle r="${tap?15:13}" fill="#b3262e" stroke="#0c0c0e" stroke-width="2.5" ${tap?'data-s="25" data-m="2"':''}/>`}
 
 function setup(){
  $('setup').hidden=false;$('game').hidden=true;S.screen='setup';
@@ -243,7 +252,7 @@ function draw(){
  const co=!tip&&g.win<0&&checkout(g.score[c],3-g.darts.length,G.out);$('co').innerHTML=tip?`<b>Aim ${tip.d.m===2?'double ':''}${tip.d.s}</b><span>${tip.t}</span>`:co?'Checkout '+co.map(d=>`<b>${lab(d)}</b>`).join(''):'';
  const n=G.names.length;$('all').style.gridTemplateColumns=`repeat(${n<=5?n:Math.ceil(n/2)},minmax(0,1fr))`;
  $('all').innerHTML=G.names.map((v,i)=>`<div class="${i===c?'cur':''}"><span>${esc(v)}</span><b>${g.score[i]}</b>${set?`<small>Legs ${g.legs[i]}</small>`:''}<small>${g.last[i]===null?'&nbsp;':g.last[i]==='Bust'?'Bust':'+'+g.last[i]}</small></div>`).join('');
- $('in').classList.toggle('board',S.view==='board');pad();
+ $('in').classList.toggle('board',S.view==='board');$('game').classList.toggle('bm',S.view==='board');pad();
  if(g.win>=0)table(true);else if($('dlg').classList.contains('won')&&$('dlg').open)$('dlg').close();save()}
 
 function pad(){
