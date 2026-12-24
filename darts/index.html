@@ -63,6 +63,7 @@ input::placeholder{color:#8f8b80;opacity:1}
    <div><h2>Match</h2><div class="seg" data-k="fmt"><button data-v="leg">One leg</button><button data-v="set">One set</button></div></div>
    <div id="legrow"><h2>Legs to win the set</h2><div class="seg" data-k="to"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div></div>
    <div><h2>Finish on</h2><div class="seg" data-k="out"><button data-v="double">Double</button><button data-v="any">Any number</button></div></div>
+   <div><h2>Beginner tips</h2><div class="seg" data-k="tips"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
   </section>
   <section><div class="ph"><h2>Players</h2>
    <button class="icon" id="shuffle" aria-label="Shuffle order"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
@@ -89,6 +90,10 @@ input::placeholder{color:#8f8b80;opacity:1}
 #visit{grid-column:1/-1;text-align:right;font-weight:600}
 #co{min-height:26px;margin-top:4px;display:flex;gap:6px;align-items:center;font-weight:600}
 #co b{background:#fff;color:var(--ink);border-radius:5px;padding:1px 9px}
+#co.tip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;background:var(--cream);color:var(--ink);border-radius:8px;padding:8px 12px;margin-top:8px;min-height:62px;line-height:1.2;font-size:15px}
+#co.tip b{background:var(--red);color:#fff;font-size:21px;font-weight:800;padding:8px 12px;border-radius:7px;white-space:nowrap}
+#pad .aim,#mult .aim{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #fff;position:relative;z-index:1}
+#bd .aim{stroke:#fff;stroke-width:7;animation:a 1.1s infinite}@keyframes a{50%{stroke-opacity:.25}}
 #all{display:grid;gap:2px;background:var(--bg);padding:2px 0}
 #all div{background:var(--key);padding:6px 8px;text-align:center;line-height:1.15;border-bottom:4px solid transparent}
 #all .cur{background:var(--deep);border-color:var(--red)}
@@ -148,7 +153,7 @@ table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{padding:10px 
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),KEY='darts-v1';
 const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
-let S={cfg:{start:501,fmt:'leg',to:3,out:'double'},n:2,names:Array(10).fill(''),view:'pad',game:null,screen:'setup'},g=null,mult=1,tt;
+let S={cfg:{start:501,fmt:'leg',to:3,out:'double',tips:'on'},n:2,names:Array(10).fill(''),view:'pad',game:null,screen:'setup'},g=null,mult=1,tt,aim=null;
 
 // ---- game rules: every state is replayed from the list of darts, so undo is exact
 const mk=(s,m)=>({s,m}),pts=d=>d.s*d.m,lab=d=>d.s===0?'Miss':d.s===25?(d.m===2?'Bull':'25'):(['','','D','T'][d.m]+d.s);
@@ -175,6 +180,17 @@ function checkout(left,n,out){
  fin=d=>out==='any'?base(d):d.m!==2?Infinity:d.s===25?5:PREF.includes(d.s)?PREF.indexOf(d.s)*.3:4;
  let best=null,bc=Infinity;const go=(rem,k,path,c)=>{for(const d of T){const p=pts(d);if(k===1){if(p===rem&&c+fin(d)<bc){bc=c+fin(d);best=[...path.sort((a,b)=>pts(b)-pts(a)),d]}}else if(p<rem&&c+base(d)<bc)go(rem-p,k-1,[...path,d],c+base(d))}};
  for(let k=1;k<=n&&!best;k++)go(left,k,[],0);return best}
+
+// ---- beginner tip: one realistic target for the next dart, using big areas until a finish is on
+function coach(left,out){
+ if(out==='any'){
+  if(left<=20)return{d:mk(left,1),t:`Hit ${left} to win. Scoring more than ${left} is a bust.`};
+  if(left<=40)return{d:mk(20,1),t:`Leaves ${left-20}. Then hit ${left-20} to win.`};
+ }else{
+  if(left<=40&&left%2===0){const h=left/2;return{d:mk(h,2),t:`Thin outer ring at ${h} wins. ${h===1?'A single 1 is a bust.':`Single ${h} leaves ${left-h}.`}`}}
+  if(left<=60)for(const p of [...PREF,1]){const s=left-2*p;if(s>=1&&s<=20)return{d:mk(s,1),t:`Leaves ${2*p}. Then double ${p} wins.`}}
+ }
+ return{d:mk(19,1),t:`Score big for now. Misses near 19 can still hit 7 or 16.`}}
 
 // ---- spoken or typed scores
 const W={one:1,won:1,two:2,to:2,too:2,three:3,tree:3,four:4,for:4,five:5,six:6,seven:7,eight:8,ate:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,fifty:50};
@@ -223,15 +239,17 @@ function draw(){
  $('info').textContent=`${G.start}, ${set?'first to '+G.to+' legs':'one leg'}, ${G.out==='double'?'double out':'any finish'}`;
  $('who').textContent=G.names[c];$('legs').textContent=set?`Legs ${g.legs[c]}`:'';$('left').textContent=g.score[c];
  $('slots').innerHTML=[0,1,2].map(i=>g.darts[i]?`<span class="on">${lab(g.darts[i])}</span>`:'<span></span>').join('')+`<div id="visit">${g.darts.length?'This turn '+g.darts.reduce((a,d)=>a+pts(d),0):'&nbsp;'}</div>`;
- const co=g.win<0&&checkout(g.score[c],3-g.darts.length,G.out);$('co').innerHTML=co?'Checkout '+co.map(d=>`<b>${lab(d)}</b>`).join(''):'';
+ const tip=aim=S.cfg.tips==='on'&&g.win<0?coach(g.score[c],G.out):null;$('co').classList.toggle('tip',!!tip);
+ const co=!tip&&g.win<0&&checkout(g.score[c],3-g.darts.length,G.out);$('co').innerHTML=tip?`<b>Aim ${tip.d.m===2?'double ':''}${tip.d.s}</b><span>${tip.t}</span>`:co?'Checkout '+co.map(d=>`<b>${lab(d)}</b>`).join(''):'';
  const n=G.names.length;$('all').style.gridTemplateColumns=`repeat(${n<=5?n:Math.ceil(n/2)},minmax(0,1fr))`;
  $('all').innerHTML=G.names.map((v,i)=>`<div class="${i===c?'cur':''}"><span>${esc(v)}</span><b>${g.score[i]}</b>${set?`<small>Legs ${g.legs[i]}</small>`:''}<small>${g.last[i]===null?'&nbsp;':g.last[i]==='Bust'?'Bust':'+'+g.last[i]}</small></div>`).join('');
  $('in').classList.toggle('board',S.view==='board');pad();
  if(g.win>=0)table(true);else if($('dlg').classList.contains('won')&&$('dlg').open)$('dlg').close();save()}
 
 function pad(){
- $('mult').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===mult));
- $('pad').innerHTML=Array.from({length:20},(_,i)=>i+1).map(s=>`<button data-s="${s}" class="${(Math.floor((s-1)/5)+(s-1))%2?'x':''}">${s}${mult>1?`<small>${s*mult}</small>`:''}</button>`).join('')+`<button data-s="25" data-m="1" class="x">25</button><button data-s="25" data-m="2" class="r">50</button><button data-s="0" data-m="1" class="k">Miss</button><button id="undo" class="k" ${S.game?.ev.length?'':'disabled'}>Undo</button><button id="next" class="k">Next</button>`}
+ $('mult').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.m===mult);b.classList.toggle('aim',!!aim&&aim.d.m>1&&aim.d.m===+b.dataset.m&&mult!==aim.d.m)});
+ document.querySelectorAll('#bd .aim').forEach(e=>e.classList.remove('aim'));if(aim)document.querySelectorAll(`#bd [data-s="${aim.d.s}"][data-m="${aim.d.m}"]`).forEach(e=>{e.classList.add('aim');e.parentNode.append(e)});
+ $('pad').innerHTML=Array.from({length:20},(_,i)=>i+1).map(s=>`<button data-s="${s}" class="${(Math.floor((s-1)/5)+(s-1))%2?'x':''}${aim&&aim.d.s===s?' aim':''}">${s}${mult>1?`<small>${s*mult}</small>`:''}</button>`).join('')+`<button data-s="25" data-m="1" class="x">25</button><button data-s="25" data-m="2" class="r">50</button><button data-s="0" data-m="1" class="k">Miss</button><button id="undo" class="k" ${S.game?.ev.length?'':'disabled'}>Undo</button><button id="next" class="k">Next</button>`}
 
 function table(won){const G=S.game;$('dlg').classList.toggle('won',!!won);$('dt').textContent=won?G.names[g.win]+' wins'+(G.to>1?' the set':''):'Statistics';
  $('tb').innerHTML=G.names.map((v,i)=>[i,v]).sort((a,b)=>g.legs[b[0]]-g.legs[a[0]]||g.score[a[0]]-g.score[b[0]]).map(([i,v])=>{const s=g.st[i],live=i===g.cur&&g.win<0?g.from-g.score[i]:0;return`<tr><td>${esc(v)}<td>${g.legs[i]}<td>${s.d?((s.p+live)/s.d*3).toFixed(1):'0.0'}<td>${s.hi}<td>${s.c}`}).join('');
@@ -294,7 +312,7 @@ $('mic').onclick=mic;$('shut').onclick=()=>{if(on)mic();$('say').hidden=true;$('
 $('say').onsubmit=e=>{e.preventDefault();const v=$('txt').value;if(v.trim()){carry=0;phrase(v);if(!$('heard').textContent.startsWith('Not'))$('txt').value=''}};
 
 function start(d){let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(s?.cfg&&Array.isArray(s.names))S={...S,...s};if(d?.txt){$('txt').value=d.txt;$('say').hidden=false}
+ if(s?.cfg&&Array.isArray(s.names))S={...S,...s,cfg:{...S.cfg,...s.cfg}};if(d?.txt){$('txt').value=d.txt;$('say').hidden=false}
  document.querySelector('.hero svg.b').innerHTML=board();document.querySelector('#bd svg').innerHTML=board(true);
  S.screen==='game'&&S.game?draw():setup()}
 start();
