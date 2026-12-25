@@ -46,7 +46,6 @@ input::placeholder{color:#c99a8d}
 .ss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .s{min-height:54px;border-radius:13px;background:var(--row);font-weight:700;font-size:16px;line-height:1.15;padding:8px 10px;overflow-wrap:anywhere}
 .s.on{background:var(--gold);color:#3a0711}
-.s:disabled{opacity:.35;text-decoration:line-through}
 .lock .s:not(.on){opacity:.35}
 .st{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--deep);border-radius:16px;padding:12px 16px;text-align:center;font-weight:700}
 .mk{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;animation:pop .45s cubic-bezier(.2,1.7,.4,1)}
@@ -85,10 +84,10 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return
 const AV=['🕺','💃','🎅','🦚','🐯','🦁','🐘','🐒','🦊','🐼','🤠','😎','👑','🎸','🥁','🌶️','🍿','🎬'];
 let me=get('tq-me',{id:Math.random().toString(36).slice(2,10),n:'',a:AV[Math.random()*AV.length|0]});put('tq-me',me);
 let room=(location.hash.slice(1)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6),joined=get('tq-in','')===room&&!!room&&!!me.n;
-let s=null,mine={q:-1,v:null,n:0},end=0,last=0,shown='',ch,retry;
+let full=null,s=null,mine={q:-1,v:null,n:0},end=0,last=0,shown='',ch,retry;
 
 /* ---------- connection ---------- */
-let sb;
+let sb,hb=0;
 const send=(event,payload)=>{try{ch?.send({type:'broadcast',event,payload})}catch{}};
 const connect=()=>{
   if(LOCAL){const b=new BroadcastChannel('tq-'+room);b.onmessage=e=>e.data.event==='s'&&on(e.data.payload);ch={send:m=>b.postMessage(m)};hello();return}
@@ -101,6 +100,7 @@ const hello=()=>joined&&send('join',{id:me.id,n:me.n,a:me.a});
 const on=p=>{
   last=Date.now();$('#net').hidden=true;
   if(p.out?.includes(me.id)){joined=false;put('tq-in','');s=null;draw();return}
+  if(p.pa)full={run:p.run,key:p.key,pa:p.pa};else if(['recap','podium','results'].includes(p.ph)){if(full?.run===p.run)Object.assign(p,{key:full.key,pa:full.pa});if(joined&&!p.pa?.[me.id])send('need',{id:me.id})}
   s=p;end=Date.now()+(p.left||0);
   if(joined&&!p.pl.includes(me.id))hello();
   if(p.qi!==mine.q){const k=get('tq-a',{});mine=k.r===p.run&&k.q===p.qi?k:{r:p.run,q:p.qi,v:null,n:0}}
@@ -109,6 +109,7 @@ const on=p=>{
 setInterval(()=>{
   if(!joined)return;
   if(s?.ph==='q'&&mine.v!==null&&s.got?.[me.id]!==mine.n)send('ans',{id:me.id,q:mine.q,v:mine.v,n:mine.n});
+  if(++hb%5===0)send('hb',{id:me.id});
   const gap=Date.now()-last;
   if(last&&gap>9000)$('#net').hidden=false;
   if(gap>12000&&(!retry||Date.now()-retry>12000)){retry=Date.now();if(!LOCAL)connect()}
@@ -127,40 +128,40 @@ const V={
 q(){
   const L=s.ph==='lock',v=mine.v;
   const head=top()+`<div class="t"><i id="tm"></i></div>`;
-  const st=`<div class="st">${L?(v===null?'Time is up':'Answer locked'):v===null?'Pick your answer':s.got?.[me.id]===mine.n?'Answer sent. You can still change it':'Sending'}</div>`;
+  const st=`<div class="st">${L?(v===null?'Time is up':'Answer locked'):v===null?(s.ty==='txt'||s.ty==='num'?'Type your answer':'Pick your answer'):s.got?.[me.id]===mine.n?'Answer sent. You can still change it':'Sending'}</div>`;
   if(s.ty==='num')return head+`<h2>${esc(s.q)}</h2><div class="mid">${L?`<h1>${v??'No answer'}</h1>`:`<input id="num" type="number" inputmode="numeric" min="0" max="999" placeholder="Minutes" aria-label="Minutes" value="${v??''}"><button class="big" data-a="num">${v===null?'Send answer':'Change answer'}</button>`}</div>`+st;
-  if(s.ty==='tune')return head+eq+`<div class="ss ${L?'lock':''}">${s.o.map((o,i)=>`<button class="s ${v===i?'on':''}" data-a="p" data-i="${i}" ${L||s.dx.includes(i)?'disabled':''} ${v===i?'style="opacity:1"':''}>${esc(o)}</button>`).join('')}</div>`+st;
+  if(s.ty==='txt')return head+`<h2>${esc(s.q)}</h2><div class="mid">${L?`<h1>${esc(v??'No answer')}</h1>`:`<input id="txt" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Type the missing word" aria-label="Missing word" value="${esc(v??'')}"><button class="big" data-a="txt">${v===null?'Send answer':'Change answer'}</button>`}</div>`+st;
+  if(s.ty==='tune')return head+eq+`<div class="ss ${L?'lock':''}">${s.o.map((o,i)=>`<button class="s ${v===i?'on':''}" data-a="p" data-i="${i}" ${L?'disabled':''} ${v===i?'style="opacity:1"':''}>${esc(o)}</button>`).join('')}</div>`+st;
   return head+`<h2>${esc(s.q)}</h2><div class="os ${L?'lock':v!==null?'has':''}">${s.o.map((o,i)=>`<button class="o o${i} ${v===i?'on':''}" data-a="p" data-i="${i}" ${L?'disabled':''}><span>${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>`+st;
 },
-reveal(){const r=s.sc[me.id]||[0,0,0];return top()+`<div class="mid"><div class="mk ${r[2]?'ok':'no'}">${r[2]?tick:cross}</div><h1>${r[2]?'Correct':mine.v===null?'No answer':'Not this time'}</h1>${r[2]?'':`<p>${esc(s.ca)}</p>`}</div>`},
-board(){const r=s.sc[me.id]||[0,0];return top()+`<div class="mid"><h1>${ord(r[1])} place</h1><div class="rk"><div><b>${r[0]}</b>points</div><div><b>${s.done}</b>played</div></div></div>`},
-recap(){const a=s.pa[me.id]||[];return top()+`<h2>Your answers</h2><div class="rc">${s.key.map(([o,c],i)=>{const v=a[i],ok=v===c;return `<div><em>${i+1}</em><span>${esc(o[c])}${ok?'':`<small>${v==null?'No answer':'You said '+esc(o[v])}</small>`}</span><svg viewBox="0 0 60 60" stroke="${ok?'#5fd6a5':'#ff8b8b'}" style="stroke-width:9"><path d="${ok?'M12 32L25 45L49 17':'M15 15L45 45M45 15L15 45'}"/></svg></div>`}).join('')}</div>`},
+recap(){const a=s.pa?.[me.id];if(!a)return top()+'<div class="mid"><h1>Your answers</h1></div>';return top()+`<h2>You got ${a.filter(x=>x?.[1]).length} of ${s.n} right</h2><div class="rc">${s.key.map((c,i)=>{const v=a[i],ok=v?.[1],same=v&&String(v[0]).toLowerCase()===c.toLowerCase();return `<div><em>${i+1}</em><span>${esc(c)}${ok&&same?'':`<small>${v?'You said '+esc(v[0]):'No answer'}</small>`}</span><svg viewBox="0 0 60 60" stroke="${ok?'#5fd6a5':'#ff8b8b'}" style="stroke-width:9"><path d="${ok?'M12 32L25 45L49 17':'M15 15L45 45M45 15L15 45'}"/></svg></div>`}).join('')}</div>`},
 podium(){const r=s.sc[me.id]||[0,0];return top()+`<div class="mid"><div class="av xl">${esc(me.a)}</div><h1>${r[1]===1?'You won!':ord(r[1])+' place'}</h1><p>${r[0]} of ${s.n} points</p></div>`}
 };
-V.lock=V.q;
+V.lock=V.q;V.results=()=>{const r=s.sc?.[me.id]||[0,0];return V.recap().replace(/<h2>.*?<\/h2>/,()=>`<h2>${r[1]===1?'You won':ord(r[1])+' place'}, ${r[0]} of ${s.n} points</h2>`)};
 function draw(force){
   let h,k;
   if(!joined){k='join'+!!s;h=`<div class="mid"><h1>Bollywood Quiz</h1><div class="av xl" id="pv">${esc(me.a)}</div>
 ${room?'':'<input id="rm" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Room code" aria-label="Room code">'}
 <input id="nm" maxlength="14" autocomplete="off" placeholder="Your name" aria-label="Your name" value="${esc(me.n)}"><div class="avs">${AV.map(a=>`<button class="${a===me.a?'on':''}" data-a="av" data-v="${a}" aria-label="Choose ${a}">${a}</button>`).join('')}</div><button class="big" data-a="join">Join the game</button></div>`;k='join'}
   else if(!s){k='wait';h=`<div class="mid"><div class="av xl">${esc(me.a)}</div><h1>Joining</h1></div>`}
-  else{h=s.ph==='lobby'?mid("You're in",'Look at the big screen',`<div class="av xl">${esc(me.a)}</div>`):s.ph==='intro'?mid(esc(s.r),esc(s.sub)):s.ph==='drum'?mid('And the winner is',''):s.ph==='tie'?mid('Tie-breaker closed','Look at the big screen'):(V[s.ph]||V.board)();k=s.ph+s.qi}
+  else{h=s.ph==='lobby'?mid("You're in",'Look at the big screen',`<div class="av xl">${esc(me.a)}</div>`):s.ph==='intro'?mid(esc(s.r),esc(s.sub)):s.ph==='drum'?mid('And the winner is',''):(V[s.ph]||(()=>mid('Look at the big screen')))();k=s.ph+s.qi}
   if(k==='join'&&shown===k&&!force)return;
   if(h===draw.h)return;
-  const ty=$('#num')?.value,foc=document.activeElement?.id==='num',y=scrollY;
+  const I=()=>$('#num')||$('#txt'),ty=I()?.value,foc=!!I()&&document.activeElement===I(),y=scrollY;
   app.innerHTML=h;draw.h=h;
-  if(k===shown){scrollTo(0,y);if(foc&&$('#num')){$('#num').value=ty;$('#num').focus()}else if(ty&&$('#num'))$('#num').value=ty}else scrollTo(0,0);
+  if(k===shown){scrollTo(0,y);if(I()&&ty)I().value=ty;if(foc&&I())I().focus()}else scrollTo(0,0);
   shown=k;
 }
-setInterval(()=>{const t=$('#tm');if(t&&s)t.style.transform=`scaleX(${s.ph==='lock'?0:Math.max(0,Math.min(1,(end-Date.now())/(s.dur*1000)))})`},100);
+setInterval(()=>{const t=$('#tm');if(t&&s)t.style.transform=`scaleX(${s.ph==='lock'?0:Math.max(0,Math.min(1,(s.hold?s.dur*1000:end-Date.now())/(s.dur*1000)))})`},100);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
   if(a==='av'){me.a=b.dataset.v;$('#pv').textContent=me.a;document.querySelectorAll('.avs button').forEach(x=>x.classList.toggle('on',x===b))}
   if(a==='join'){const n=$('#nm').value.trim();if($('#rm'))room=$('#rm').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!n||!room){(n?$('#rm'):$('#nm')).focus();return}
     me.n=n;put('tq-me',me);joined=true;put('tq-in',room);history.replaceState(null,'','#'+room);awake();draw(true);ch&&!LOCAL?hello():connect()}
   if(a==='p')pick(+b.dataset.i);
+  if(a==='txt'){const v=$('#txt').value.trim();if(v){$('#txt').blur();pick(v)}}
   if(a==='num'){const v=$('#num').value;if(v!==''){$('#num').blur();pick(Math.max(0,Math.min(999,Math.round(+v))))}}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='nm')$('[data-a=join]').click();if(e.target.id==='num')$('[data-a=num]').click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='nm')$('[data-a=join]').click();if(e.target.id==='num')$('[data-a=num]').click();if(e.target.id==='txt')$('[data-a=txt]').click()}});
 {const w=400,c=['#ffd878','#ff6b6b','#6fe0ad','#ffd878'];let o='<path d="M0 4Q50 26 100 4T200 4T300 4T400 4" fill="none" stroke="#1d0308" stroke-width="2"/>';o='<path d="M0 4Q50 28 100 4Q150 28 200 4Q250 28 300 4Q350 28 400 4" fill="none" stroke="#1d0308" stroke-width="2"/>';for(let i=0;i<20;i++){const x=10+i*20,t=(x%100)/100,y=4+48*t*(1-t);o+=`<circle cx="${x}" cy="${(y+5).toFixed(1)}" r="4" fill="${c[i%4]}"/>`}$('#lights').innerHTML=`<svg viewBox="0 0 400 34" preserveAspectRatio="xMidYMin slice">${o}</svg>`}
 draw();if(room)connect();
 }
