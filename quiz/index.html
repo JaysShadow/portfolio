@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#c92a20">
+<meta name="theme-color" content="#0a0a0b">
 <title>Bollywood Quiz</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Hind:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#4a0b18;--deep:#2b050d;--row:#651524;--ink:#fff3e0;--soft:#f0c9b4;--gold:#f0c871;--red:#cf2338;--green:#14785a;--blue:#2a63b8;--amber:#e6a52b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 70% at 50% 0,#7d1830,#4a0b18 55%,#33060f);background-attachment:fixed;color:var(--ink);font:500 17px/1.4 Hind,system-ui,sans-serif;overscroll-behavior:none}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0,#7d1830,#4a0b18 55%,#33060f);background-attachment:fixed;color:var(--ink);font:500 17px/1.4 Geist,system-ui,sans-serif;overscroll-behavior:none}
 button,input{font:inherit;color:inherit;touch-action:manipulation}
 button{border:0;cursor:pointer}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
-h1{margin:0;font:400 clamp(34px,10vw,52px)/1.05 Shrikhand,Georgia,serif;color:var(--gold);text-wrap:balance;overflow-wrap:anywhere}
-h2{margin:0;font:400 clamp(24px,6.6vw,32px)/1.18 Shrikhand,Georgia,serif;text-wrap:balance;overflow-wrap:anywhere}
+h1{margin:0;font:400 clamp(34px,10vw,52px)/1.05 Geist,system-ui,sans-serif;color:var(--gold);text-wrap:balance;overflow-wrap:anywhere}
+h2{margin:0;font:400 clamp(24px,6.6vw,32px)/1.18 Geist,system-ui,sans-serif;text-wrap:balance;overflow-wrap:anywhere}
 p{margin:0;color:var(--soft)}
 #lights{position:fixed;inset:0 0 auto;height:34px;z-index:3;pointer-events:none}
 #lights svg{width:100%;height:100%;display:block}
@@ -53,7 +53,7 @@ input::placeholder{color:#c99a8d}
 .ok{background:var(--green)}.no{background:var(--red)}
 .rk{display:flex;gap:12px;width:100%}
 .rk div{flex:1;background:var(--deep);border-radius:18px;padding:14px}
-.rk b{display:block;font:400 38px/1.1 Shrikhand,Georgia,serif;color:var(--gold)}
+.rk b{display:block;font:400 38px/1.1 Geist,system-ui,sans-serif;color:var(--gold)}
 .rc{display:grid;gap:8px;text-align:left}
 .rc div{background:var(--row);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:30px 1fr 22px;gap:8px;align-items:center;font-weight:700;line-height:1.25}
 .rc small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
@@ -75,21 +75,43 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-c
 #lights{height:52px}
 #app{padding-top:calc(62px + env(safe-area-inset-top))}
 h1{text-shadow:0 4px 0 #7c100b;line-height:1.1}
-h2{font:700 clamp(22px,6vw,29px)/1.25 Hind,system-ui,sans-serif}
+h2{font:700 clamp(22px,6vw,29px)/1.25 Geist,system-ui,sans-serif}
 .av{background:none;font-size:30px;width:36px}.av.xl{box-shadow:none;font-size:84px;width:auto;height:auto;line-height:1.1}
 .bar{font-size:19px}.bar b{border-radius:6px}
 input{background:#fff4dc;color:#1d1411;border-radius:8px}input::placeholder{color:#8b6f5f}
 .big{border-radius:8px;font-weight:700;background:var(--gold);color:#1d1411}
 .avs{gap:4px}.avs button{background:none;font-size:32px;border-radius:8px}.avs .on{background:#fff4dc}
 .o{background:#fff4dc!important;color:#1d1411!important;border-radius:6px;font-weight:700;padding:0 22px 0 0;gap:16px;-webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
-.o span{align-self:stretch;height:auto;width:66px;border-radius:0;background:none;border-right:3px dashed #c92a20;color:#c92a20;font:400 28px/1 Shrikhand,Georgia,serif}
+.o span{align-self:stretch;height:auto;width:66px;border-radius:0;background:none;border-right:3px dashed #c92a20;color:#c92a20;font:400 28px/1 Geist,system-ui,sans-serif}
 .o.on{background:var(--gold)!important;box-shadow:none}.has .o:not(.on),.lock .o:not(.on){opacity:.62}
 .s{background:#fff4dc;color:#1d1411;border-radius:6px;font-weight:600}.s.on{background:var(--gold);color:#1d1411;font-weight:700}
 .st{border-radius:8px}
-.rc{gap:0}.rc div{background:none;border-radius:0;border-bottom:1.5px solid #ffffff3d;padding:11px 2px}.rc em{font:400 18px/1 Shrikhand,Georgia,serif;color:var(--gold)}
+.rc{gap:0}.rc div{background:none;border-radius:0;border-bottom:1.5px solid #ffffff3d;padding:11px 2px}.rc em{font:400 18px/1 Geist,system-ui,sans-serif;color:var(--gold)}
 .rc svg[stroke="#5fd6a5"]{stroke:#b8f27c}.rc svg[stroke="#ff8b8b"]{stroke:#1d1411}
 .eq i{border-radius:0;background:#fff4dc}
 #net{border-radius:8px}
+
+/* clean look */
+:root{--deep:#1c1c1e;--row:#1c1c1e;--ink:#fff;--soft:#98989d;--gold:#fff;--red:#ff453a;--green:#30d158}
+body{background:#0a0a0b;-webkit-font-smoothing:antialiased}
+body::before,#lights,.avs,.av,#pv{display:none!important}
+#app{padding:calc(24px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));gap:20px}
+h1{font-weight:600;letter-spacing:-.045em;text-shadow:none;color:#fff;font-size:clamp(38px,11vw,54px);line-height:1.02}
+h2{font-weight:600;letter-spacing:-.025em;line-height:1.2}
+.bar{font-size:16px;font-weight:500;color:#98989d}.bar b{background:none;padding:0;color:#fff;font-weight:500}
+.mid{gap:16px}
+input{background:#1c1c1e;color:#fff;border-radius:14px;font-weight:500;font-size:19px}input::placeholder{color:#98989d}
+.big{background:#fff;color:#0a0a0b;border-radius:14px;font-weight:600;font-size:17px;min-height:58px}
+.os{gap:10px;max-height:400px;grid-auto-rows:minmax(68px,1fr)}
+.o{background:#1c1c1e!important;color:#fff!important;-webkit-mask:none;border-radius:16px;font-weight:500;font-size:19px;padding:0 22px;gap:16px}
+.o span{align-self:auto;width:auto;border:0;color:#98989d;font:500 16px/1 Geist,system-ui,sans-serif}
+.o.on{background:#fff!important;color:#0a0a0b!important}.has .o:not(.on),.lock .o:not(.on){opacity:.5}
+.ss{gap:8px}.s{background:#1c1c1e;color:#fff;border-radius:12px;font-weight:500;font-size:15.5px}.s.on{background:#fff;color:#0a0a0b;font-weight:600}
+.eq{display:none}
+.st{background:#0a0a0bee;color:#98989d;border-radius:12px;font-weight:500;font-size:15px}
+.rc div{border-bottom:1px solid #ffffff1f;font-weight:500}.rc em{font:500 15px/1 Geist,system-ui,sans-serif;color:#98989d}
+.rc svg[stroke="#5fd6a5"]{stroke:#30d158}.rc svg[stroke="#ff8b8b"]{stroke:#ff453a}
+#net{border-radius:12px;font-weight:500}
 </style>
 </head>
 <body>
@@ -154,7 +176,7 @@ q(){
   const st=`<div class="st">${L?(v===null?'No answer':'Answer locked'):v===null?(s.ty==='txt'||s.ty==='num'?'Type your answer':'Pick your answer'):s.got?.[me.id]===mine.n?'Answer sent. You can still change it':'Sending'}</div>`;
   if(s.ty==='num')return head+`<h2>${esc(s.q)}</h2><div class="mid">${L?`<h1>${v??'No answer'}</h1>`:`<input id="num" type="number" inputmode="numeric" min="0" max="999" placeholder="Minutes" aria-label="Minutes" value="${v??''}"><button class="big" data-a="num">${v===null?'Send answer':'Change answer'}</button>`}</div>`+st;
   if(s.ty==='txt')return head+`<h2>${esc(s.q)}</h2><div class="mid">${L?`<h1>${esc(v??'No answer')}</h1>`:`<input id="txt" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Type the missing word" aria-label="Missing word" value="${esc(v??'')}"><button class="big" data-a="txt">${v===null?'Send answer':'Change answer'}</button>`}</div>`+st;
-  if(s.ty==='tune')return head+eq+`<div class="ss ${L?'lock':''}">${s.o.map((o,i)=>`<button class="s ${v===i?'on':''}" data-a="p" data-i="${i}" ${L?'disabled':''} ${v===i?'style="opacity:1"':''}>${esc(o)}</button>`).join('')}</div>`+st;
+  if(s.ty==='tune')return head+`<h2>Which song is this?</h2>`+eq+`<div class="ss ${L?'lock':''}">${s.o.map((o,i)=>`<button class="s ${v===i?'on':''}" data-a="p" data-i="${i}" ${L?'disabled':''} ${v===i?'style="opacity:1"':''}>${esc(o)}</button>`).join('')}</div>`+st;
   return head+`<h2>${esc(s.q)}</h2><div class="os ${L?'lock':v!==null?'has':''}">${s.o.map((o,i)=>`<button class="o o${i} ${v===i?'on':''}" data-a="p" data-i="${i}" ${L?'disabled':''}><span>${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>`+st;
 },
 recap(){const a=s.pa?.[me.id];if(!a)return top()+'<div class="mid"><h1>Your answers</h1></div>';return top()+`<h2>You got ${a.filter(x=>x?.[1]).length} of ${s.n} right</h2><div class="rc">${s.key.map((c,i)=>{const v=a[i],ok=v?.[1],same=v&&String(v[0]).toLowerCase()===c.toLowerCase();return `<div><em>${i+1}</em><span>${esc(c)}${ok&&same?'':`<small>${v?'You said '+esc(v[0]):'No answer'}</small>`}</span><svg viewBox="0 0 60 60" stroke="${ok?'#5fd6a5':'#ff8b8b'}" style="stroke-width:9"><path d="${ok?'M12 32L25 45L49 17':'M15 15L45 45M45 15L15 45'}"/></svg></div>`}).join('')}</div>`},
