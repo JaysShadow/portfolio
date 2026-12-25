@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Darts scoreboard</title>
-<meta name="description" content="Darts scoring for 501 and 301, 2 to 10 players, with buttons, board and voice.">
+<meta name="description" content="Darts scoring for 501 and 301, 1 to 10 players, with buttons, board and voice.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -150,6 +150,7 @@ dialog h2{padding:24px 20px 4px;font-size:32px;line-height:1.1;font-weight:800;o
  <header class="bar"><button class="icon" id="sb0" aria-label="Back to home"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Create game</h1></header>
  <div class="form">
   <section class="opts">
+   <div><h2>Play</h2><div class="seg" id="solo"><button data-p="1">Solo</button><button data-p="2">With friends</button></div></div>
    <div><h2>Game</h2><div class="seg" id="mode" data-k="start"><button data-v="501">501</button><button data-v="301">301</button></div></div>
    <div><h2>Match</h2><div class="seg" data-k="fmt"><button data-v="leg">One leg</button><button data-v="set">One set</button></div></div>
    <div id="legrow"><h2>Legs in the set</h2><div class="seg" data-k="to"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div></div>
@@ -157,7 +158,7 @@ dialog h2{padding:24px 20px 4px;font-size:32px;line-height:1.1;font-weight:800;o
    <div><h2>Tips</h2><div class="seg" data-k="tips"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
    <div id="netrow"><h2>Show live on home</h2><div class="seg" data-k="net"><button data-v="on">Yes</button><button data-v="off">No</button></div></div>
   </section>
-  <section><div class="ph"><h2>Players</h2>
+  <section><div class="ph"><h2 id="phh">Players</h2>
    <button class="icon" id="shuffle" aria-label="Shuffle order"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
    <button class="icon" id="less" aria-label="Remove a player"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output id="count"></output>
    <button class="icon" id="more" aria-label="Add a player"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
@@ -204,14 +205,14 @@ function replay(G){
  const end=(bust)=>{const c=r.cur,v=bust?0:r.from-r.score[c],s=r.st[c];s.p+=v;if(bust)s.b++;s.hi=Math.max(s.hi,v);if(v===180)s.c++;r.last[c]=bust?'Bust':v;r.tab[r.tab.length-1][c].push({v:r.last[c],d:r.darts.map(lab2).join(' ')});r.darts=[];r.turn++;return v};
  const next=()=>{r.cur=(r.cur+1)%n;r.from=r.score[r.cur]};
  // most legs wins (or fewest points left); level on top is a draw
- const finish=v=>{const top=Math.max(...v),w=v.flatMap((x,i)=>x===top?[i]:[]);r.over=true;r.win=w.length===1?w[0]:-1};
- const stop=()=>{if(r.won.length){r.tab.pop();r.darts=[];r.score=r.fin.score;r.starter=r.fin.starter;finish(r.legs)}else finish(r.score.map(x=>-x))};
+ const finish=v=>{const top=Math.max(...v),w=v.flatMap((x,i)=>x===top?[i]:[]);r.over=true;r.win=w.length===1&&(n>1||r.won.length)?w[0]:-1};
+ const stop=()=>{r.st[r.cur].p+=r.from-r.score[r.cur];if(r.won.length){r.tab.pop();r.darts=[];r.score=r.fin.score;r.starter=r.fin.starter;finish(r.legs)}else finish(r.score.map(x=>-x))};
  const hit=d=>{
   const c=r.cur,left=r.score[c]-pts(d);r.note=null;r.darts.push(d);r.st[c].d++;r.ld[c]++;
   if(left<0||(G.out==='double'&&(left===1||(left===0&&d.m!==2)))){r.score[c]=r.from;end(true);r.note={t:'Bust',bad:1};return next()}
   r.score[c]=left;
   if(left===0){r.won.push({c,n:r.ld[c],f:r.from,d});end();r.legs[c]++;r.fin={score:[...r.score],starter:r.starter};if(G.tot?r.won.length>=G.tot:r.legs[c]>=G.to)return finish(r.legs)
-   r.note={t:G.names[c]+' wins the leg'};r.tab.push(G.names.map(()=>[]));r.score=z(G.start);r.ld=z(0);r.last=z(null);r.starter=(r.starter+1)%n;r.cur=r.starter;r.from=G.start;return}
+   r.note={t:n>1?G.names[c]+' wins the leg':'Leg finished in '+r.won.at(-1).n+' darts',leg:1};r.tab.push(G.names.map(()=>[]));r.score=z(G.start);r.ld=z(0);r.last=z(null);r.starter=(r.starter+1)%n;r.cur=r.starter;r.from=G.start;return}
   if(r.darts.length===3){const v=end();if(v>=100)r.note={t:String(v)};next()}
  };
  for(const e of G.ev){if(r.over)break;r.used++;if(e==='e'){stop();break}if(e==='n'){const t=r.turn;while(r.turn===t)hit(mk(0,1))}else{r.log[r.cur].push([...(e.a||[20,3]),e.s,e.m]);hit(e)}}
@@ -327,7 +328,7 @@ const guest=v=>/^player \d+$/i.test(v);
 function setup(){
  $('setup').hidden=false;$('game').hidden=$('home').hidden=true;clearTimeout(homeT);S.screen='setup';
  document.querySelectorAll('[data-k]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S.cfg[s.dataset.k])===b.dataset.v)));
- $('legrow').hidden=S.cfg.fmt!=='set';$('count').textContent=S.n;$('less').disabled=S.n<=2;$('more').disabled=S.n>=10;
+ $('legrow').hidden=S.cfg.fmt!=='set';$('count').textContent=S.n;$('less').disabled=S.n<=2;{const one=S.n===1;$('phh').textContent=one?'Player':'Players';for(const i of['shuffle','less','count','more'])$(i).hidden=one;$('solo').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.p==='1')===one))}$('more').disabled=S.n>=10;
  $('names').innerHTML=S.names.slice(0,S.n).map((v,i)=>{const used=S.names.slice(0,S.n).filter((x,j)=>j!==i&&x).map(x=>x.toLowerCase()),opt=[...S.people];if(v&&!opt.some(x=>x.toLowerCase()===v.toLowerCase()))opt.push(v);
   return`<div><b>${i+1}</b>`+(S.people.length&&!typing.has(i)?`<select id="p${i}" aria-label="Player ${i+1}"><option value="">Player ${i+1}</option>${opt.filter(x=>!used.includes(x.toLowerCase())).map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}<option value="+">+ New player</option></select>`:`<input id="p${i}" maxlength="18" autocomplete="off" autocapitalize="words" placeholder="Player ${i+1}" aria-label="Player ${i+1} name" value="${esc(v)}">`)+'</div>'}).join('');
  $('netrow').hidden=!ONLINE;
@@ -339,7 +340,7 @@ const winStart=(n,i)=>Math.max(0,Math.min(n-3,i-1)),wide=n=>`width:${n>3?`calc(4
 function gridHTML(G,g,live,c,main){const n=G.names.length,L=g.tab.length-1,set=G.to>1,ord=G.names.map((_,i)=>(g.starter+i)%n),w0=winStart(n,ord.indexOf(c)),far=i=>n>3&&live>=0&&(ord.indexOf(i)<w0||ord.indexOf(i)>w0+2)?' far':'',cell=(v,d)=>`${v}<small>${d||''}</small>`,key=G.key||G.id;
  const head=`<colgroup><col style="width:46px">${'<col>'.repeat(n)}</colgroup><thead><tr><th scope="col">${main?`<button type="button" id="tfold" aria-expanded="${!S.fold}" aria-label="Show or hide the turns">${G.no?'#'+(G.no|0):'Turn'}<svg class="i" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>`:'Turn'}</th>${ord.map(i=>`<th scope="col" class="${i===c?'cur':''}${far(i)}"><span>${esc(G.names[i])}</span><b>${g.score[i]}</b>${set?`<i aria-label="${g.legs[i]} legs won">${'●'.repeat(g.legs[i])}${'○'.repeat(Math.max(0,(G.tot||G.to)-g.legs[i]))}</i>`:''}</th>`).join('')}</tr></thead>`;
  return head+g.tab.map((t,k)=>{const now=k===L&&live>=0,rows=Math.max(1,...t.map((x,i)=>x.length+(now&&i===live?1:0))),w=g.won[k],open=!set||(folds.get(key+k)??k===L);
-  return(set?`<tbody><tr class="leg${open?' open':''}" data-f="${esc(key+k)}"><td colspan="${n+1}"><button type="button" aria-expanded="${open}"><svg class="i" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>Leg ${k+1}<span>${w?esc(G.names[w.c])+' won in '+w.n+' darts':'Playing'}</span></button></td></tr></tbody>`:'')
+  return(set?`<tbody><tr class="leg${open?' open':''}" data-f="${esc(key+k)}"><td colspan="${n+1}"><button type="button" aria-expanded="${open}"><svg class="i" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>Leg ${k+1}<span>${w?(n>1?esc(G.names[w.c])+' won':'Finished')+' in '+w.n+' darts':'Playing'}</span></button></td></tr></tbody>`:'')
   +`<tbody${open?'':' hidden'}>`+Array.from({length:rows},(_,j)=>`<tr><th scope="row">${j+1}</th>`+ord.map(i=>{const x=t[i];return now&&i===live&&j===x.length?`<td class="live">${g.darts.length?cell(g.darts.reduce((a,d)=>a+pts(d),0),g.darts.map(lab2).join(' ')):''}</td>`:`<td class="${x[j]?.v==='Bust'?'bust':''}${far(i)}">${x[j]?cell(x[j].v,x[j].d):''}</td>`}).join('')+'</tr>').join('')+'</tbody>'}).join('')}
 document.addEventListener('click',e=>{const h=e.target.closest('.leg');if(!h)return;const open=!h.classList.contains('open');h.classList.toggle('open',open);h.querySelector('button').setAttribute('aria-expanded',open);h.parentNode.nextElementSibling.hidden=!open;folds.set(h.dataset.f,open)});
 
@@ -367,18 +368,22 @@ const talks=()=>S.speak!==false&&!!window.speechSynthesis;
 function speakUp(t){if(!talks())return;const go=()=>{try{utter=new SpeechSynthesisUtterance(t);const V=speechSynthesis.getVoices();utter.voice=V.find(v=>/^en.GB/.test(v.lang)&&/daniel|male|arthur/i.test(v.name)&&!/female/i.test(v.name))||V.find(v=>/^en.GB/.test(v.lang))||null;utter.lang='en-GB';utter.rate=1.1;speechSynthesis.speak(utter)}catch{}};
  clearTimeout(sayT);try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();sayT=setTimeout(go,60)}else go()}catch{}}
 const word=d=>d.s===0?'Miss':d.s===25?(d.m===2?'Bullseye':'25'):['','','Double ','Triple '][d.m]+d.s;
-function caller(ds,c,ended){if(W||on||!ds.length)return;const v=g.last[c],N=S.game.names,leg=g.note?.t.endsWith('wins the leg'),d=ds[ds.length-1];let t=ds.map(word).join(', '),f=null;
+function caller(ds,c,ended){if(W||on||!ds.length)return;const v=g.last[c],N=S.game.names,leg=g.note?.leg,d=ds[ds.length-1];let t=ds.map(word).join(', '),f=null;
  if(d.s===0)f=LOL[lol++%LOL.length];else if(d.s===25)f=d.m===2?'blast':'pop';else if(d.s===20&&d.m===3)f='triple';
- if(g.over||leg){t+='. '+(g.over?(g.win<0?'Draw':N[g.win]+' wins'):g.note.t)+'!';f='win'}
- else if(ended){if(v==='Bust'){t+='. Bust!';f='crash'}else{t+=v===180?'. One hundred and eighty!':'. Total '+v+'.';if(v===180)f='win'}t+=' '+N[g.cur]+' next.'}
+ if(g.over||leg){t+='. '+(g.over?(N.length<2?[soloText(S.game,g),soloBest(S.game,g)].filter(Boolean).join('. '):g.win<0?'Draw':N[g.win]+' wins'):g.note.t)+'!';f='win'}
+ else if(ended){if(v==='Bust'){t+='. Bust!';f='crash'}else{t+=v===180?'. One hundred and eighty!':'. Total '+v+'.';if(v===180)f='win'}t+=N.length>1?' '+N[g.cur]+' next.':' '+g.score[c]+' left.'}
  speakUp(t);if(f)fx(f,talks()?.5:0,talks()?.6:.9)}
+// one player: the result is the number of darts, compared with that player's best
+const soloText=(G,g)=>g.won.length?(G.to>1?g.won.length+(g.won.length>1?' legs':' leg')+' finished, best '+Math.min(...g.won.map(w=>w.n)):'Finished in '+g.won[0].n)+' darts':'Stopped at '+g.score[0];
+function soloBest(G,g){if(!g.won.length)return'';const k=G.names[0].toLowerCase(),now=Math.min(...g.won.map(w=>w.n)),old=[];for(const x of hist())if(x.key!==G.key&&x.start===G.start&&x.out===G.out){const i=x.names.findIndex(v=>v.toLowerCase()===k);if(i>=0)for(const w of replay(full(x)).won)if(w.c===i)old.push(w.n)}
+ if(guest(k)||!old.length)return'';const b=Math.min(...old);return now<b?`New personal best, ${b-now} fewer ${b-now>1?'darts':'dart'}`:'Personal best: '+b+' darts'}
 function tipUI(){const G=S.game,c=g.win>=0?g.win:g.cur,tip=aim=S.cfg.tips==='on'&&!g.over?smart(c,g.score[c],G.out,3-g.darts.length):null;$('co').classList.toggle('tip',!!tip);
  const co=!tip&&!g.over&&checkout(g.score[c],3-g.darts.length,G.out);$('co').innerHTML=tip?`<b>Aim ${low(tip.d)}</b><span>${esc(tip.t)}</span>`:co?'Checkout '+co.map(d=>`<b>${lab(d)}</b>`).join(''):'';pad()}
 function draw(){
  const G=S.game;G.id??=Date.now();G.key??=DEV+'-'+G.id;g=replay(G);$('home').hidden=true;clearTimeout(homeT);if(!W)g.over?remember(G):unwin(G);const c=g.win>=0?g.win:g.cur,set=G.to>1;
  $('setup').hidden=true;$('game').hidden=false;S.screen='game';
  $('info').textContent=`${G.start}, ${legsText(G)}, ${G.out==='double'?'double out':'any finish'}`;
- $('who').textContent=g.over&&g.win<0?'Draw':G.names[c];$('left').innerHTML=g.over&&(set||g.win<0)?'Finished':`<b>${g.score[c]}</b> left`;swap(c);
+ $('who').textContent=g.over&&g.win<0&&G.names.length>1?'Draw':G.names[c];$('left').innerHTML=g.over&&(set||g.win<0)?'Finished':`<b>${g.score[c]}</b> left`;swap(c);
  $('slots').innerHTML=[0,1,2].map(i=>g.darts[i]?`<span class="on">${lab(g.darts[i])}</span>`:'<span></span>').join('');
  tipUI();
  $('grid').innerHTML=gridHTML(G,g,g.over?-1:c,g.over?g.win:c,1);$('grid').style.cssText=wide(G.names.length);
@@ -393,7 +398,7 @@ function pad(){
  if(!$('pad').firstChild)$('pad').innerHTML=Array.from({length:20},(_,i)=>`<button data-s="${i+1}">${i+1}<small></small></button>`).join('')+'<button data-s="25" data-m="1" class="g">25</button><button data-s="25" data-m="2" class="r">50</button><button data-s="0" data-m="1" class="k">Miss</button><button id="undo" class="k">Undo</button><button id="next" class="k">Next</button>';
  $('pad').querySelectorAll('[data-s]').forEach(b=>{const v=+b.dataset.s,m=+b.dataset.m;b.classList.toggle('aim',!!aim&&v>0&&aim.d.s===v&&(!m||m===aim.d.m));if(!m){const t=b.lastChild;t.textContent=mult>1?v*mult:'';t.hidden=mult<2}});$('undo').disabled=!S.game?.ev.length}
 
-function table(won){const G=S.game;$('dlg').classList.toggle('won',!!won);$('dt').textContent=won?(g.win<0?'Draw':G.names[g.win]+' wins'+(G.to>1?' the set':'')):'Statistics';
+function table(won){const G=S.game;$('dlg').classList.toggle('won',!!won);const one=G.names.length<2;if(won&&one)$('info').textContent=soloBest(G,g)||$('info').textContent;$('again').textContent=one?'Play again':'Rematch';$('dt').textContent=won?(one?soloText(G,g):g.win<0?'Draw':G.names[g.win]+' wins'+(G.to>1?' the set':'')):'Statistics';
  $('tb').innerHTML=G.names.map((v,i)=>[i,v]).sort((a,b)=>g.legs[b[0]]-g.legs[a[0]]||g.score[a[0]]-g.score[b[0]]).map(([i,v])=>{const s=g.st[i],live=i===g.cur&&!g.over?g.from-g.score[i]:0;return`<tr><td>${esc(v)}<td>${g.legs[i]}<td>${s.d?((s.p+live)/s.d*3).toFixed(1):'0.0'}<td>${s.hi}<td>${s.c}`}).join('');
  $('ts').innerHTML=G.names.map((v,i)=>{const L=pastDarts(i);if(L.length<LEARN)return`<tr><td>${esc(v)}<td>Learning<td><td>${L.length}`;const f=fit(v,L),d=driftOf(f);return`<tr><td>${esc(v)}<td>${f.g<15?'Tight':f.g<30?'Good':f.g<50?'Medium':'Wide'}<td>${d?d[0].toUpperCase()+d.slice(1):'None'}<td>${L.length}`}).join('');
  $('again').hidden=$('dundo').hidden=!won||!!W;$('fresh').textContent=W?'Leave':'New game';$('close').textContent=won?'See scores':'Close';if(!$('dlg').open)$('dlg').showModal()}
@@ -455,14 +460,14 @@ const day=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'shor
 let kc={};function known(k,skip){const id=HV+'|'+skip;if(kc.id!==id){kc={id,m:{}};for(const x of hist()){if(x.key===skip)continue;const q=replay(full(x));x.names.forEach((v,i)=>{if(!guest(v))(kc.m[v.toLowerCase()]??=[]).push(...q.log[i])})}}return[...(guest(k)?[]:S.prof?.[k]||[]),...(kc.m[k]||[])]}
 const ACH=[['win1','1','First win','Win a game',p=>p.wins>=1],['row3','3x','Hat-trick','Win 3 games in a row',p=>p.run>=3],['win10','10','Ten wins','Win 10 games',p=>p.wins>=10],['play10','10','Regular','Play 10 games',p=>p.games>=10],['ton','100','Ton','Score 100 or more in a turn',(p,s)=>s.hi>=100],['ton40','140','Big turn','Score 140 or more in a turn',(p,s)=>s.hi>=140],['max','180','Maximum','Score 180 in a turn',(p,s)=>s.hi>=180],['fin60','60','Strong finish','Finish from 60 or more',(p,s,w)=>w.some(x=>x.f>=60)],['fin100','100','Ton finish','Finish from 100 or more',(p,s,w)=>w.some(x=>x.f>=100)],['bull','50','Bullseye finish','Win a leg with the bullseye',(p,s,w)=>w.some(x=>x.d.s===25&&x.d.m===2)],['clean','0','No busts','Win a game without a bust',(p,s,w,won)=>won&&!s.b],['fast','30','Fast 501','Win a 501 leg in 30 darts or fewer',(p,s,w,won,x)=>x.start===501&&w.some(y=>y.n<=30)]];
 let cc={};
-function career(){if(cc.v===HV)return cc.r;const P={};for(const x of hist()){const q=replay(full(x));x.names.forEach((v,i)=>{if(guest(v))return;const k=v.toLowerCase(),s=q.st[i],won=q.win===i,w=q.won.filter(y=>y.c===i),p=P[k]??={name:v,k,games:0,wins:0,run:0,best:0,p:0,d:0,hi:0,c:0,fin:0,leg:{},hits:{},trend:[],ach:{}};
-   p.name=v;p.games++;p.p+=s.p;p.d+=s.d;p.hi=Math.max(p.hi,s.hi);p.c+=s.c;if(won){p.wins++;p.run++;p.best=Math.max(p.best,p.run)}else p.run=0;if(s.d)p.trend.push(s.p/s.d*3);
+function career(){if(cc.v===HV)return cc.r;const P={};for(const x of hist()){const q=replay(full(x));x.names.forEach((v,i)=>{if(guest(v))return;const k=v.toLowerCase(),s=q.st[i],solo=x.names.length<2,won=!solo&&q.win===i,w=q.won.filter(y=>y.c===i),p=P[k]??={name:v,k,games:0,solo:0,wins:0,run:0,best:0,p:0,d:0,hi:0,c:0,fin:0,leg:{},hits:{},trend:[],ach:{}};
+   p.name=v;solo?p.solo++:p.games++;p.p+=s.p;p.d+=s.d;p.hi=Math.max(p.hi,s.hi);p.c+=s.c;if(won){p.wins++;p.run++;p.best=Math.max(p.best,p.run)}else if(!solo)p.run=0;if(s.d)p.trend.push(s.p/s.d*3);
    q.log[i].forEach(([,,a,b])=>{const h=a+'_'+b;p.hits[h]=(p.hits[h]||0)+1});w.forEach(y=>{p.fin=Math.max(p.fin,y.f);p.leg[x.start]=Math.min(p.leg[x.start]||999,y.n)});
    for(const a of ACH)if(!p.ach[a[0]]&&a[4](p,s,w,won,x))p.ach[a[0]]=x.t})}
  cc={v:HV,r:Object.values(P).sort((a,b)=>b.wins-a.wins||b.p/(b.d||1)-a.p/(a.d||1))};return cc.r}
 const avg3=p=>p.d?(p.p/p.d*3).toFixed(1):'0.0',tile=(b,t)=>`<div><b>${b}</b><span>${t}</span></div>`;
 function sheet(title,html){$('stt').textContent=title;$('sb').innerHTML=html;$('sback').hidden=true;$('sb').scrollTop=0;if(!$('sheet').open)$('sheet').showModal()}
-const legsText=x=>x.to<2?'one leg':x.tot?x.tot+' legs':'first to '+x.to+' legs',resultText=(x,q)=>q.win>=0?x.names[q.win]+' won':q.over?'Draw':'Unfinished';
+const legsText=x=>x.to<2?'one leg':x.tot?x.tot+' legs':'first to '+x.to+' legs',resultText=(x,q)=>x.names.length<2?x.names[0]+', '+soloText(x,q).replace(/^./,c=>c.toLowerCase()):q.win>=0?x.names[q.win]+' won':q.over?'Draw':'Unfinished';
 const gameRow=x=>{const q=replay(full(x));return`<button data-g="${esc(x.key)}"><span>${x.no?'Game '+(x.no|0)+': ':''}${esc(resultText(x,q))}</span><small>${day(x.t)}</small><small style="grid-column:1/-1">${x.start}, ${x.to>1?'set, '+[...q.legs].sort((a,b)=>b-a).join('-'):'one leg'} · ${x.names.map(esc).join(', ')}</small></button>`};
 let tab='players',htab='home',LIVE=null;
 function statsHTML(){const C=career(),h=hist(),top=(f,b)=>C.reduce((a,p)=>b(f(p),a?f(a):null)?p:a,null),up=(x,y)=>x>0&&(y===null||x>y),dn=(x,y)=>x<999&&(y===null||x<y),T=[];
@@ -477,7 +482,7 @@ function heat(hits){const mx=Math.max(1,...Object.entries(hits).filter(([k])=>k!
 function trend(t){t=t.slice(-20);if(t.length<2)return'';const lo=Math.min(...t),hi=Math.max(...t),X=i=>14+i*292/(t.length-1),Y=v=>92-(v-lo)/((hi-lo)||1)*62;
  return`<h3>Average per turn, last ${t.length} games</h3><div class="box"><svg viewBox="0 0 320 116" style="display:block;width:100%" role="img" aria-label="Average per game"><polyline points="${t.map((v,i)=>X(i)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="#3b8fe6" stroke-width="2.5" stroke-linejoin="round"/>${t.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v).toFixed(1)}" r="3" fill="#fff"/>`).join('')}<text x="14" y="${Math.max(13,Y(t[0])-10)}" fill="#a6a9af" font-size="12">${t[0].toFixed(1)}</text><text x="306" y="${Math.max(13,Y(t[t.length-1])-10)}" text-anchor="end" fill="#fff" font-size="12" font-weight="700">${t[t.length-1].toFixed(1)}</text></svg></div>`}
 function profile(k){const p=career().find(x=>x.k===k);if(!p)return;const L=known(k).slice(-400),f=L.length>=LEARN&&fit(k,L),d=f&&driftOf(f),A=ACH.filter(a=>p.ach[a[0]]);
- sheet(p.name,`<div class="tiles">${tile(p.wins+' of '+p.games,'Games won')}${tile(avg3(p),'Average per turn')}${tile(p.hi,'Best turn')}${tile(p.fin||'None','Best finish')}${tile(p.best,'Longest win streak')}${tile(p.c,'180s')}${p.leg[501]?tile(p.leg[501]+' darts','Fastest 501'):''}${p.leg[301]?tile(p.leg[301]+' darts','Fastest 301'):''}${f?tile(d?d[0].toUpperCase()+d.slice(1):'None','Drift'):''}</div>${trend(p.trend)}<h3>Achievements, ${A.length} of ${ACH.length}</h3><div class="ac">${A.map(a=>`<div><i>${a[1]}</i><b>${a[2]}</b><small>${a[3]}</small><em>${day(p.ach[a[0]])}</em></div>`).join('')}</div><h3>Where the darts land</h3>${heat(p.hits)}<div class="bt"><button id="gone">Remove from player list</button></div>`);
+ sheet(p.name,`<div class="tiles">${p.games?tile(p.wins+' of '+p.games,'Games won'):''}${p.solo?tile(p.solo,'Solo games'):''}${tile(avg3(p),'Average per turn')}${tile(p.hi,'Best turn')}${tile(p.fin||'None','Best finish')}${p.games?tile(p.best,'Longest win streak'):''}${tile(p.c,'180s')}${p.leg[501]?tile(p.leg[501]+' darts','Fastest 501'):''}${p.leg[301]?tile(p.leg[301]+' darts','Fastest 301'):''}${f?tile(d?d[0].toUpperCase()+d.slice(1):'None','Drift'):''}</div>${trend(p.trend)}<h3>Achievements, ${A.length} of ${ACH.length}</h3><div class="ac">${A.map(a=>`<div><i>${a[1]}</i><b>${a[2]}</b><small>${a[3]}</small><em>${day(p.ach[a[0]])}</em></div>`).join('')}</div><h3>Where the darts land</h3>${heat(p.hits)}<div class="bt"><button id="gone">Remove from player list</button></div>`);
  $('gone').hidden=!S.people.some(x=>x.toLowerCase()===k);$('gone').onclick=()=>{if(ONLINE&&!TRUST)return joinSheet(()=>profile(k));S.people=S.people.filter(x=>x.toLowerCase()!==k);S.names=S.names.map(x=>x.toLowerCase()===k?'':x);save();if(MEM&&ONLINE)rpc('darts_people',{p_token:MEM,p_add:[],p_remove:p.name}).catch(()=>{});$('sheet').close();toast(p.name+' removed from the list')}}
 function oldGame(key){const x=hist().find(h=>h.key===key);if(!x)return;const G=full(x),q=replay(G);
  sheet((x.no?'Game '+(x.no|0)+': ':'')+resultText(x,q),`<p>${day(x.t)}. ${x.start}, ${legsText(x)}, ${x.out==='double'?'double out':'any finish'}</p><div class="box"><table class="grid" style="${wide(G.names.length)}">${gridHTML(G,q,-1,q.win)}</table></div><div class="bt"><button id="gdel">Delete game</button></div>`);
@@ -491,7 +496,7 @@ $('sb').onclick=tap;$('hp').onclick=tap;
 const API='https://hqvqinussziedcbozvvr.supabase.co/rest/v1/rpc/',APIKEY='sb_publishable_5L2mk_tmzD2xBpadPBa8Nw_G1OvHL8g',ONLINE=/\.github\.io$|^localhost$/.test(location.hostname);
 const rpc=async(f,b)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const r=await fetch(API+f,{method:'POST',headers:{apikey:APIKEY,'content-type':'application/json'},body:JSON.stringify(b),signal:c.signal});if(!r.ok){const e=await r.json().catch(()=>({}));if(e.code==='42501'&&b.p_token&&b.p_token===MEM){MEM=null;TRUST=false;put(CODEKEY,null);put('darts-trusted',null);S.cursor=null}throw Error(r.status)}return await r.json()}finally{clearTimeout(t)}};
 const sendable=G=>({v:1,id:G.id,start:G.start,to:G.to,tot:G.tot,out:G.out,names:G.names,first:G.first,ev:typeof G.ev==='string'?G.ev:pack(G.ev)});
-function received(x){const names=(Array.isArray(x?.names)?x.names:[]).slice(0,10).map(v=>String(v).slice(0,18));if(names.length<2)throw Error('bad');
+function received(x){const names=(Array.isArray(x?.names)?x.names:[]).slice(0,10).map(v=>String(v).slice(0,18));if(!names.length)throw Error('bad');
  return{id:Number(x.id)||1,start:x.start===301?301:501,to:Math.min(5,Math.max(1,x.to|0)),tot:x.tot>1?Math.min(5,x.tot|0):undefined,out:x.out==='any'?'any':'double',names,first:Math.abs(x.first|0)%names.length,ev:unpack(x.ev)}}
 let syncing=null;
 function sync(){if(!ONLINE)return Promise.resolve();return syncing??=(async()=>{try{
@@ -564,6 +569,7 @@ document.querySelectorAll('[data-k]').forEach(s=>s.onclick=e=>{const b=e.target.
 $('names').oninput=e=>{const i=+e.target.id.slice(1);if(e.target.tagName==='SELECT'){if(e.target.value==='+'){typing.add(i);S.names[i]='';setup();$('p'+i).focus()}else{S.names[i]=e.target.value;setup()}return}S.names[i]=e.target.value;save()};
 $('names').onkeydown=e=>{if(e.key==='Enter'){const i=+e.target.id.slice(1)+1;$('p'+i)?$('p'+i).focus():e.target.blur()}};
 $('more').onclick=()=>{S.n=Math.min(10,S.n+1);setup()};$('less').onclick=()=>{S.n=Math.max(2,S.n-1);setup()};
+$('solo').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p==='1'){if(S.n>1)S.group=S.n;S.n=1}else if(S.n<2)S.n=Math.max(2,S.group|0);setup()};
 $('shuffle').onclick=()=>{typing.clear();const a=S.names.slice(0,S.n).map(v=>v.trim());for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}S.names.splice(0,S.n,...a);setup()};
 $('play').onclick=()=>{const a=S.names.slice(0,S.n).map(v=>v.trim()),low=a.filter(Boolean).map(v=>v.toLowerCase());
  if(new Set(low).size<low.length)return toast('Two players have the same name',1);
