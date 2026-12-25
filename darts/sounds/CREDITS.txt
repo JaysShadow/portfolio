@@ -1,0 +1,3 @@
+laugh, laugh2, chicken, sheep, crash, pop: npm "game-sound-effects" (Kenney, OpenGameArt, Freesound authors), CC0 1.0
+blast, triple, win: mixed from the same pack and "sfx-brain-kit" (SFX Kit by Wyzowl), CC0 1.0
+boo, wah: made for this app

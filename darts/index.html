@@ -353,9 +353,25 @@ let settle;$('all').addEventListener('scroll',()=>{if(!S.game||S.game.names.leng
 $('all').addEventListener('click',e=>{const b=e.target.closest('#tfold');if(!b)return;S.fold=!S.fold;b.setAttribute('aria-expanded',!S.fold);$('game').classList.toggle('fold',S.fold);$('all').scrollTop=$('all').scrollHeight;save()});
 // the name slides in when the turn passes on
 let lastWho;const swap=c=>{const k=S.game.key+c,n=document.querySelector('.now');if(lastWho!==undefined&&lastWho!==k){n.classList.remove('swap');void n.offsetWidth;n.classList.add('swap')}lastWho=k};
-// optional voice that calls each turn, like at a match
-function caller(c){if(!S.caller||W||on||!window.speechSynthesis)return;const v=g.last[c],n=S.game.names;let t;if(g.over)t=g.win<0?'Draw':n[g.win]+' wins';else if(g.note?.t.endsWith('wins the leg'))t=g.note.t+'. '+n[g.cur]+' to throw first';else t=(v==='Bust'?'Bust':v===0?'No score':v)+'. '+n[g.cur]+', '+g.score[g.cur];
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang='en-GB';speechSynthesis.speak(u)}catch{}}
+// sound: the voice says every dart, then an effect plays. Both are silent while the microphone listens.
+const FX={},LOL=['boo','wah','laugh','chicken','laugh2','sheep'];let ac=null,fxNow=null,lol=0,sayT=0,utter=null;
+const loadFx=()=>{for(const n of[...LOL,'crash','pop','triple','blast','win'])FX[n]=fetch('sounds/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((y,x)=>ac.decodeAudioData(b,y,x))).catch(()=>{delete FX[n]})};
+// phones allow sound only after a touch, so it is switched on by the first one
+const wake=()=>{if(S.fx===false)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();loadFx()}if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
+for(const t of['pointerdown','pointerup','keydown'])document.addEventListener(t,wake,{capture:true,passive:true});
+const hush=()=>{clearTimeout(sayT);try{speechSynthesis.cancel()}catch{}if(fxNow){try{fxNow.stop()}catch{}fxNow=null}};
+async function fx(name,wait,vol){if(S.fx===false||!ac)return;const t=ac.currentTime+wait,b=await FX[name];if(!b||ac.currentTime>t+1)return;
+ if(fxNow)try{fxNow.stop()}catch{}
+ const q=ac.createBufferSource(),v=ac.createGain();q.buffer=b;v.gain.value=vol;q.connect(v);v.connect(ac.destination);q.start(Math.max(t,ac.currentTime));fxNow=q}
+const talks=()=>S.speak!==false&&!!window.speechSynthesis;
+function speakUp(t){if(!talks())return;const go=()=>{try{utter=new SpeechSynthesisUtterance(t);const V=speechSynthesis.getVoices();utter.voice=V.find(v=>/^en.GB/.test(v.lang)&&/daniel|male|arthur/i.test(v.name)&&!/female/i.test(v.name))||V.find(v=>/^en.GB/.test(v.lang))||null;utter.lang='en-GB';utter.rate=1.1;speechSynthesis.speak(utter)}catch{}};
+ clearTimeout(sayT);try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();sayT=setTimeout(go,60)}else go()}catch{}}
+const word=d=>d.s===0?'Miss':d.s===25?(d.m===2?'Bullseye':'25'):['','','Double ','Triple '][d.m]+d.s;
+function caller(ds,c,ended){if(W||on||!ds.length)return;const v=g.last[c],N=S.game.names,leg=g.note?.t.endsWith('wins the leg'),d=ds[ds.length-1];let t=ds.map(word).join(', '),f=null;
+ if(d.s===0)f=LOL[lol++%LOL.length];else if(d.s===25)f=d.m===2?'blast':'pop';else if(d.s===20&&d.m===3)f='triple';
+ if(g.over||leg){t+='. '+(g.over?(g.win<0?'Draw':N[g.win]+' wins'):g.note.t)+'!';f='win'}
+ else if(ended){if(v==='Bust'){t+='. Bust!';f='crash'}else{t+=v===180?'. One hundred and eighty!':'. Total '+v+'.';if(v===180)f='win'}t+=' '+N[g.cur]+' next.'}
+ speakUp(t);if(f)fx(f,talks()?.5:0,talks()?.6:.9)}
 function tipUI(){const G=S.game,c=g.win>=0?g.win:g.cur,tip=aim=S.cfg.tips==='on'&&!g.over?smart(c,g.score[c],G.out,3-g.darts.length):null;$('co').classList.toggle('tip',!!tip);
  const co=!tip&&!g.over&&checkout(g.score[c],3-g.darts.length,G.out);$('co').innerHTML=tip?`<b>Aim ${low(tip.d)}</b><span>${esc(tip.t)}</span>`:co?'Checkout '+co.map(d=>`<b>${lab(d)}</b>`).join(''):'';pad()}
 function draw(){
@@ -384,8 +400,8 @@ function table(won){const G=S.game;$('dlg').classList.toggle('won',!!won);$('dt'
 
 // ---- actions
 function throwDarts(list){if(!g||g.over||W)return 0;const t=g.turn,by=g.cur;let k=0;for(const d of list){if(g.turn!==t||g.over)break;const h=S.cfg.tips==='on'?(k===0&&aim?aim.d:coach(g.score[g.cur],S.game.out,3-g.darts.length).d):null;S.game.ev.push(h?{...d,a:[h.s,h.m]}:d);g=replay(S.game);k++}
- mult=1;const note=g.note;draw();navigator.vibrate?.(10);if(g.turn!==t)caller(by);if(note)toast(note.t,note.bad);return k}
-function undo(){if(!W&&S.game.ev.length){S.game.ev.pop();mult=1;$('toast').hidden=true;draw()}}
+ mult=1;const note=g.note;draw();navigator.vibrate?.(10);caller(list.slice(0,k),by,g.turn!==t);if(note)toast(note.t,note.bad);return k}
+function undo(){if(!W&&S.game.ev.length){hush();S.game.ev.pop();mult=1;$('toast').hidden=true;draw()}}
 // a set left early still counts if at least one leg was finished
 function leaveGame(){const G=S.game;if(!G)return;const q=replay(G);if(G.net?.code)S.codes={...S.codes,[G.net.no]:G.net.code};if(!q.over&&q.won.length){G.ev.push('e');G.id??=Date.now();G.key??=DEV+'-'+G.id;remember(G);if(G.net?.no&&MEM)rpc('darts_save',{p_token:MEM,p_no:G.net.no,p_state:sendable(G),p_done:true}).catch(()=>{})}else learn(G)}
 function newGame(first=0,names){leaveGame();S.game={start:+S.cfg.start,to:S.cfg.fmt==='set'?+S.cfg.to:1,tot:S.cfg.fmt==='set'?+S.cfg.to:undefined,out:S.cfg.out,names:names||S.names.slice(0,S.n).map((v,i)=>v.trim()||'Player '+(i+1)),first,ev:[],id:Date.now()};if(ONLINE&&S.cfg.net==='on')S.game.net={};else S.game.priv=1;mult=1;draw();scrollTo(0,0)}
@@ -522,9 +538,9 @@ addEventListener('hashchange',()=>{const n=hashNo();if(ONLINE&&n&&W?.no!==n)watc
 
 // ---- game options
 const sure=(b,label,go)=>{let k=0;b.onclick=()=>{if(k)return go();k=1;b.textContent=label;setTimeout(()=>{if(b.isConnected){k=0;b.textContent=b.dataset.n}},4000)}};
-function options(){const G=S.game,own=!W;sheet(G.no?'Game '+(G.no|0):'Game options',`<div class="opt"><button id="o1">Statistics</button>${own&&window.speechSynthesis?`<button id="o8" aria-pressed="${!!S.caller}">Call scores aloud<em>${S.caller?'On':'Off'}</em></button>`:''}${own&&G.net?'<button id="o2">Game code and link</button>':''}${own?'<button id="o3">Change player names</button><button id="o4" data-n="Restart from the beginning">Restart from the beginning</button>'+(!g.over&&G.ev.length?'<button id="o7" data-n="End game and save result">End game and save result</button>':'')+'<button id="o5" class="del" data-n="Abort and delete game">Abort and delete game</button>':ONLINE?'<button id="o6" class="del" data-n="Delete this game">Delete this game</button>':''}</div>`);
+function options(){const G=S.game,own=!W;sheet(G.no?'Game '+(G.no|0):'Game options',`<div class="opt"><button id="o1">Statistics</button>${own?[window.speechSynthesis&&['speak','Speak scores'],['fx','Sound effects']].filter(Boolean).map(([k,n])=>`<button data-snd="${k}" aria-pressed="${S[k]!==false}">${n}<em>${S[k]!==false?'On':'Off'}</em></button>`).join(''):''}${own&&G.net?'<button id="o2">Game code and link</button>':''}${own?'<button id="o3">Change player names</button><button id="o4" data-n="Restart from the beginning">Restart from the beginning</button>'+(!g.over&&G.ev.length?'<button id="o7" data-n="End game and save result">End game and save result</button>':'')+'<button id="o5" class="del" data-n="Abort and delete game">Abort and delete game</button>':ONLINE?'<button id="o6" class="del" data-n="Delete this game">Delete this game</button>':''}</div>`);
  $('o1').onclick=()=>{$('sheet').close();table(g.over)};if($('o2'))$('o2').onclick=share;
- if($('o8'))$('o8').onclick=()=>{S.caller=!S.caller;save();$('o8').lastChild.textContent=S.caller?'On':'Off';$('o8').setAttribute('aria-pressed',S.caller);if(S.caller)try{speechSynthesis.speak(new SpeechSynthesisUtterance('Game on'))}catch{}};
+ for(const b of $('sb').querySelectorAll('[data-snd]'))b.onclick=()=>{const k=b.dataset.snd,v=S[k]===false;S[k]=v;save();b.lastChild.textContent=v?'On':'Off';b.setAttribute('aria-pressed',v);hush();if(v){if(k==='speak')speakUp('Game on');else{wake();fx('pop',0,.9)}}};
  if(own){if($('o7'))sure($('o7'),'Tap again to end',()=>{G.ev.push('e');mult=1;$('sheet').close();draw()});$('o3').onclick=rename;sure($('o4'),'Tap again to restart',()=>{G.ev=[];mult=1;$('sheet').close();draw();toast('Game restarted')});sure($('o5'),'Tap again to delete',()=>{drop(G);S.game=null;$('sheet').close();if(on)mic();showHome();toast('Game deleted')})}
  else if($('o6'))sure($('o6'),'Tap again to delete',()=>{if(!TRUST)return joinSheet(options);const no=W.no;stopWatch();drop({no,net:{no}});showHome();toast('Game deleted')})}
 function drop(G){G.aborted=1;if(G.key){H=hist().filter(x=>x.key!==G.key);keep()}const no=G.net?.no||G.no;if(no){(S.del??=[]).push(no);if(LIVE)LIVE=LIVE.filter(x=>x.no!==no);save();sync()}}
