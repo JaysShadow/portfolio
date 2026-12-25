@@ -138,7 +138,7 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return
 const AV=['🕺','💃','🎅','🦚','🐯','🦁','🐘','🐒','🦊','🐼','🤠','😎','👑','🎸','🥁','🌶️','🍿','🎬'];
 let me=get('tq-me',{id:Math.random().toString(36).slice(2,10),n:'',a:AV[Math.random()*AV.length|0]});put('tq-me',me);
 let room=(location.hash.slice(1)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6),joined=get('tq-in','')===room&&!!room&&!!me.n;
-let full=null,s=null,mine={q:-1,v:null,n:0},end=0,last=0,shown='',ch,retry;
+let newest=0,full=null,s=null,mine={q:-1,v:null,n:0},end=0,last=0,shown='',ch,retry;
 
 /* ---------- connection ---------- */
 let sb,hb=0;
@@ -152,6 +152,7 @@ const connect=()=>{
 };
 const hello=()=>joined&&send('join',{id:me.id,n:me.n,a:me.a});
 const on=p=>{
+  if(+p.run<newest)return;newest=+p.run||0;
   last=Date.now();$('#net').hidden=true;
   if(p.out?.includes(me.id)){joined=false;put('tq-in','');s=null;draw();return}
   if(p.pa)full={run:p.run,key:p.key,pa:p.pa};else if(['recap','podium','results'].includes(p.ph)){if(full?.run===p.run)Object.assign(p,{key:full.key,pa:full.pa});if(joined&&!p.pa?.[me.id])send('need',{id:me.id})}
