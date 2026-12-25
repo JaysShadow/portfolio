@@ -122,7 +122,7 @@ input::placeholder{color:#8f8b80;opacity:1}
 .row .icon{width:52px;height:52px}
 #mult button[aria-pressed=true]{background:var(--red);color:#fff}#mult button[data-m="1"][aria-pressed=true]{background:var(--cream);color:var(--ink)}
 #mic.live{background:var(--red);animation:p 1.2s infinite}@keyframes p{50%{filter:brightness(1.4)}}
-#pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#pad,#mult{touch-action:none}#pad button,#mult button{touch-action:none}
 #pad button{min-height:50px;font-size:23px;padding:0;background:linear-gradient(#33373d,#292c31);color:var(--cream);line-height:1;border-radius:10px;box-shadow:inset 0 1px 0 #ffffff14,0 2px 3px #0006}
 #pad button.g{background:linear-gradient(#2a7fdb,#195fae);color:#fff}#pad button.r{background:linear-gradient(#e62b33,#b8151c);color:#fff}#pad button.k{background:var(--key);border:1px solid var(--line);box-shadow:none;color:var(--cream);font-size:17px;font-weight:600}
 #pad small{display:block;font-size:13px;font-weight:600;margin-top:2px}
@@ -264,31 +264,37 @@ const spot=(s,m)=>{if(s===25)return[0,0];const a=ORDER.indexOf(s)*Math.PI/10,q=m
 for(const[s,m]of SD)if(!(s===25&&m===1))TG.push([s,m]);
 const SIG=[8,12,18,26,36,48,64,84],BI=[-32,-16,0,16,32],HYP=[];
 SIG.forEach((g,i)=>BI.forEach(x=>BI.forEach(y=>HYP.push({g,x,y,p:-((i-4.3)**2)/5-(x*x+y*y)/(2*15*15)}))));
-const mass=(list,mx,my,g)=>{let t=0;const c=1/(2*g*g);for(const e of list)t+=Math.exp(-((e[0]-mx)**2+(e[1]-my)**2)*c);return Math.min(1,t*CELL*CELL*c/Math.PI)};
+const N1=117,GX=new Float64Array(N1),GY=new Float64Array(N1);for(const c of cells){c[4]=(c[0]+174)/CELL;c[5]=(c[1]+174)/CELL}
+const bell=(mx,my,g)=>{const c=1/(2*g*g);for(let i=0;i<N1;i++){const v=i*CELL-174;GX[i]=Math.exp(-((v-mx)**2)*c);GY[i]=Math.exp(-((v-my)**2)*c)}return CELL*CELL*c/Math.PI};
+const sum=(list,k)=>{let t=0;for(let i=0;i<list.length;i++){const e=list[i];t+=GX[e[4]]*GY[e[5]]}return Math.min(1,t*k)};
+const mass=(list,mx,my,g)=>sum(list,bell(mx,my,g));
 const LC={};
 function like(as,am,s,m){const k=[as,am,s,m].join();if(LC[k])return LC[k];const[X,Y]=spot(as,am),L=s?SEG[s+'_'+m]:cells,oth=mass(L,0,0,75);
  return LC[k]=HYP.map(h=>{let v=mass(L,X+h.x,Y+h.y,h.g),o=oth;if(!s){v=1-v;o=1-o}return Math.log(.8*v+.2*o+1e-6)})}
-const fitCache={};
-function fit(name,log){
- const key=name+'|'+log.length+'|'+log.slice(-3).join();if(fitCache.k===key)return fitCache.v;
- const lp=HYP.map(h=>h.p);log.forEach(([as,am,s,m],j)=>{const v=like(as,am,s,m),q=.994**(log.length-1-j);for(let i=0;i<lp.length;i++)lp[i]+=v[i]*q});
+function fit(name,log){const lp=HYP.map(h=>h.p);log.forEach(([as,am,s,m],j)=>{const v=like(as,am,s,m),q=.994**(log.length-1-j);for(let i=0;i<lp.length;i++)lp[i]+=v[i]*q});
  const mx=Math.max(...lp),w=lp.map(v=>Math.exp(v-mx)),W=w.reduce((a,b)=>a+b,0);let g=0,x=0,y=0;HYP.forEach((h,i)=>{g+=w[i]*Math.log(h.g);x+=w[i]*h.x;y+=w[i]*h.y});
- fitCache.k=key;return fitCache.v={g:Math.exp(g/W),x:x/W,y:y/W,n:log.length,plan:{}}}
-function plan(f,out,max){
- const P=f.P??=TG.map(([s,m])=>{const[X,Y]=spot(s,m);return SK.map(k=>mass(SEG[k],X+f.x,Y+f.y,f.g))});
+ return{g:Math.exp(g/W),x:x/W,y:y/W,n:log.length,plan:{}}}
+const models={};let modelT;
+const modelKey=i=>{const l=g.log[i].length-(i===g.cur&&g.win<0?g.darts.length:0);return[S.game.names[i],HV,S.game.key,l,l?g.log[i][l-1].join():''].join('|')};
+function modelNext(){clearTimeout(modelT);if(S.cfg.tips!=='on'||!S.game||S.screen!=='game'||g.win>=0)return;const n=S.game.names.length;
+ for(let j=0;j<n;j++){const i=(g.cur+j)%n,k=S.game.names[i].toLowerCase(),key=modelKey(i);if(models[k]?.key===key)continue;
+  modelT=setTimeout(()=>{if(!S.game||S.screen!=='game'||!S.game.names[i])return;if(modelKey(i)!==key)return modelNext();const all=pastDarts(i),log=i===g.cur&&g.darts.length?all.slice(0,-g.darts.length):all;let f=null;if(log.length>=LEARN){f=fit(k,log);plan(f,S.game.out,S.game.start)}models[k]={key,f};if(i===g.cur)tipUI();modelNext()},90);return}}
+const PT=SD.map(d=>d[0]*d[1]),TW=SD.map(d=>d[1]===2);
+function plan(f,out,max){const dbl=out!=='any';
+ const P=f.P??=TG.map(([s,m])=>{const[X,Y]=spot(s,m);const k=bell(X+f.x,Y+f.y,f.g);return Float64Array.from(SK,q=>sum(SEG[q],k))});
  f.ev??=P.map(q=>q.reduce((a,v,i)=>a+v*SD[i][0]*SD[i][1],0));
  const pl=f.plan[out]??={V:[0],Q:[]};
  for(let n=pl.V.length;n<=max;n++){if(out!=='any'&&n===1){pl.V[1]=1e3;pl.Q[1]=[];continue}
-  pl.Q[n]=TG.map(([s,m],t)=>{const l=n-s*m;if(l<0||(out!=='any'&&(l===1||(l===0&&m!==2))))return Infinity;
-   let c=1,go=0;SD.forEach(([a,b],i)=>{const q=P[t][i],z=n-a*b;if(z<0||(out!=='any'&&(z===1||(z===0&&b!==2))))c+=q*1.4;else{go+=q;c+=q*pl.V[z]}});return go>1e-4?c/go:Infinity});
+  const Q=new Array(TG.length);for(let t=0;t<TG.length;t++){const l=n-TG[t][0]*TG[t][1];if(l<0||(dbl&&(l===1||(l===0&&TG[t][1]!==2)))){Q[t]=Infinity;continue}
+   let c=1,go=0;const p=P[t];for(let i=0;i<PT.length;i++){const q=p[i],z=n-PT[i];if(z<0||(dbl&&(z===1||(z===0&&!TW[i]))))c+=q*1.4;else{go+=q;c+=q*pl.V[z]}}Q[t]=go>1e-4?c/go:Infinity}pl.Q[n]=Q;
   pl.V[n]=Math.min(...pl.Q[n])}
  return pl}
 const LEARN=9;
 const pastDarts=i=>[...known(S.game.names[i].toLowerCase(),S.game.key),...g.log[i]].slice(-400);
 const driftOf=f=>[f.y<-7?'high':f.y>7?'low':'',f.x<-7?'left':f.x>7?'right':''].filter(Boolean).join(' and ');
 function smart(i,left,out,n){
- const base=coach(left,out,n),log=pastDarts(i);if(log.length<LEARN)return base;
- const f=fit(S.game.names[i],log),Q=plan(f,out,left).Q[left],at=d=>TG.findIndex(t=>t[0]===d.s&&t[1]===d.m),b=at(base.d);
+ const base=coach(left,out,n),f=models[S.game.names[i].toLowerCase()]?.f;if(!f)return base;
+ const Q=plan(f,out,left).Q[left],at=d=>TG.findIndex(t=>t[0]===d.s&&t[1]===d.m),b=at(base.d);
  let k=Q.indexOf(Math.min(...Q));if(b>=0&&Q[b]-Q[k]<.15)k=b;
  const who=S.game.names[i],avg=j=>Math.round(f.ev[j]),dr=driftOf(f),d=mk(...TG[k]),l=left-pts(d);
  if(left>100||(l>60)){const t20=at(mk(20,3));return{d,me:1,t:k===t20?`Best for ${who}: about ${avg(k)} a dart.${dr?` Darts drift ${dr}.`:''}`:`${dr?`${who}'s darts drift ${dr}. `:`Best for ${who}. `}About ${avg(k)} a dart here, ${avg(t20)} at triple 20.`}}
@@ -357,25 +363,26 @@ function gridHTML(G,g,live,c){const n=G.names.length,L=g.tab.length-1,set=G.to>1
   const now=k===L&&live>=0,rows=Math.max(1,...t.map((x,i)=>x.length+(now&&i===live?1:0)));
   return(set?`<tr class="leg"><td colspan="${n+1}">Leg ${k+1}</td></tr>`:'')+Array.from({length:rows},(_,j)=>`<tr><th scope="row">${j+1}</th>`+t.map((x,i)=>now&&i===live&&j===x.length?`<td class="live">${g.darts.length?cell(g.darts.reduce((a,d)=>a+pts(d),0),g.darts.map(lab2).join(' ')):''}</td>`:`<td class="${x[j]?.v==='Bust'?'bust':''}">${x[j]?cell(x[j].v,x[j].d):''}</td>`).join('')+'</tr>').join('')}).join('')+'</tbody>'}
 
+function tipUI(){const G=S.game,c=g.win>=0?g.win:g.cur,tip=aim=S.cfg.tips==='on'&&g.win<0?smart(c,g.score[c],G.out,3-g.darts.length):null;$('co').classList.toggle('tip',!!tip);
+ const co=!tip&&g.win<0&&checkout(g.score[c],3-g.darts.length,G.out);$('co').innerHTML=tip?`<b>Aim ${low(tip.d)}</b><span>${esc(tip.t)}</span>`:co?'Checkout '+co.map(d=>`<b>${lab(d)}</b>`).join(''):'';pad()}
 function draw(){
  const G=S.game;G.id??=Date.now();G.key??=DEV+'-'+G.id;g=replay(G);$('home').hidden=true;clearTimeout(homeT);if(!W)g.win>=0?remember(G):unwin(G);const c=g.win>=0?g.win:g.cur,set=G.to>1;
  $('setup').hidden=true;$('game').hidden=false;S.screen='game';
  $('info').textContent=`${G.start}, ${set?'first to '+G.to+' legs':'one leg'}, ${G.out==='double'?'double out':'any finish'}`;
  $('who').textContent=G.names[c];$('left').textContent=g.score[c]+' left';
  $('slots').innerHTML=[0,1,2].map(i=>g.darts[i]?`<span class="on">${lab(g.darts[i])}</span>`:'<span></span>').join('');
- const tip=aim=S.cfg.tips==='on'&&g.win<0?smart(c,g.score[c],G.out,3-g.darts.length):null;$('co').classList.toggle('tip',!!tip);
- const co=!tip&&g.win<0&&checkout(g.score[c],3-g.darts.length,G.out);$('co').innerHTML=tip?`<b>Aim ${low(tip.d)}</b><span>${tip.t}</span>`:co?'Checkout '+co.map(d=>`<b>${lab(d)}</b>`).join(''):'';
+ tipUI();
  $('grid').innerHTML=gridHTML(G,g,g.win<0?c:-1,c);
  $('vpad').checked=S.view!=='board';$('vboard').checked=S.view==='board';
- $('in').classList.toggle('board',S.view==='board');pad();
- netUI();push();
+ $('in').classList.toggle('board',S.view==='board');modelNext();netUI();push();
  const cur=$('grid').querySelector('.cur'),A=$('all');A.scrollTop=A.scrollHeight;A.scrollLeft=cur.offsetLeft+cur.offsetWidth/2-A.clientWidth/2;
  if(g.win>=0)table(true);else if($('dlg').classList.contains('won')&&$('dlg').open)$('dlg').close();save()}
 
 function pad(){
  $('mult').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.m===mult);b.classList.toggle('aim',!!aim&&aim.d.m>1&&aim.d.s!==25&&aim.d.m===+b.dataset.m&&mult!==aim.d.m)});
  document.querySelectorAll('#bd .aim').forEach(e=>e.classList.remove('aim'));if(aim)document.querySelectorAll(`#bd [data-s="${aim.d.s}"][data-m="${aim.d.m}"]`).forEach(e=>{e.classList.add('aim');e.parentNode.append(e)});
- $('pad').innerHTML=Array.from({length:20},(_,i)=>i+1).map(s=>`<button data-s="${s}" class="${(Math.floor((s-1)/5)+(s-1))%2?'x':''}${aim&&aim.d.s===s?' aim':''}">${s}${mult>1?`<small>${s*mult}</small>`:''}</button>`).join('')+`<button data-s="25" data-m="1" class="g${aim&&aim.d.s===25&&aim.d.m===1?' aim':''}">25</button><button data-s="25" data-m="2" class="r${aim&&aim.d.s===25&&aim.d.m===2?' aim':''}">50</button><button data-s="0" data-m="1" class="k">Miss</button><button id="undo" class="k" ${S.game?.ev.length?'':'disabled'}>Undo</button><button id="next" class="k">Next</button>`}
+ if(!$('pad').firstChild)$('pad').innerHTML=Array.from({length:20},(_,i)=>`<button data-s="${i+1}">${i+1}<small></small></button>`).join('')+'<button data-s="25" data-m="1" class="g">25</button><button data-s="25" data-m="2" class="r">50</button><button data-s="0" data-m="1" class="k">Miss</button><button id="undo" class="k">Undo</button><button id="next" class="k">Next</button>';
+ $('pad').querySelectorAll('[data-s]').forEach(b=>{const v=+b.dataset.s,m=+b.dataset.m;b.classList.toggle('aim',!!aim&&v>0&&aim.d.s===v&&(!m||m===aim.d.m));if(!m){const t=b.lastChild;t.textContent=mult>1?v*mult:'';t.hidden=mult<2}});$('undo').disabled=!S.game?.ev.length}
 
 function table(won){const G=S.game;$('dlg').classList.toggle('won',!!won);$('dt').textContent=won?G.names[g.win]+' wins'+(G.to>1?' the set':''):'Statistics';
  $('tb').innerHTML=G.names.map((v,i)=>[i,v]).sort((a,b)=>g.legs[b[0]]-g.legs[a[0]]||g.score[a[0]]-g.score[b[0]]).map(([i,v])=>{const s=g.st[i],live=i===g.cur&&g.win<0?g.from-g.score[i]:0;return`<tr><td>${esc(v)}<td>${g.legs[i]}<td>${s.d?((s.p+live)/s.d*3).toFixed(1):'0.0'}<td>${s.hi}<td>${s.c}`}).join('');
@@ -383,7 +390,7 @@ function table(won){const G=S.game;$('dlg').classList.toggle('won',!!won);$('dt'
  $('again').hidden=$('dundo').hidden=!won||!!W;$('fresh').textContent=W?'Leave':'New game';$('close').textContent=won?'See scores':'Close';if(!$('dlg').open)$('dlg').showModal()}
 
 // ---- actions
-function throwDarts(list){if(!g||g.win>=0||W)return 0;const t=g.turn;let k=0;for(const d of list){if(g.turn!==t||g.win>=0)break;const h=S.cfg.tips==='on'?smart(g.cur,g.score[g.cur],S.game.out,3-g.darts.length).d:null;S.game.ev.push(h?{...d,a:[h.s,h.m]}:d);g=replay(S.game);k++}
+function throwDarts(list){if(!g||g.win>=0||W)return 0;const t=g.turn;let k=0;for(const d of list){if(g.turn!==t||g.win>=0)break;const h=S.cfg.tips==='on'?(k===0&&aim?aim.d:coach(g.score[g.cur],S.game.out,3-g.darts.length).d):null;S.game.ev.push(h?{...d,a:[h.s,h.m]}:d);g=replay(S.game);k++}
  mult=1;const note=g.note;draw();if(note)toast(note.t,note.bad);return k}
 function undo(){if(!W&&S.game.ev.length){S.game.ev.pop();mult=1;$('toast').hidden=true;draw()}}
 function newGame(first=0,names){learn(S.game);S.game={start:+S.cfg.start,to:S.cfg.fmt==='set'?+S.cfg.to:1,out:S.cfg.out,names:names||S.names.slice(0,S.n).map((v,i)=>v.trim()||'Player '+(i+1)),first,ev:[],id:Date.now()};if(MEM&&ONLINE&&S.cfg.net==='on')S.game.net={};mult=1;draw();scrollTo(0,0)}
@@ -546,8 +553,12 @@ const leave=()=>{if(on)mic();stopWatch();$('say').hidden=true;$('dlg').close();s
 $('back').onclick=leave;$('fresh').onclick=()=>{const w=W;leave();if(!w)$('hnew').click()};$('stats').onclick=options;$('close').onclick=()=>$('dlg').close();
 $('again').onclick=()=>{const G=S.game;$('dlg').close();learn(G);S.game={...G,learnt:0,id:Date.now(),key:undefined,no:undefined,net:G.net?{}:undefined,first:(G.first+1)%G.names.length,ev:[]};mult=1;draw()};
 $('dundo').onclick=undo;
-$('mult').onclick=e=>{const b=e.target.closest('button');if(b){mult=mult===+b.dataset.m?1:+b.dataset.m;pad()}};
-$('pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='undo')return undo();if(b.id==='next'){if(g.win>=0||W)return;S.game.ev.push('n');mult=1;return draw()}throwDarts([mk(+b.dataset.s,+(b.dataset.m||mult))])};
+// a tap counts when the finger lifts on the button it pressed, even if it slid a little
+const press=(el,go)=>{const live=new Map();el.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!e.button)live.set(e.pointerId,b)});
+ el.addEventListener('pointerup',e=>{const b=live.get(e.pointerId);live.delete(e.pointerId);if(!b||b.disabled)return;const q=b.getBoundingClientRect();if(e.clientX>q.left-14&&e.clientX<q.right+14&&e.clientY>q.top-14&&e.clientY<q.bottom+14)go(b)});
+ el.addEventListener('pointercancel',e=>live.delete(e.pointerId));el.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)go(b)})};
+press($('mult'),b=>{if(b){mult=mult===+b.dataset.m?1:+b.dataset.m;pad()}});
+press($('pad'),b=>{if(b.id==='undo')return undo();if(b.id==='next'){if(g.win>=0||W)return;S.game.ev.push('n');mult=1;return draw()}throwDarts([mk(+b.dataset.s,+(b.dataset.m||mult))])});
 // press the board: on touch a magnifier follows the finger, and lifting scores the spot
 const bsvg=document.querySelector('#bd svg');let down=null;
 const under=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&bsvg.contains(t)&&t.dataset.s!==undefined?mk(+t.dataset.s,+t.dataset.m):null};
@@ -557,10 +568,10 @@ function lens(e){const L=$('lens');if(e.pointerType==='mouse')return;const q=bsv
  L.lastElementChild.textContent=d?(d.s?name(d)+' = '+pts(d):'Miss'):'Cancel';
  L.style.left=Math.max(90,Math.min(innerWidth-90,e.clientX))+'px';L.style.top=(e.clientY>265?e.clientY-255:e.clientY+50)+'px';L.hidden=false}
 const lift=()=>{down=null;$('lens').hidden=true};
-bsvg.onpointerdown=e=>{if(e.button||down!==null)return;down=e.pointerId;try{bsvg.setPointerCapture(e.pointerId)}catch{}lens(e)};
+bsvg.onpointerdown=e=>{if(e.button||(down!==null&&!e.isPrimary))return;down=e.pointerId;try{bsvg.setPointerCapture(e.pointerId)}catch{}lens(e)};
 bsvg.onpointermove=e=>{if(e.pointerId===down)lens(e)};
 bsvg.onpointerup=e=>{if(e.pointerId!==down)return;const d=under(e);lift();if(d)throwDarts([d])};
-bsvg.onpointercancel=lift;bsvg.oncontextmenu=e=>e.preventDefault();
+bsvg.onpointercancel=lift;addEventListener('blur',lift);document.addEventListener('visibilitychange',lift);bsvg.oncontextmenu=e=>e.preventDefault();
 const show=v=>{S.view=v;S.picked=true;draw()};
 $('sw').onchange=e=>show(e.target.value);
 $('mic').onclick=mic;$('shut').onclick=()=>{if(on)mic();$('say').hidden=true;$('txt').value=''};
