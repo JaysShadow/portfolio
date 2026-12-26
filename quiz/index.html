@@ -199,8 +199,7 @@ const list=(q,a)=>{const w=q.filter((x,i)=>!a[i]?.[1]).length;return `<div class
 const V={
 q(){
   const h=top()+`<h2>${s.ty==='tune'?'Which song is this?':esc(s.q)}</h2>`,st='<div class="st" id="st"></div>';
-  if(s.ty==='num'||s.ty==='txt'){const n=s.ty==='num';return h+`<input id="${s.ty}" ${n?'type="number" inputmode="numeric" min="0" max="999" placeholder="Minutes" aria-label="Minutes"':'maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type the missing word" aria-label="Missing word"'} enterkeyhint="send" value="${esc(mine.v??'')}"><button class="big" data-a="${s.ty}"></button>`+st}
-  return h+(s.ty==='tune'?`<div class="ss">${s.o.map((o,i)=>`<button class="s" data-a="p" data-i="${i}">${esc(o)}</button>`).join('')}</div>`:`<div class="os">${s.o.map((o,i)=>`<button class="o" data-a="p" data-i="${i}"><span>${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>`)+st;
+    return h+(`<div class="os">${s.o.map((o,i)=>`<button class="o" data-a="p" data-i="${i}"><span>${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>`)+st;
 },
 rev(){const a=s.ra?.[me.id];if(!a||!s.rq?.length)return mid('Answers','Look at the big screen');return top()+`<h2>Your answers</h2>`+list(s.rq,a)},
 recap(){const a=s.pa?.[me.id];if(!a)return top()+'<div class="mid"><h1>Your answers</h1></div>';return top()+`<h2>You got ${a.filter(x=>x?.[1]).length} of ${s.n} right</h2>`+list(s.key.map((c,i)=>[i+1,s.qs?.[i]||'',c,s.ds?.[i]]),a)},
@@ -216,7 +215,7 @@ function patch(){
 }
 let lastTy='';
 function draw(force){
-  if(joined&&s&&['q','lock'].includes(s.ph)){const k='Q'+s.run+s.qi;if(shown!==k){const keep=s.ty==='tune'&&lastTy==='tune',y=scrollY;app.innerHTML=V.q();draw.h='';shown=k;lastTy=s.ty;guard=Date.now()+600;app.classList.remove('in');void app.offsetWidth;app.classList.add('in');scrollTo(0,keep?y:0)}patch();return}
+  if(joined&&s&&['q','lock'].includes(s.ph)){const k='Q'+s.run+s.qi;if(shown!==k){const keep=false,y=scrollY;app.innerHTML=V.q();draw.h='';shown=k;lastTy=s.ty;guard=Date.now()+600;app.classList.remove('in');void app.offsetWidth;app.classList.add('in');scrollTo(0,keep?y:0)}patch();return}
   lastTy='';
   let h,k;
   if(!joined){k='join'+!!s;h=`<div class="mid"><h1>Bollywood Quiz</h1><div class="av xl" id="pv">${esc(me.a)}</div>
