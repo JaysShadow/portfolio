@@ -189,7 +189,7 @@ q(){
 recap(){const a=s.pa?.[me.id];if(!a)return top()+'<div class="mid"><h1>Your answers</h1></div>';return top()+`<h2>You got ${a.filter(x=>x?.[1]).length} of ${s.n} right</h2><div class="rc">${s.key.map((c,i)=>{const v=a[i],ok=v?.[1],same=v&&String(v[0]).toLowerCase()===c.toLowerCase();return `<div><em>${i+1}</em><span>${esc(c)}${ok&&same?'':`<small>${v?'You said '+esc(v[0]):'No answer'}</small>`}</span><svg viewBox="0 0 60 60" stroke="${ok?'#5fd6a5':'#ff8b8b'}" style="stroke-width:9"><path d="${ok?'M12 32L25 45L49 17':'M15 15L45 45M45 15L15 45'}"/></svg></div>`}).join('')}</div>`},
 podium(){const r=s.sc[me.id]||[0,0];return top()+`<div class="mid"><div class="av xl">${esc(me.a)}</div><h1>${r[1]===1?'You won!':ord(r[1])+' place'}</h1><p>${r[0]} of ${s.n} points</p></div>`}
 };
-V.lock=V.q;V.results=()=>{const r=s.sc?.[me.id]||[0,0];return V.recap().replace(/<h2>.*?<\/h2>/,()=>`<h2>${r[1]===1?'You won':ord(r[1])+' place'}, ${r[0]} of ${s.n} points</h2>`)};
+V.lock=V.q;V.board=()=>{const r=s.sc?.[me.id];return r?top()+`<div class="mid"><h1>${ord(r[1])} place</h1><p>${r[0]} ${r[0]===1?'point':'points'} so far</p></div>`:mid('Standings')};V.results=()=>{const r=s.sc?.[me.id]||[0,0];return V.recap().replace(/<h2>.*?<\/h2>/,()=>`<h2>${r[1]===1?'You won':ord(r[1])+' place'}, ${r[0]} of ${s.n} points</h2>`)};
 /* updates the open question without rebuilding it */
 function patch(){
   if(!s||!joined||!['q','lock'].includes(s.ph)||!$('#st'))return;const L=s.ph==='lock',v=mine.v,w=$('.os')||$('.ss');
