@@ -123,6 +123,7 @@ input{background:#153b2e;color:#fff;border-radius:14px;font-weight:500;font-size
 .tg button{font:500 15px/1.2 Geist,system-ui,sans-serif;color:#a9c4b8;background:none;border:0;border-radius:9px;min-height:44px;padding:0 6px}.tg [aria-pressed=true]{background:#fff;color:#0b2a20;font-weight:600}
 .nw{color:#a9c4b8;margin:8px 2px}.rc .ds{color:#fff;margin-top:6px;line-height:1.35}
 .rc .qq{margin:0 0 4px;color:#a9c4b8;line-height:1.3}
+.st.bad{color:#ff8b8b;font-weight:600}
 [hidden]{display:none!important}
 input:disabled{opacity:.6}
 </style>
@@ -163,11 +164,11 @@ const on=p=>{
   s=p;end=Date.now()+(p.left||0);
   if(joined&&!p.pl.includes(me.id))hello();
   if(p.qi!==mine.q||p.run!==mine.r){const k=get('tq-a',{});mine=k.r===p.run&&k.q===p.qi?k:{r:p.run,q:p.qi,v:null,n:0}}
-  draw();
+  judge();draw();
 };
 setInterval(()=>{
   if(!joined)return;
-  if(s?.ph==='q'&&mine.v!==null&&!acked())send('ans',{id:me.id,r:mine.r,q:mine.q,v:mine.v,n:mine.n});patch();
+  if(s?.ph==='q'&&mine.v!==null&&!acked())send('ans',{id:me.id,r:mine.r,q:mine.q,v:mine.v,n:mine.n});sure();patch();
   if(++hb%5===0)send('hb',{id:me.id});
   const gap=Date.now()-last;
   if(last&&gap>6500)$('#net').hidden=false;
@@ -176,7 +177,16 @@ setInterval(()=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&joined&&!LOCAL&&Date.now()-last>2500){retry=Date.now();connect()}if(!document.hidden)awake()});
 let wl;const awake=async()=>{try{if(joined)wl=await navigator.wakeLock?.request('screen')}catch{}};
 const acked=()=>(s?.got?.[me.id]||0)>=mine.n;
-let guard=0;const pick=v=>{if(s?.ph!=='q'||Date.now()<guard||v===mine.v)return;mine={r:s.run,q:s.qi,v,n:Math.max(mine.n||0,s.got?.[me.id]||0)+1,t:Date.now()};put('tq-a',mine);send('ans',{id:me.id,r:mine.r,q:mine.q,v,n:mine.n});navigator.vibrate?.(12);patch()};
+let guard=0;const pick=v=>{if(s?.ph!=='q'||Date.now()<guard||v===mine.v||mineLeft())return;mine={r:s.run,q:s.qi,v,n:Math.max(mine.n||0,s.got?.[me.id]||0)+1,t:Date.now()};put('tq-a',mine);const A={id:me.id,r:mine.r,q:mine.q,v,n:mine.n};send('ans',A);[350,900].forEach(t=>setTimeout(()=>mine.n===A.n&&mine.q===A.q&&!acked()&&send('ans',A),t));navigator.vibrate?.(12);patch()};
+
+/* leaving the quiz during a question */
+let unl=false,awT=0,aq=null,la=null,outQ=null;const now=()=>Date.now();
+const mineLeft=()=>{const l=!!s&&!(s.al||[]).includes(me.id)&&(s.x?.[me.id]||(outQ&&outQ.q===s.qi&&outQ.r===s.run?(mine.v===null?1:2):0));return l||0};
+const sure=()=>{if(joined&&s?.ph==='q'&&mineLeft()&&!s.x?.[me.id])send('away',{id:me.id,q:s.qi,r:s.run,sure:1})};
+const judge=()=>{if(!la||s?.ph!=='q'||now()-la.b>12000)return;const st=now()-(s.age||0),ov=la.b-Math.max(la.a,st);if(ov>=(la.a>=st?2000:4000)){outQ={q:s.qi,r:s.run};sure()}};
+addEventListener('pagehide',()=>{unl=true});addEventListener('pageshow',()=>{unl=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){awT=now();put('tq-aw',awT);if(joined&&s?.ph==='q'&&!unl){aq=1;send('away',{id:me.id,q:s.qi,r:s.run})}}else if(awT){const d=now()-awT;la={a:awT,b:now()};if(d<2000&&aq)send('back',{id:me.id});aq=null;awT=0;put('tq-aw',0);judge();patch()}});
+{const a=get('tq-aw',0);if(a){put('tq-aw',0);if(now()-a>6000)la={a,b:now()};else setTimeout(()=>joined&&send('back',{id:me.id,soft:1}),2500)}}
 
 /* ---------- screens ---------- */
 const tick='<svg viewBox="0 0 60 60"><path d="M12 32L25 45L49 17"/></svg>',cross='<svg viewBox="0 0 60 60"><path d="M15 15L45 45M45 15L15 45"/></svg>';
@@ -199,21 +209,21 @@ podium(){const r=s.sc[me.id]||[0,0];return top()+`<div class="mid"><div class="a
 V.lock=V.q;V.board=()=>{const r=s.sc?.[me.id];return r?top()+`<div class="mid"><h1>${ord(r[1])} place</h1><p>${r[0]} ${r[0]===1?'point':'points'} so far</p></div>`:mid('Standings')};V.results=()=>{const r=s.sc?.[me.id]||[0,0];return V.recap().replace(/<h2>.*?<\/h2>/,()=>`<h2>${r[1]===1?'You won':ord(r[1])+' place'}, ${r[0]} of ${s.n} points</h2>`)};
 /* updates the open question without rebuilding it */
 function patch(){
-  if(!s||!joined||!['q','lock'].includes(s.ph)||!$('#st'))return;const L=s.ph==='lock',v=mine.v,w=$('.os')||$('.ss');
+  if(!s||!joined||!['q','lock'].includes(s.ph)||!$('#st'))return;const X=mineLeft(),L=s.ph==='lock'||!!X,v=mine.v,w=$('.os')||$('.ss');
   if(w){w.classList.toggle('lock',L);w.classList.toggle('has',v!==null);w.querySelectorAll('[data-a=p]').forEach((b,i)=>{b.classList.toggle('on',v===i);b.disabled=L;b.setAttribute('aria-pressed',v===i)})}
   const f=$('#txt')||$('#num');if(f){f.disabled=L;const b=$('.big');b.hidden=L;b.textContent=v===null?'Send answer':'Change answer'}
-  const t=L?(v===null?'No answer sent':'Answer locked'):v===null?(f?'Type your answer':'Pick your answer'):!acked()&&Date.now()-(mine.t||0)>2500?'Sending':'Answer saved';if($('#st').textContent!==t)$('#st').textContent=t;
+  const t=X===1?'You left the quiz, so you cannot answer this question':L?(v===null?'No answer sent':'Answer locked'):v===null?(f?'Type your answer':'Pick your answer'):!acked()?'Sending':'Answer saved';if($('#st').textContent!==t)$('#st').textContent=t;$('#st').classList.toggle('bad',X===1);
 }
 let lastTy='';
 function draw(force){
-  if(joined&&s&&['q','lock'].includes(s.ph)){const k='Q'+s.run+s.qi;if(shown!==k){const keep=s.ty==='tune'&&lastTy==='tune',y=scrollY;app.innerHTML=V.q();draw.h='';shown=k;lastTy=s.ty;guard=Date.now()+350;app.classList.remove('in');void app.offsetWidth;app.classList.add('in');scrollTo(0,keep?y:0)}patch();return}
+  if(joined&&s&&['q','lock'].includes(s.ph)){const k='Q'+s.run+s.qi;if(shown!==k){const keep=s.ty==='tune'&&lastTy==='tune',y=scrollY;app.innerHTML=V.q();draw.h='';shown=k;lastTy=s.ty;guard=Date.now()+600;app.classList.remove('in');void app.offsetWidth;app.classList.add('in');scrollTo(0,keep?y:0)}patch();return}
   lastTy='';
   let h,k;
   if(!joined){k='join'+!!s;h=`<div class="mid"><h1>Bollywood Quiz</h1><div class="av xl" id="pv">${esc(me.a)}</div>
 ${room?'':'<input id="rm" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Room code" aria-label="Room code">'}
 <input id="nm" maxlength="14" autocomplete="off" placeholder="Your name" aria-label="Your name" value="${esc(me.n)}"><div class="avs">${AV.map(a=>`<button class="${a===me.a?'on':''}" data-a="av" data-v="${a}" aria-label="Choose ${a}">${a}</button>`).join('')}</div><button class="big" data-a="join">Join the game</button></div>`;k='join'}
   else if(!s){k='wait';h=`<div class="mid"><div class="av xl">${esc(me.a)}</div><h1>Joining</h1></div>`}
-  else{h=s.ph==='lobby'?mid("You're in",'Look at the big screen',`<div class="av xl">${esc(me.a)}</div>`):s.ph==='intro'?mid(esc(s.r),esc(s.sub)):s.ph==='drum'?mid('And the winner is',''):(V[s.ph]||(()=>mid('Look at the big screen')))();k=s.ph+s.qi}
+  else{h=s.ph==='lobby'?mid("You're in",'Stay on this page. If you leave during a question, you cannot answer it.',`<div class="av xl">${esc(me.a)}</div>`):s.ph==='intro'?mid(esc(s.r),esc(s.sub)):s.ph==='drum'?mid('And the winner is',''):(V[s.ph]||(()=>mid('Look at the big screen')))();k=s.ph+s.qi}
   if(k==='join'&&shown===k&&!force)return;
   if(h===draw.h)return;
   const y=scrollY;
