@@ -63,7 +63,7 @@ input::placeholder{color:#7f838a;opacity:1}
 
 /* game */
 #game{--more:0px;height:100dvh;display:flex;flex-direction:column}#game>*{flex:none}
-#game.many{--more:-28px}#game.fold{--more:84px}#game.fold.many{--more:56px}
+#game.fold{--more:84px}
 #sw{border:0;margin:0 auto;padding:4px;background:var(--s1);border-radius:14px;display:flex}
 #sw label{position:relative;display:flex;align-items:center;gap:7px;min-height:36px;padding:0 13px;border-radius:10px;font-weight:600;font-size:15px;white-space:nowrap;color:var(--dim);cursor:pointer}#sw label::before{content:"";position:absolute;inset:-4px 0}
 #sw svg{width:18px;height:18px;flex:none}#sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -83,12 +83,13 @@ input::placeholder{color:#7f838a;opacity:1}
 .grid tr>:first-child{position:sticky;left:0;z-index:1;width:46px;background:var(--s1);color:var(--dim);font-size:14px;font-weight:500}
 .grid thead th{position:sticky;top:0;z-index:3;height:50px;background:var(--s2);border:0;font-size:14px;line-height:17px;font-weight:500;color:#d5d8dd}.grid thead tr>:first-child{z-index:4;background:var(--s2)}
 .grid thead span{display:block;overflow:hidden;text-overflow:ellipsis}.grid thead b{font-size:20px;line-height:23px;font-weight:700;color:#fff}.grid thead i{font:9px/1 system-ui,sans-serif;letter-spacing:1px;color:#fff;margin-left:5px;vertical-align:3px}
-.grid thead .cur{background:var(--blue);color:#fff}.grid .far{opacity:.45}
+.grid thead .cur{background:var(--blue);color:#fff}
+/* every player fits: columns, names and scores shrink as players are added */
+.grid.tight :is(th,td){padding:0 1px}.grid.tight tr>:first-child{width:36px;font-size:13px}.grid.tight thead th{font-size:12px;line-height:14px}.grid.tight thead b{font-size:18px;line-height:20px}.grid.tight thead i{display:block;font-size:7px;line-height:8px;letter-spacing:0;margin:0}.grid.tight td{font-size:16px}.grid.tight td small{font-size:9px;letter-spacing:-.1px}#grid.tight #tfold{font-size:12px}
+.grid.tiny tr>:first-child{width:30px;font-size:12px}.grid.tiny td small{display:none}.grid.tiny thead th{font-size:11px}.grid.tiny thead b{font-size:16px}.grid.tiny :is(th,td)+:is(th,td){border-left:1px solid var(--hair)}.grid.tiny thead span{text-overflow:clip}#grid.tiny #tfold{font-size:11px}
 .grid .leg td{padding:0;position:static;background:var(--s1)}.leg button{position:sticky;left:0;display:flex;align-items:center;gap:8px;width:100%;height:41px;min-height:0;padding:0 14px;border-radius:0;background:none;font-size:15px;text-align:left;transform:none}.leg button span{flex:1;font-weight:500;color:var(--dim);overflow:hidden;text-overflow:ellipsis}.leg svg{width:16px;height:16px;transform:rotate(-90deg)}.leg.open svg{transform:none}
 #game #tfold{width:100%;height:50px;min-height:0;padding:0;background:none;border-radius:0;font-size:13px;line-height:15px;color:var(--dim);display:grid;place-content:center;justify-items:center;gap:3px}#tfold svg{width:17px;height:17px;color:#fff;transform:rotate(180deg)}.fold #tfold svg{transform:none}
 .fold #grid tbody{display:none}#game.fold>#all{flex:none;min-height:0}
-#slide{appearance:none;-webkit-appearance:none;background:none;height:28px;margin:0 12px;padding:0;border:0;cursor:pointer;touch-action:none}#slide::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--s3)}#slide::-moz-range-track{height:4px;border-radius:2px;background:var(--s3)}
-#slide::-webkit-slider-thumb{-webkit-appearance:none;width:var(--tw,60px);height:14px;margin-top:-5px;border-radius:7px;background:#fff}#slide::-moz-range-thumb{width:var(--tw,60px);height:14px;border:0;border-radius:7px;background:#fff}
 .in{padding:10px 12px max(10px,env(safe-area-inset-bottom));display:grid;gap:8px}
 #game.fold>.in:not(.board){flex:1;grid-template-rows:auto auto 1fr}.fold .in:not(.board) #pad{grid-row:3;grid-auto-rows:minmax(50px,1fr)}
 #mult button[aria-pressed=true]:not([data-m="1"]){background:var(--blue);color:#fff}
@@ -129,7 +130,7 @@ dialog h2{padding:24px 20px 4px;font-size:32px;line-height:1.1;font-weight:800;o
 @media(min-width:860px),(min-width:640px) and (max-height:500px){
 #game:not(.watch){max-width:1800px;margin:auto;min-height:340px;padding:12px max(24px,env(safe-area-inset-right)) 12px max(24px,env(safe-area-inset-left));display:grid;grid-template-columns:clamp(320px,32vw,560px) minmax(0,1fr);grid-template-rows:auto auto minmax(136px,1fr) auto;column-gap:28px}
 #game.fold:not(.watch){grid-template-columns:clamp(350px,26vw,420px) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr)}
-#game>*{grid-column:1}.bar{padding:0 0 10px}#game .now{margin:0 0 10px;padding:14px 14px 14px 18px}#game>#all,#slide{margin:0}#who,#left b{font-size:26px}#slots{grid-template-columns:repeat(3,52px)}#slots span{height:44px;font-size:18px}#co.tip{font-size:15px}
+#game>*{grid-column:1}.bar{padding:0 0 10px}#game .now{margin:0 0 10px;padding:14px 14px 14px 18px}#game>#all{margin:0}#who,#left b{font-size:26px}#slots{grid-template-columns:repeat(3,52px)}#slots span{height:44px;font-size:18px}#co.tip{font-size:15px}
 .grid td{font-size:20px}.grid td small{font-size:12px}
 #game>.in{grid-column:2;grid-row:1/-1;padding:0;display:flex;flex-direction:column;justify-content:center;gap:12px}
 #mult button{font-size:19px;min-height:52px}.in:not(.board) #pad{flex:1;max-height:760px;gap:10px;grid-auto-rows:minmax(44px,1fr)}.in:not(.board) #pad button{min-height:0;font-size:32px}.in:not(.board) #pad button.k{font-size:20px}
@@ -173,7 +174,6 @@ dialog h2{padding:24px 20px 4px;font-size:32px;line-height:1.1;font-weight:800;o
  <button class="icon" id="stats" aria-label="Game options"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button></header>
  <section class="now" aria-live="polite"><div class="top"><h1 id="who"></h1><span id="left"></span><div id="slots"></div></div><div id="co"></div></section>
  <section id="all" tabindex="0" aria-label="Scores by turn"><table id="grid" class="grid"></table></section>
- <input type="range" id="slide" min="0" step="1" value="0" aria-label="Slide through the players" hidden>
  <section class="in" id="in">
   <div id="bd"><div id="face" role="img" aria-label="Dartboard, tap where the dart landed"><img src="board.webp" alt="" draggable="false"><svg viewBox="-200 -200 400 400" aria-hidden="true"><path id="mark"/></svg><b id="dot"></b></div></div>
   <div class="row"><div class="seg" id="mult"><button data-m="1">Single</button><button data-m="2">Double</button><button data-m="3">Triple</button></div></div>
@@ -336,21 +336,18 @@ function setup(){
 
 // players across, turns down. The player who starts the leg comes first, finished legs fold away
 const folds=new Map();
-const winStart=(n,i)=>Math.max(0,Math.min(n-3,i-1)),wide=n=>`width:${n>3?`calc(46px + (100% - 46px)*${n}/3)`:'100%'}`;
-function gridHTML(G,g,live,c,main){const n=G.names.length,L=g.tab.length-1,set=G.to>1,ord=G.names.map((_,i)=>(g.starter+i)%n),w0=winStart(n,ord.indexOf(c)),far=i=>n>3&&live>=0&&(ord.indexOf(i)<w0||ord.indexOf(i)>w0+2)?' far':'',cell=(v,d)=>`${v}<small>${d||''}</small>`,key=G.key||G.id;
- const head=`<colgroup><col style="width:46px">${'<col>'.repeat(n)}</colgroup><thead><tr><th scope="col">${main?`<button type="button" id="tfold" aria-expanded="${!S.fold}" aria-label="Show or hide the turns">${G.no?'#'+(G.no|0):'Turn'}<svg class="i" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>`:'Turn'}</th>${ord.map(i=>`<th scope="col" class="${i===c?'cur':''}${far(i)}"><span>${esc(G.names[i])}</span><b>${g.score[i]}</b>${set?`<i aria-label="${g.legs[i]} legs won">${'●'.repeat(g.legs[i])}${'○'.repeat(Math.max(0,(G.tot||G.to)-g.legs[i]))}</i>`:''}</th>`).join('')}</tr></thead>`;
+// all players stay in view, so narrow columns use smaller type and the narrowest drop the dart by dart line
+const fitCols=(t,n)=>{const w=t.parentElement.clientWidth;if(!w)return;const c=(w-36)/n;t.classList.toggle('tight',c<68);t.classList.toggle('tiny',c<48)};
+function gridHTML(G,g,live,c,main){const n=G.names.length,L=g.tab.length-1,set=G.to>1,ord=G.names.map((_,i)=>(g.starter+i)%n),cell=(v,d)=>`${v}<small>${d||''}</small>`,key=G.key||G.id;
+ const head=`<thead><tr><th scope="col">${main?`<button type="button" id="tfold" aria-expanded="${!S.fold}" aria-label="Show or hide the turns">${G.no?'#'+(G.no|0):'Turn'}<svg class="i" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>`:'Turn'}</th>${ord.map(i=>`<th scope="col" class="${i===c?'cur':''}"><span>${esc(G.names[i])}</span><b>${g.score[i]}</b>${set?`<i aria-label="${g.legs[i]} legs won">${'●'.repeat(g.legs[i])}${'○'.repeat(Math.max(0,(G.tot||G.to)-g.legs[i]))}</i>`:''}</th>`).join('')}</tr></thead>`;
  return head+g.tab.map((t,k)=>{const now=k===L&&live>=0,rows=Math.max(1,...t.map((x,i)=>x.length+(now&&i===live?1:0))),w=g.won[k],open=!set||(folds.get(key+k)??k===L);
   return(set?`<tbody><tr class="leg${open?' open':''}" data-f="${esc(key+k)}"><td colspan="${n+1}"><button type="button" aria-expanded="${open}"><svg class="i" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>Leg ${k+1}<span>${w?(n>1?esc(G.names[w.c])+' won':'Finished')+' in '+w.n+' darts':'Playing'}</span></button></td></tr></tbody>`:'')
-  +`<tbody${open?'':' hidden'}>`+Array.from({length:rows},(_,j)=>`<tr><th scope="row">${j+1}</th>`+ord.map(i=>{const x=t[i];return now&&i===live&&j===x.length?`<td class="live">${g.darts.length?cell(g.darts.reduce((a,d)=>a+pts(d),0),g.darts.map(lab2).join(' ')):''}</td>`:`<td class="${x[j]?.v==='Bust'?'bust':''}${far(i)}">${x[j]?cell(x[j].v,x[j].d):''}</td>`}).join('')+'</tr>').join('')+'</tbody>'}).join('')}
+  +`<tbody${open?'':' hidden'}>`+Array.from({length:rows},(_,j)=>`<tr><th scope="row">${j+1}</th>`+ord.map(i=>{const x=t[i];return now&&i===live&&j===x.length?`<td class="live">${g.darts.length?cell(g.darts.reduce((a,d)=>a+pts(d),0),g.darts.map(lab2).join(' ')):''}</td>`:`<td class="${x[j]?.v==='Bust'?'bust':''}">${x[j]?cell(x[j].v,x[j].d):''}</td>`}).join('')+'</tr>').join('')+'</tbody>'}).join('')}
 document.addEventListener('click',e=>{const h=e.target.closest('.leg');if(!h)return;const open=!h.classList.contains('open');h.classList.toggle('open',open);h.querySelector('button').setAttribute('aria-expanded',open);h.parentNode.nextElementSibling.hidden=!open;folds.set(h.dataset.f,open)});
 
-// the table shows three players and moves along with whoever is throwing
-let shown='';const colW=()=>($('grid').offsetWidth-46)/S.game.names.length;
-function follow(c){const A=$('all'),n=S.game.names.length,many=n>3,key=[S.game.key,g.turn,g.starter,n].join();$('game').classList.toggle('many',many);$('game').classList.toggle('fold',!!S.fold);$('slide').hidden=!many;A.scrollTop=A.scrollHeight;
- if(many){const R=$('slide');R.max=n-3;R.style.setProperty('--tw',Math.max(44,Math.round(300/n*.9))+'px');if(shown!==key){const i=winStart(n,(c-g.starter+n)%n);A.scrollTo({left:i*colW(),behavior:shown&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'});R.value=i}}else A.scrollLeft=0;shown=key}
-$('slide').oninput=e=>{$('all').scrollLeft=e.target.value*colW()};
-{let w=0;const ro=new ResizeObserver(()=>{const x=$('all').clientWidth;if(x===w||!x)return;w=x;if(S.game?.names.length>3)$('all').scrollLeft=$('slide').value*colW()});ro.observe($('all'))}
-let settle;$('all').addEventListener('scroll',()=>{if(!S.game||S.game.names.length<4)return;clearTimeout(settle);settle=setTimeout(()=>{const i=Math.round($('all').scrollLeft/colW());$('slide').value=i;if(Math.abs($('all').scrollLeft-i*colW())>2)$('all').scrollTo({left:i*colW(),behavior:'smooth'})},140)},{passive:true});
+// newest turn in view, every player side by side
+function follow(){const A=$('all');$('game').classList.toggle('fold',!!S.fold);fitCols($('grid'),S.game.names.length);A.scrollTop=A.scrollHeight}
+new ResizeObserver(()=>{if(S.game)fitCols($('grid'),S.game.names.length)}).observe($('all'));
 $('all').addEventListener('click',e=>{const b=e.target.closest('#tfold');if(!b)return;S.fold=!S.fold;b.setAttribute('aria-expanded',!S.fold);$('game').classList.toggle('fold',S.fold);$('all').scrollTop=$('all').scrollHeight;save()});
 // the name slides in when the turn passes on
 let lastWho;const swap=c=>{const k=S.game.key+c,n=document.querySelector('.now');if(lastWho!==undefined&&lastWho!==k){n.classList.remove('swap');void n.offsetWidth;n.classList.add('swap')}lastWho=k};
@@ -386,10 +383,10 @@ function draw(){
  $('who').textContent=g.over&&g.win<0&&G.names.length>1?'Draw':G.names[c];$('left').innerHTML=g.over&&(set||g.win<0)?'Finished':`<b>${g.score[c]}</b> left`;swap(c);
  $('slots').innerHTML=[0,1,2].map(i=>g.darts[i]?`<span class="on">${lab(g.darts[i])}</span>`:'<span></span>').join('');
  tipUI();
- $('grid').innerHTML=gridHTML(G,g,g.over?-1:c,g.over?g.win:c,1);$('grid').style.cssText=wide(G.names.length);
+ $('grid').innerHTML=gridHTML(G,g,g.over?-1:c,g.over?g.win:c,1);
  $('vpad').checked=S.view!=='board';$('vboard').checked=S.view==='board';
  $('in').classList.toggle('board',S.view==='board');modelNext();netUI();push();
- follow(c);
+ follow();
  if(g.over)table(true);else if($('dlg').classList.contains('won')&&$('dlg').open)$('dlg').close();save()}
 
 function pad(){
@@ -485,7 +482,7 @@ function profile(k){const p=career().find(x=>x.k===k);if(!p)return;const L=known
  sheet(p.name,`<div class="tiles">${p.games?tile(p.wins+' of '+p.games,'Games won'):''}${p.solo?tile(p.solo,'Solo games'):''}${tile(avg3(p),'Average per turn')}${tile(p.hi,'Best turn')}${tile(p.fin||'None','Best finish')}${p.games?tile(p.best,'Longest win streak'):''}${tile(p.c,'180s')}${p.leg[501]?tile(p.leg[501]+' darts','Fastest 501'):''}${p.leg[301]?tile(p.leg[301]+' darts','Fastest 301'):''}${f?tile(d?d[0].toUpperCase()+d.slice(1):'None','Drift'):''}</div>${trend(p.trend)}<h3>Achievements, ${A.length} of ${ACH.length}</h3><div class="ac">${A.map(a=>`<div><i>${a[1]}</i><b>${a[2]}</b><small>${a[3]}</small><em>${day(p.ach[a[0]])}</em></div>`).join('')}</div><h3>Where the darts land</h3>${heat(p.hits)}<div class="bt"><button id="gone">Remove from player list</button></div>`);
  $('gone').hidden=!S.people.some(x=>x.toLowerCase()===k);$('gone').onclick=()=>{if(ONLINE&&!TRUST)return joinSheet(()=>profile(k));S.people=S.people.filter(x=>x.toLowerCase()!==k);S.names=S.names.map(x=>x.toLowerCase()===k?'':x);save();if(MEM&&ONLINE)rpc('darts_people',{p_token:MEM,p_add:[],p_remove:p.name}).catch(()=>{});$('sheet').close();toast(p.name+' removed from the list')}}
 function oldGame(key){const x=hist().find(h=>h.key===key);if(!x)return;const G=full(x),q=replay(G);
- sheet((x.no?'Game '+(x.no|0)+': ':'')+resultText(x,q),`<p>${day(x.t)}. ${x.start}, ${legsText(x)}, ${x.out==='double'?'double out':'any finish'}</p><div class="box"><table class="grid" style="${wide(G.names.length)}">${gridHTML(G,q,-1,q.win)}</table></div><div class="bt"><button id="gdel">Delete game</button></div>`);
+ sheet((x.no?'Game '+(x.no|0)+': ':'')+resultText(x,q),`<p>${day(x.t)}. ${x.start}, ${legsText(x)}, ${x.out==='double'?'double out':'any finish'}</p><div class="box"><table class="grid">${gridHTML(G,q,-1,q.win)}</table></div><div class="bt"><button id="gdel">Delete game</button></div>`);fitCols($('sb').querySelector('.grid'),G.names.length);
  let sure=0;$('gdel').onclick=async e=>{if(!sure){sure=1;e.target.textContent='Tap again to delete';return}if(x.no&&ONLINE){e.target.textContent='Deleting';try{if(!MEM)await sync();if(!await rpc('darts_remove_game',{p_token:MEM,p_no:x.no})&&!TRUST)return joinSheet(()=>oldGame(key))}catch{e.target.textContent='No connection, try again';sure=0;return}}
   H=hist().filter(h=>h.key!==key);keep();if(S.game?.key===key){S.game=null;save()}$('sheet').close();renderHome()}}
 $('sx').onclick=()=>$('sheet').close();
