@@ -99,6 +99,8 @@ input::placeholder{color:#7f838a;opacity:1}
 #pad button{min-height:50px;font-size:23px;padding:0;line-height:1;font-weight:700}#pad button.k{font-size:17px;font-weight:600;background:var(--s1)}#pad button.k:active{background:var(--s3)}
 #pad button.g{background:var(--blue)}#pad button.r{background:var(--red)}#pad small{display:block;font-size:13px;font-weight:500;margin-top:3px;color:var(--dim)}
 #pad .aim,#mult .aim{box-shadow:inset 0 0 0 2px var(--yel)}
+#fin{display:none}#game.done .in>*:not(#fin){display:none}#game.done :is(#sw,#mic){display:none}#game.done .bar{justify-content:space-between}
+#game.done #fin{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:540px;margin:auto}#fin h2{grid-column:1/-1;font-size:34px;line-height:1.1;font-weight:800;text-align:center;padding:14px 0 12px;overflow-wrap:anywhere}#fin button{min-height:56px;font-size:18px}#fin .pri{grid-column:1/-1}
 /* the board, with its actions right under it */
 #bd{display:none}.board #bd{display:block;margin:0 -12px}.board .row,.board #pad button:not(.k){display:none}
 .board #pad{grid-template-columns:1fr 1.5fr 1fr;gap:8px;width:100%;max-width:540px;margin:auto}.board #pad button.k{min-height:54px;font-size:18px;background:var(--s2)}.board #undo{order:1}.board #pad [data-s="0"]{order:2;background:var(--s3)!important}.board #next{order:3}
@@ -179,6 +181,7 @@ dialog h2{padding:24px 20px 4px;font-size:32px;line-height:1.1;font-weight:800;o
  <section class="in" id="in">
   <div id="bd"><div id="face" role="img" aria-label="Dartboard, tap where the dart landed"><img src="board.webp" alt="" draggable="false"><svg viewBox="-200 -200 400 400" aria-hidden="true"><path id="mark"/></svg><b id="dot"></b></div></div>
   <div class="row"><div class="seg" id="mult"><button data-m="1">Single</button><button data-m="2">Double</button><button data-m="3">Triple</button></div></div>
+  <div id="fin"><h2 id="ft"></h2><button class="pri" data-f="again">Rematch</button><button data-f="new">New game</button><button data-f="home">Home</button><button data-f="stats">Statistics</button><button data-f="undo">Undo last dart</button></div>
   <form id="say" hidden><p id="heard" aria-live="polite"></p><input id="txt" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="Triple 20, 5, 25" aria-label="Score in words"><button class="pri">Add</button><button type="button" class="icon" id="shut" aria-label="Close voice"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
   <div id="pad"></div>
  </section>
@@ -190,7 +193,7 @@ dialog h2{padding:24px 20px 4px;font-size:32px;line-height:1.1;font-weight:800;o
 <dialog id="sheet"><div class="sh"><button class="icon" id="sback" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="stt"></b><button class="icon" id="sx" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="sb"></div></dialog>
 <dialog id="dlg"><h2 id="dt"></h2><p id="info"></p><table class="st"><thead><tr><th>Player<th>Legs<th>Average<th>Best<th>180s</thead><tbody id="tb"></tbody></table>
 <table id="style" class="st"><thead><tr><th>Style<th>Accuracy<th>Drift<th>Darts</thead><tbody id="ts"></tbody></table>
-<div class="acts"><button id="again" class="pri">Rematch</button><button id="fresh">New game</button><button id="dundo">Undo</button><button id="close">Close</button></div></dialog>
+<div class="acts"><button id="again" class="pri">Rematch</button><button id="fresh">New game</button><button id="dhome">Home</button><button id="dundo">Undo</button><button id="close">Close</button></div></dialog>
 
 <script>
 {
@@ -296,8 +299,6 @@ function smart(i,left,out,n){
  if(left>100||(l>60)){const t20=at(mk(20,3));return{d,me:1,t:k===t20?`Best for ${who}: about ${avg(k)} a dart.${dr?` Darts drift ${dr}.`:''}`:`${dr?`${who}'s darts drift ${dr}. `:`Best for ${who}. `}About ${avg(k)} a dart here, ${avg(t20)} at triple 20.`}}
  if(k===b)return base;
  return{d,me:1,t:l===0?`Best finish for ${who}. This wins.`:`Best for ${who}. Leaves ${l}.`}}
-// finished or replaced games feed the player's history, by name
-function learn(G){if(!G||G.learnt||!G.ev.length)return;G.learnt=1;S.prof??={};const q=replay(G);if(q.over)return;ppl(G).forEach((v,i)=>{if(guest(v)||!q.log[i].length)return;const k=v.toLowerCase();S.prof[k]=[...(S.prof[k]||[]),...q.log[i]].slice(-400)})}
 
 // ---- spoken or typed scores
 const WORDS={one:1,won:1,two:2,to:2,too:2,three:3,tree:3,four:4,for:4,five:5,six:6,seven:7,eight:8,ate:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,fifty:50};
@@ -359,25 +360,39 @@ new ResizeObserver(()=>{if(S.game)fitCols($('grid'),S.game.names.length)}).obser
 $('all').addEventListener('click',e=>{const b=e.target.closest('#tfold');if(!b)return;S.fold=!S.fold;b.setAttribute('aria-expanded',!S.fold);$('game').classList.toggle('fold',S.fold);$('all').scrollTop=$('all').scrollHeight;save()});
 // the name slides in when the turn passes on
 let lastWho;const swap=c=>{const k=S.game.key+c,n=document.querySelector('.now');if(lastWho!==undefined&&lastWho!==k){n.classList.remove('swap');void n.offsetWidth;n.classList.add('swap')}lastWho=k};
-// sound: the voice says every dart, then an effect plays. Both are silent while the microphone listens.
-const FX={},LOL=['boo','wah','laugh','chicken','laugh2','sheep'];let ac=null,fxNow=null,lol=0,sayT=0,utter=null;
-const loadFx=()=>{for(const n of[...LOL,'crash','pop','triple','blast','win'])FX[n]=fetch('sounds/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((y,x)=>ac.decodeAudioData(b,y,x))).catch(()=>{delete FX[n]})};
+// sound: the voice says the dart, a funny reaction follows, and a waiting room tone calls the next player. Silent while the microphone listens.
+const FX={},CLIPS=['boo','wah','laugh','chicken','laugh2','sheep','drama','crash','dhol3','dhol','dholbig','win','next'];let ac=null,fxNow=null,fxEnd=0,sayT=0,said=[],seq=0;
+// each kind of dart has its sounds and lines, dealt in a mixed order without repeats
+const FUN={miss:{fx:['boo','drama','wah','laugh','chicken','laugh2','sheep'],hi:['अरे यार!','चश्मा लगा लो भाई!','भाई, बोर्ड उधर है!','दीवार को मारना था क्या?','ये क्या कर दिया भाई!','अंधेरे में तीर चला रहे हो क्या?']},
+ five:{fx:['dhol3'],hi:['चलो, कुछ तो लगा!','ठीक है भाई, चलेगा!','थोड़ा और बीच में!']},
+ bull:{fx:['dholbig'],hi:['क्या बात है भाई!','आग लगा दी भाई ने!','एक नंबर! एक नंबर!','शेर आ गया शेर!']},
+ t20:{fx:['dhol'],hi:['ओ भाई साहब!','गज़ब कर दिया भाई!','मौज कर दी!','ये हुई ना बात!']},
+ bust:{fx:['crash'],hi:['गई भैंस पानी में!','लालच बुरी बला है!','अरे, ज़्यादा हो गया!']}},decks=new Map();
+const deal=a=>{let d=decks.get(a);if(!d?.length)decks.set(a,d=[...a].sort(()=>Math.random()-.5));return d.pop()};
+const loadFx=()=>{for(const n of CLIPS)FX[n]=fetch('sounds/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((y,x)=>ac.decodeAudioData(b,y,x))).catch(()=>{delete FX[n]})};
 // phones allow sound only after a touch, so it is switched on by the first one
-const wake=()=>{if(S.fx===false)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();loadFx()}if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
+const wake=()=>{if(S.fx===false&&S.tone===false)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();loadFx()}if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
 for(const t of['pointerdown','pointerup','keydown'])document.addEventListener(t,wake,{capture:true,passive:true});
-const hush=()=>{clearTimeout(sayT);try{speechSynthesis.cancel()}catch{}if(fxNow){try{fxNow.stop()}catch{}fxNow=null}};
-async function fx(name,wait,vol){if(S.fx===false||!ac)return;const t=ac.currentTime+wait,b=await FX[name];if(!b||ac.currentTime>t+1)return;
- if(fxNow)try{fxNow.stop()}catch{}
- const q=ac.createBufferSource(),v=ac.createGain();q.buffer=b;v.gain.value=vol;q.connect(v);v.connect(ac.destination);q.start(Math.max(t,ac.currentTime));fxNow=q}
-const talks=()=>S.speak!==false&&!!window.speechSynthesis;
-function speakUp(t){if(!talks())return;const go=()=>{try{utter=new SpeechSynthesisUtterance(t);const V=speechSynthesis.getVoices();utter.voice=V.find(v=>/^en.GB/.test(v.lang)&&/daniel|male|arthur/i.test(v.name)&&!/female/i.test(v.name))||V.find(v=>/^en.GB/.test(v.lang))||null;utter.lang='en-GB';utter.rate=1.1;speechSynthesis.speak(utter)}catch{}};
- clearTimeout(sayT);try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();sayT=setTimeout(go,60)}else go()}catch{}}
+const quiet=()=>{if(fxNow){try{fxNow.stop()}catch{}fxNow=null}},hush=()=>{seq++;clearTimeout(sayT);try{speechSynthesis.cancel()}catch{}quiet()};
+async function fx(name,wait,vol){if(S[name==='next'?'tone':'fx']===false||!ac)return;const my=seq,t=ac.currentTime+wait,b=await FX[name];if(!b||my!==seq||ac.currentTime>t+1)return;
+ quiet();const q=ac.createBufferSource(),v=ac.createGain();q.buffer=b;v.gain.value=vol;q.connect(v);v.connect(ac.destination);const at=Math.max(t,ac.currentTime);q.start(at);fxNow=q;fxEnd=at+b.duration}
+const talks=()=>S.speak!==false&&!!window.speechSynthesis,voices=()=>{try{return speechSynthesis.getVoices()}catch{return[]}},hindi=()=>voices().find(v=>/^hi/i.test(v.lang));voices();
+// says the lines one after the other, then calls done, even where a phone never reports the end
+function speakUp(list,done){const my=++seq;clearTimeout(sayT);const end=()=>{if(my!==seq)return;clearTimeout(sayT);const f=done;done=null;f&&f()};if(!talks()){sayT=setTimeout(end,1100);return}
+ const V=voices(),en=V.find(v=>/^en.GB/.test(v.lang)&&/daniel|male|arthur/i.test(v.name)&&!/female/i.test(v.name))||V.find(v=>/^en.GB/.test(v.lang))||null,hi=hindi();
+ const go=()=>{if(my!==seq)return;try{said=list.map(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.voice=l?hi:en;u.lang=l?'hi-IN':'en-GB';u.rate=l?1.15:1.1;if(l)u.pitch=1.15;return u});const z=said[said.length-1];z.onend=end;z.onerror=end;said.forEach(u=>speechSynthesis.speak(u));sayT=setTimeout(end,1500+list.reduce((a,x)=>a+x[0].length,0)*110)}catch{end()}};
+ try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();sayT=setTimeout(go,60)}else go()}catch{}}
 const word=d=>d.s===0?'Miss':d.s===25?(d.m===2?'Bullseye':'25'):['','','Double ','Triple '][d.m]+d.s;
-function caller(ds,c,ended){if(W||on||!ds.length)return;const v=g.last[c],N=S.game.names,leg=g.note?.leg,d=ds[ds.length-1];let t=ds.map(word).join(', '),f=null;
- if(d.s===0)f=LOL[lol++%LOL.length];else if(d.s===25)f=d.m===2?'blast':'pop';else if(d.s===20&&d.m===3)f='triple';
- if(g.over||leg){t+='. '+(g.over?(N.length<2?[soloText(S.game,g),soloBest(S.game,g)].filter(Boolean).join('. '):g.win<0?'Draw':winText(S.game,g.win)):g.note.t)+'!';f='win'}
- else if(ended){if(v==='Bust'){t+='. Bust!';f='crash'}else{t+=v===180?'. One hundred and eighty!':'. Total '+v+'.';if(v===180)f='win'}t+=N.length>1?' '+ppl(S.game)[g.who]+' next.':' '+g.score[c]+' left.'}
- speakUp(t);if(f)fx(f,talks()?.5:0,talks()?.6:.9)}
+function caller(ds,c,ended){if(W||on||!ds.length)return;const N=S.game.names,leg=g.note?.leg,d=ds[ds.length-1],bust=ended&&!g.over&&!leg&&g.last[c]==='Bust',list=[[ds.map(word).join(', ')+(bust?'. Bust!':'')]];quiet();
+ if(g.over||leg){list.push([(g.over?(N.length<2?[soloText(S.game,g),soloBest(S.game,g)].filter(Boolean).join('. '):g.win<0?'Draw':winText(S.game,g.win)):g.note.t)+'!']);const who=!g.over&&N.length>1&&ppl(S.game)[g.who];speakUp(list,who&&(()=>callNext(who)));return fx('win',talks()?.5:0,talks()?.55:.9)}
+ const f=FUN[bust?'bust':d.s===0?'miss':d.s===25?(d.m===2?'bull':'five'):d.s===20&&d.m===3?'t20':''];let clip=null;
+ // a miss gets a sound or a line in turn, the rest get both
+ if(f&&S.fx!==false){const line=talks()&&hindi(),one=d.s===0&&!bust&&line&&(S.lol=!S.lol);if(!one)clip=deal(f.fx);if(line&&(one||d.s!==0||bust))list.push([deal(f.hi),1])}
+ if(ended&&g.last[c]===180)list.push(['One hundred and eighty!']);
+ const who=ended&&N.length>1&&ppl(S.game)[g.who];speakUp(list,who&&(()=>callNext(who)));if(clip)fx(clip,talks()?.5:0,talks()?.55:.9)}
+// waiting room call: ding dong, then the name
+function callNext(name){const my=seq,left=fxNow&&ac?Math.min(2,fxEnd-ac.currentTime-.25):0;if(left>.05){sayT=setTimeout(()=>{if(my===seq){quiet();callNext(name)}},left*1e3);return}
+ fx('next',0,.8);if(talks())sayT=setTimeout(()=>{if(my===seq)speakUp([[name]])},S.tone===false?0:1050)}
 // one player: the result is the number of darts, compared with that player's best
 const soloText=(G,g)=>g.won.length?(G.to>1?g.won.length+(g.won.length>1?' legs':' leg')+' finished, best '+Math.min(...g.won.map(w=>w.n)):'Finished in '+g.won[0].n)+' darts':'Stopped at '+g.score[0];
 function soloBest(G,g){if(!g.won.length)return'';const k=G.names[0].toLowerCase(),now=Math.min(...g.won.map(w=>w.n)),old=[];for(const x of hist())if(x.key!==G.key&&x.start===G.start&&x.out===G.out){const i=x.names.findIndex(v=>v.toLowerCase()===k);if(i>=0)for(const w of replay(full(x)).won)if(w.c===i)old.push(w.n)}
@@ -395,6 +410,7 @@ function draw(){
  $('vpad').checked=S.view!=='board';$('vboard').checked=S.view==='board';
  $('in').classList.toggle('board',S.view==='board');modelNext();netUI();push();
  follow();
+ $('game').classList.toggle('done',g.over&&!W);if(g.over){$('ft').textContent=endText(G);$('fin').firstElementChild.nextElementSibling.textContent=G.names.length<2?'Play again':'Rematch'}$('take').textContent=W&&g.over?'Home':'Score here';
  if(g.over)table(true);else if($('dlg').classList.contains('won')&&$('dlg').open)$('dlg').close();save()}
 
 function pad(){
@@ -403,17 +419,20 @@ function pad(){
  if(!$('pad').firstChild)$('pad').innerHTML=Array.from({length:20},(_,i)=>`<button data-s="${i+1}">${i+1}<small></small></button>`).join('')+'<button data-s="25" data-m="1" class="g">25</button><button data-s="25" data-m="2" class="r">50</button><button data-s="0" data-m="1" class="k">Miss</button><button id="undo" class="k">Undo</button><button id="next" class="k">Next</button>';
  $('pad').querySelectorAll('[data-s]').forEach(b=>{const v=+b.dataset.s,m=+b.dataset.m;b.classList.toggle('aim',!!aim&&v>0&&aim.d.s===v&&(!m||m===aim.d.m));if(!m){const t=b.lastChild;t.textContent=mult>1?v*mult:'';t.hidden=mult<2}});$('undo').disabled=!S.game?.ev.length}
 
-function table(won){const G=S.game;$('dlg').classList.toggle('won',!!won);const one=G.names.length<2;if(won&&one)$('info').textContent=soloBest(G,g)||$('info').textContent;$('again').textContent=one?'Play again':'Rematch';$('dt').textContent=won?(one?soloText(G,g):g.win<0?'Draw':winText(G,g.win)+(G.to>1?' the set':'')):'Statistics';
+const endText=G=>G.names.length<2?soloText(G,g):g.win<0?'Draw':winText(G,g.win)+(G.to>1?' the set':'');
+function table(won){const G=S.game;$('dlg').classList.toggle('won',!!won);const one=G.names.length<2;if(won&&one)$('info').textContent=soloBest(G,g)||$('info').textContent;$('again').textContent=one?'Play again':'Rematch';$('dt').textContent=won?endText(G):'Statistics';
  $('tb').innerHTML=ppl(G).map((v,i)=>[i,v,colOf(G,i)]).sort((a,b)=>g.legs[b[2]]-g.legs[a[2]]||g.score[a[2]]-g.score[b[2]]||a[2]-b[2]).map(([i,v,c])=>{const s=g.st[i],live=i===g.who&&!g.over?g.from-g.score[c]:0;return`<tr><td>${esc(v)}<td>${g.legs[c]}<td>${s.d?((s.p+live)/s.d*3).toFixed(1):'0.0'}<td>${s.hi}<td>${s.c}`}).join('');
  $('ts').innerHTML=ppl(G).map((v,i)=>{const L=pastDarts(i);if(L.length<LEARN)return`<tr><td>${esc(v)}<td>Learning<td><td>${L.length}`;const f=fit(v,L),d=driftOf(f);return`<tr><td>${esc(v)}<td>${f.g<15?'Tight':f.g<30?'Good':f.g<50?'Medium':'Wide'}<td>${d?d[0].toUpperCase()+d.slice(1):'None'}<td>${L.length}`}).join('');
- $('again').hidden=$('dundo').hidden=!won||!!W;$('fresh').textContent=W?'Leave':'New game';$('close').textContent=won?'See scores':'Close';if(!$('dlg').open)$('dlg').showModal()}
+ $('again').hidden=$('dundo').hidden=$('dhome').hidden=!won||!!W;$('fresh').textContent=W?'Leave':'New game';$('close').textContent=won?'See scores':'Close';if(!$('dlg').open)$('dlg').showModal()}
 
 // ---- actions
 function throwDarts(list){if(!g||g.over||W)return 0;const t=g.turn,by=g.cur;let k=0;for(const d of list){if(g.turn!==t||g.over)break;const h=S.cfg.tips==='on'?(k===0&&aim?aim.d:coach(g.score[g.cur],S.game.out,3-g.darts.length).d):null;S.game.ev.push(h?{...d,a:[h.s,h.m]}:d);g=replay(S.game);k++}
  mult=1;const note=g.note;draw();navigator.vibrate?.(10);caller(list.slice(0,k),by,g.turn!==t);if(note)toast(note.t,note.bad);return k}
 function undo(){if(!W&&S.game.ev.length){hush();S.game.ev.pop();mult=1;$('toast').hidden=true;draw()}}
-// a set left early still counts if at least one leg was finished
-function leaveGame(){const G=S.game;if(!G)return;const q=replay(G);if(G.net?.code)S.codes={...S.codes,[G.net.no]:G.net.code};if(!q.over&&q.won.length){G.ev.push('e');G.id??=Date.now();G.key??=DEV+'-'+G.id;remember(G);if(G.net?.no&&MEM)rpc('darts_save',{p_token:MEM,p_no:G.net.no,p_state:sendable(G),p_done:true}).catch(()=>{})}else learn(G)}
+// a game that is left behind never stays open: the best score wins, and one without a full round is dropped
+function leaveGame(){const G=S.game;if(!G)return;const q=replay(G);if(q.over)return;if(G.net?.code)S.codes={...S.codes,[G.net.no]:G.net.code};
+ if(!q.won.length&&q.turn<G.names.length){if(G.ev.length||G.net?.no||G.no)drop(G);return}
+ G.ev.push('e');G.id??=Date.now();G.key??=DEV+'-'+G.id;remember(G);if(G.net?.no&&MEM)rpc('darts_save',{p_token:MEM,p_no:G.net.no,p_state:sendable(G),p_done:true}).catch(()=>{});toast('Last game saved: '+resultText(G,replay(G)))}
 function newGame(first=0){leaveGame();const N=S.names.slice(0,S.n).map((v,i)=>v.trim()||'Player '+(i+1)),teams=S.team&&S.n>S.tc?Array.from({length:S.tc},(_,t)=>N.filter((_,i)=>i%S.tc===t)):undefined;S.game={start:+S.cfg.start,to:S.cfg.fmt==='set'?+S.cfg.to:1,tot:S.cfg.fmt==='set'?+S.cfg.to:undefined,out:S.cfg.out,names:teams?teams.map(teamName):N,teams,first,ev:[],id:Date.now()};if(ONLINE&&S.cfg.net==='on')S.game.net={};else S.game.priv=1;mult=1;draw();scrollTo(0,0)}
 
 let carry=0;
@@ -520,7 +539,7 @@ async function push(){const G=S.game,n=G?.net;if(!ONLINE||W||!n||busy||!MEM)retu
   const ok=await rpc('darts_save',{p_token:MEM,p_no:n.no,p_state:JSON.parse(body)[1],p_done:done});netOK=true;busy=0;if(S.game!==G)return push();sent=body;netUI();
   if(ok!==true)return moved(G,n);push()}catch{busy=0;netOK=false;netUI();if(MEM)retry=setTimeout(push,4000)}}
 // notice when another device has taken the game over
-const moved=(G,n)=>{S.codes={...S.codes,[n.no]:n.code};delete G.net;S.game=null;watch(n.no,1)};
+const moved=(G,n)=>{S.codes={...S.codes,[n.no]:n.code};delete G.net;S.game=null;if(S.screen==='game')watch(n.no,1);else{save();if(!$('home').hidden)renderHome()}};
 setInterval(async()=>{const G=S.game,n=G?.net;if(!ONLINE||W||!n?.no||busy||document.visibilityState!=='visible'||S.screen!=='game')return;const mine=JSON.stringify([G.key,sendable(G),replay(G).over]);if(mine!==sent)return;
  try{const r=await rpc('darts_watch',{p_no:n.no,p_ver:n.ver??-1});if(!r?.state||S.game!==G||busy||sent!==mine)return;if(r.state.ev===sendable(G).ev)n.ver=r.ver;else moved(G,n)}catch{}},3000);
 function share(){const n=S.game?.net;if(!n)return;if(!n.code)return toast(netOK?'Connecting':'No connection',!netOK);const url=location.origin+location.pathname+'#game-'+n.no;
@@ -533,7 +552,7 @@ async function watch(no,moved){if(!W&&S.game?.net?.no===no){draw();return}clearT
  if(!r?.state){toast(r===undefined?'No connection':'That game is not live',1);if(!S.game||S.screen!=='game')showHome();return}
  let G;try{G=received(r.state)}catch{return toast('That game is not live',1)}
  if(on)mic();W={no,ver:r.ver,keep:own};G.no=no;S.game=G;$('sheet').close();$('dlg').close();mult=1;window.history.replaceState(null,'','#game-'+no);draw();if(moved)toast('Another device is scoring now');tick()}
-function tick(){clearTimeout(poll);poll=setTimeout(async()=>{const w=W;if(!w)return;if(document.visibilityState==='visible')try{const r=await rpc('darts_watch',{p_no:w.no,p_ver:w.ver});if(W!==w)return;if(!r){$('wcode').textContent='game '+w.no+', ended';return}if(r.state){w.ver=r.ver;S.game={...received(r.state),no:w.no};draw();const t=g.note;if(t)toast(t.t,t.bad)}}catch{}if(W===w)tick()},1800)}
+function tick(){clearTimeout(poll);poll=setTimeout(async()=>{const w=W;if(!w)return;if(document.visibilityState==='visible')try{const r=await rpc('darts_watch',{p_no:w.no,p_ver:w.ver});if(W!==w)return;if(!r){$('wcode').textContent='game '+w.no+', ended';w.ended=1;$('take').textContent='Home';return}if(r.state){w.ver=r.ver;S.game={...received(r.state),no:w.no};draw();const t=g.note;if(t)toast(t.t,t.bad)}}catch{}if(W===w)tick()},1800)}
 function joinSheet(then){sheet('Group code',`<form id="jf" style="display:grid;gap:14px"><input id="jc" maxlength="12" inputmode="numeric" autocomplete="off" placeholder="8 digits" aria-label="Group code"><p id="je" class="err" role="alert"></p><button class="pri" style="min-height:54px">Continue</button></form>`);$('jc').focus();
  $('jf').onsubmit=async e=>{e.preventDefault();const c=$('jc').value.replace(/\D/g,'');if(c.length!==8){$('je').textContent='Enter the 8 digit code';return}$('je').textContent='';
   try{if(!MEM)await sync();const r=await rpc('darts_trust',{p_token:MEM,p_code:c});if(!r?.ok){$('je').textContent=r?.error==='locked'?'Too many tries. Wait 15 minutes.':'Wrong code';return}TRUST=true;put('darts-trusted','1');$('sheet').close();then()}catch{$('je').textContent='No connection, try again'}}}
@@ -542,16 +561,16 @@ async function openCode(code,err){try{if(!MEM)await sync();const r=await rpc('da
 function codeSheet(){sheet('Game code','<form id="gf" style="display:grid;gap:14px"><input id="gc" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABC234" aria-label="Game code"><p id="ge" class="err" role="alert"></p><button class="pri" style="min-height:54px">Continue scoring here</button></form>');$('gc').focus();
  $('gf').onsubmit=e=>{e.preventDefault();const c=$('gc').value.replace(/[^a-z0-9]/gi,'').toUpperCase();if(c.length!==6){$('ge').textContent='Enter the 6 character code';return}$('ge').textContent='';openCode(c,t=>{$('ge')?$('ge').textContent=t:toast(t,1)})}}
 function take(){const c=S.codes?.[W?.no];c?openCode(c,t=>toast(t,1)):codeSheet()}
-$('take').onclick=take;
+$('take').onclick=()=>W&&(g?.over||W.ended)?leave():take();
 const hashNo=()=>+(/^#game-(\d{1,9})$/.exec(location.hash)||[])[1]||0;
 addEventListener('hashchange',()=>{const n=hashNo();if(ONLINE&&n&&W?.no!==n)watch(n)});
 
 // ---- game options
 const sure=(b,label,go)=>{let k=0;b.onclick=()=>{if(k)return go();k=1;b.textContent=label;setTimeout(()=>{if(b.isConnected){k=0;b.textContent=b.dataset.n}},4000)}};
-function options(){const G=S.game,own=!W;sheet(G.no?'Game '+(G.no|0):'Game options',`<div class="opt"><button id="o1">Statistics</button>${own?[window.speechSynthesis&&['speak','Speak scores'],['fx','Sound effects']].filter(Boolean).map(([k,n])=>`<button data-snd="${k}" aria-pressed="${S[k]!==false}">${n}<em>${S[k]!==false?'On':'Off'}</em></button>`).join(''):''}${own&&G.net?'<button id="o2">Game code and link</button>':''}${own?'<button id="o3">Change player names</button><button id="o4" data-n="Restart from the beginning">Restart from the beginning</button>'+(!g.over&&G.ev.length?'<button id="o7" data-n="End game and save result">End game and save result</button>':'')+'<button id="o5" class="del" data-n="Abort and delete game">Abort and delete game</button>':ONLINE?'<button id="o6" class="del" data-n="Delete this game">Delete this game</button>':''}</div>`);
+function options(){const G=S.game,own=!W;sheet(G.no?'Game '+(G.no|0):'Game options',`<div class="opt">${own?[['fx','Funny sounds and music'],['tone','Next player tone'],window.speechSynthesis&&['speak','Voice']].filter(Boolean).map(([k,n])=>`<button data-snd="${k}" aria-pressed="${S[k]!==false}">${n}<em>${S[k]!==false?'On':'Off'}</em></button>`).join(''):''}<button id="o1">Statistics</button>${own&&g.over?'<button id="o9">Rematch</button>':''}${own?'<button id="o10">New game</button>':''}${own&&G.net&&!g.over?'<button id="o2">Game code and link</button>':''}${own?'<button id="o3">Change player names</button>'+(g.over?'':'<button id="o4" data-n="Restart from the beginning">Restart from the beginning</button>')+(!g.over&&G.ev.length?'<button id="o7" data-n="End game and save result">End game and save result</button>':'')+'<button id="o5" class="del" data-n="'+(g.over?'Delete this result':'Abort and delete game')+'">'+(g.over?'Delete this result':'Abort and delete game')+'</button>':ONLINE?'<button id="o6" class="del" data-n="Delete this game">Delete this game</button>':''}</div>`);
  $('o1').onclick=()=>{$('sheet').close();table(g.over)};if($('o2'))$('o2').onclick=share;
- for(const b of $('sb').querySelectorAll('[data-snd]'))b.onclick=()=>{const k=b.dataset.snd,v=S[k]===false;S[k]=v;save();b.lastChild.textContent=v?'On':'Off';b.setAttribute('aria-pressed',v);hush();if(v){if(k==='speak')speakUp('Game on');else{wake();fx('pop',0,.9)}}};
- if(own){if($('o7'))sure($('o7'),'Tap again to end',()=>{G.ev.push('e');mult=1;$('sheet').close();draw()});$('o3').onclick=rename;sure($('o4'),'Tap again to restart',()=>{G.ev=[];mult=1;$('sheet').close();draw();toast('Game restarted')});sure($('o5'),'Tap again to delete',()=>{drop(G);S.game=null;$('sheet').close();if(on)mic();showHome();toast('Game deleted')})}
+ for(const b of $('sb').querySelectorAll('[data-snd]'))b.onclick=()=>{const k=b.dataset.snd,v=S[k]===false;S[k]=v;save();b.lastChild.textContent=v?'On':'Off';b.setAttribute('aria-pressed',v);hush();if(v){if(k==='speak')speakUp([['Game on']]);else{wake();fx(k==='tone'?'next':'dhol3',0,.9)}}};
+ if(own){if($('o7'))sure($('o7'),'Tap again to end',()=>{G.ev.push('e');mult=1;$('sheet').close();draw()});$('o3').onclick=rename;$('o10').onclick=()=>{$('sheet').close();$('fresh').onclick()};if($('o9'))$('o9').onclick=()=>{$('sheet').close();$('again').onclick()};if($('o4'))sure($('o4'),'Tap again to restart',()=>{$('sheet').close();if(replay(G).won.length){leaveGame();rematch(G,G.first)}else{G.ev=[];mult=1;draw();toast('Game restarted')}});sure($('o5'),'Tap again to delete',()=>{drop(G);S.game=null;$('sheet').close();if(on)mic();showHome();toast('Game deleted')})}
  else if($('o6'))sure($('o6'),'Tap again to delete',()=>{if(!TRUST)return joinSheet(options);const no=W.no;stopWatch();drop({no,net:{no}});showHome();toast('Game deleted')})}
 function drop(G){G.aborted=1;if(G.key){H=hist().filter(x=>x.key!==G.key);keep()}const no=G.net?.no||G.no;if(no){(S.del??=[]).push(no);if(LIVE)LIVE=LIVE.filter(x=>x.no!==no);save();sync()}}
 function rename(){const G=S.game;sheet('Player names',`<form id="nf" style="display:grid;gap:10px">${ppl(G).map((v,i)=>`${G.teams&&(!i||colOf(G,i)!==colOf(G,i-1))?`<h3>Team ${colOf(G,i)+1}</h3>`:''}<input class="nm" list="nl" maxlength="18" autocomplete="off" value="${esc(v)}" aria-label="Player ${i+1} name">`).join('')}<datalist id="nl">${S.people.map(v=>`<option value="${esc(v)}">`).join('')}</datalist><p id="ne" class="err" role="alert"></p><button class="pri" style="min-height:54px">Save names</button></form>`);
@@ -583,8 +602,10 @@ $('play').onclick=()=>{const a=S.names.slice(0,S.n).map(v=>v.trim()),low=a.filte
  newGame();navigator.storage?.persist?.().catch(()=>{})};
 const leave=()=>{if(on)mic();stopWatch();$('say').hidden=true;$('dlg').close();showHome();scrollTo(0,0)};
 $('back').onclick=leave;$('fresh').onclick=()=>{const w=W;leave();if(!w)$('hnew').click()};$('stats').onclick=options;$('close').onclick=()=>$('dlg').close();
-$('again').onclick=()=>{const G=S.game;$('dlg').close();learn(G);S.game={...G,learnt:0,id:Date.now(),key:undefined,no:undefined,net:G.net?{}:undefined,first:(G.first+1)%G.names.length,ev:[]};mult=1;draw()};
-$('dundo').onclick=undo;
+function rematch(G,first){S.game={...G,learnt:0,id:Date.now(),key:undefined,no:undefined,net:G.net?{}:undefined,first,ev:[]};mult=1;draw()}
+$('again').onclick=()=>{const G=S.game;$('dlg').close();rematch(G,(G.first+1)%G.names.length)};
+$('dundo').onclick=undo;$('dhome').onclick=()=>leave();
+$('fin').onclick=e=>{const f=e.target.closest('button')?.dataset.f;if(f==='again')$('again').onclick();else if(f==='new')$('fresh').onclick();else if(f==='home')leave();else if(f==='stats')table(false);else if(f==='undo')undo()};
 // a tap counts when the finger lifts on the button it pressed, even if it slid a little
 const press=(el,go)=>{const live=new Map();el.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!e.button)live.set(e.pointerId,b)});
  el.addEventListener('pointerup',e=>{const b=live.get(e.pointerId);live.delete(e.pointerId);if(!b||b.disabled)return;const q=b.getBoundingClientRect();if(e.clientX>q.left-14&&e.clientX<q.right+14&&e.clientY>q.top-14&&e.clientY<q.bottom+14)go(b)});
