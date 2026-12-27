@@ -1,3 +1,4 @@
 laugh, laugh2, chicken, sheep, crash, pop, blast, triple: npm "game-sound-effects" (Kenney, OpenGameArt, Freesound authors), CC0 1.0
 win and the applause in dholbig: "sfx-brain-kit" (SFX Kit by Wyzowl), CC0 1.0
 boo, wah, dhol, dhol3, dholbig, drama, next: made for this app
+boom: mixed from the two packs above, CC0 1.0

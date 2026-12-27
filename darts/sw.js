@@ -1,5 +1,5 @@
 // Uses the newest page when online and the saved copy when offline or slow.
-const C='darts-v20',F=['./','manifest.webmanifest','icon-192.png','board.webp','saira-500.woff2','saira-600.woff2','saira-700.woff2','saira-800.woff2',...['boo','wah','laugh','chicken','laugh2','sheep','drama','crash','dhol3','dhol','dholbig','win','next'].map(n=>'sounds/'+n+'.mp3')];
+const C='darts-v21',F=['./','manifest.webmanifest','icon-192.png','board.webp','saira-500.woff2','saira-600.woff2','saira-700.woff2','saira-800.woff2',...['boo','laugh','chicken','laugh2','sheep','crash','pop','boom','win','next'].map(n=>'sounds/'+n+'.mp3')];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const old=(await caches.keys()).filter(n=>n.startsWith('darts-')&&n!==C);
