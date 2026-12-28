@@ -124,6 +124,8 @@ input{background:#153b2e;color:#fff;border-radius:14px;font-weight:500;font-size
 .nw{color:#a9c4b8;margin:8px 2px}.rc .ds{color:#fff;margin-top:6px;line-height:1.35}
 .rc .qq{margin:0 0 4px;color:#a9c4b8;line-height:1.3}
 .st.bad{color:#ff8b8b;font-weight:600}
+.tb{display:block;height:6px;border-radius:99px;background:#153b2e;overflow:hidden;margin-top:-10px;text-decoration:none}.tb i{display:block;height:100%;border-radius:99px;background:#fff;transform-origin:0 50%;transition:transform .16s linear}
+.bar #sec{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}.hot .bar #sec{color:#ff8b8b}.hot .tb i{background:#e23b32}
 [hidden]{display:none!important}
 input:disabled{opacity:.6}
 </style>
@@ -179,6 +181,10 @@ let wl;const awake=async()=>{try{if(joined)wl=await navigator.wakeLock?.request(
 const acked=()=>(s?.got?.[me.id]||0)>=mine.n;
 let guard=0;const pick=v=>{if(s?.ph!=='q'||Date.now()<guard||v===mine.v||mineLeft())return;mine={r:s.run,q:s.qi,v,n:Math.max(mine.n||0,s.got?.[me.id]||0)+1,t:Date.now()};put('tq-a',mine);const A={id:me.id,r:mine.r,q:mine.q,v,n:mine.n};send('ans',A);[350,900].forEach(t=>setTimeout(()=>mine.n===A.n&&mine.q===A.q&&!acked()&&send('ans',A),t));navigator.vibrate?.(12);patch()};
 
+/* timer */
+const clock=()=>{const n=$('#sec');if(!n||!s)return;const D=(s.dur||20)*1000,on=s.ph==='q'&&!s.hold,l=s.ph!=='q'?0:s.hold?D:Math.max(0,end-Date.now()),t=Math.ceil(l/1000),x=on?t+' s':'';if(n.textContent!==x)n.textContent=x;$('#arc').style.transform=`scaleX(${Math.min(1,l/D)})`;app.classList.toggle('hot',on&&t<=5)};
+setInterval(clock,150);
+
 /* leaving the quiz during a question */
 let unl=false,awT=0,aq=null,la=null,outQ=null;const now=()=>Date.now();
 const mineLeft=()=>{const l=!!s&&!(s.al||[]).includes(me.id)&&(s.x?.[me.id]||(outQ&&outQ.q===s.qi&&outQ.r===s.run?(mine.v===null?1:2):0));return l||0};
@@ -190,7 +196,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){awT=now();
 
 /* ---------- screens ---------- */
 const tick='<svg viewBox="0 0 60 60"><path d="M12 32L25 45L49 17"/></svg>',cross='<svg viewBox="0 0 60 60"><path d="M15 15L45 45M45 15L15 45"/></svg>';
-const top=()=>`<div class="bar"><div class="av">${esc(me.a)}</div><span>${esc(me.n)}</span>${s.sc?.[me.id]?`<b>${s.sc[me.id][0]} pts</b>`:''}</div>`;
+const top=()=>`<div class="bar"><div class="av">${esc(me.a)}</div><span>${esc(me.n)}</span>${s.sc?.[me.id]?`<b>${s.sc[me.id][0]} pts</b>`:['q','lock'].includes(s.ph)?'<b id="sec"></b>':''}</div>${['q','lock'].includes(s.ph)?'<u class="tb"><i id="arc"></i></u>':''}`;
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const mid=(h,p='',x='')=>top()+`<div class="mid">${x}<h1>${h}</h1>${p?`<p>${p}</p>`:''}</div>`;
 const eq=`<div class="eq">${'<i></i>'.repeat(9)}</div>`;
@@ -198,7 +204,7 @@ let wr=false;
 const list=(q,a)=>{const w=q.filter((x,i)=>!a[i]?.[1]).length;return `<div class="tg" role="group"><button data-a="wr" data-v="0" aria-pressed="${!wr}">All answers</button><button data-a="wr" data-v="1" aria-pressed="${wr}">My wrong answers (${w})</button></div>`+(wr&&!w?'<p class="nw">Nothing wrong so far</p>':'')+`<div class="rc">${q.map(([n,t,c,d],i)=>{const v=a[i],ok=v?.[1];if(wr&&ok)return '';const same=v&&String(v[0]).toLowerCase()===c.toLowerCase();return `<div><em>${n}</em><span>${t?`<small class="qq">${esc(t)}</small>`:''}${esc(c)}${ok&&same?'':`<small>${v?'You said '+esc(v[0]):'No answer'}</small>`}${wr&&d?`<small class="ds">${esc(d)}</small>`:''}</span><svg viewBox="0 0 60 60" stroke="${ok?'#5fd6a5':'#ff8b8b'}" style="stroke-width:9"><path d="${ok?'M12 32L25 45L49 17':'M15 15L45 45M45 15L15 45'}"/></svg></div>`}).join('')}</div>`};
 const V={
 q(){
-  const h=top()+`<h2>${s.ty==='tune'?'Which song is this?':esc(s.q)}</h2>`,st='<div class="st" id="st"></div>';
+  const h=top()+`<h2>${esc(s.q)}</h2>`,st='<div class="st" id="st"></div>';
     return h+(`<div class="os">${s.o.map((o,i)=>`<button class="o" data-a="p" data-i="${i}"><span>${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>`)+st;
 },
 rev(){const a=s.ra?.[me.id];if(!a||!s.rq?.length)return mid('Answers','Look at the big screen');return top()+`<h2>Your answers</h2>`+list(s.rq,a)},
@@ -211,7 +217,7 @@ function patch(){
   if(!s||!joined||!['q','lock'].includes(s.ph)||!$('#st'))return;const X=mineLeft(),L=s.ph==='lock'||!!X,v=mine.v,w=$('.os')||$('.ss');
   if(w){w.classList.toggle('lock',L);w.classList.toggle('has',v!==null);w.querySelectorAll('[data-a=p]').forEach((b,i)=>{b.classList.toggle('on',v===i);b.disabled=L;b.setAttribute('aria-pressed',v===i)})}
   const f=$('#txt')||$('#num');if(f){f.disabled=L;const b=$('.big');b.hidden=L;b.textContent=v===null?'Send answer':'Change answer'}
-  const t=X===1?'You left the quiz, so you cannot answer this question':L?(v===null?'No answer sent':'Answer locked'):v===null?(f?'Type your answer':'Pick your answer'):!acked()?'Sending':'Answer saved';if($('#st').textContent!==t)$('#st').textContent=t;$('#st').classList.toggle('bad',X===1);
+  const t=X===1?'You left the quiz, so you cannot answer this question':L?(v===null?'No answer sent':'Answer locked'):v===null?(f?'Type your answer':'Pick your answer'):!acked()?'Sending':'Answer saved';if($('#st').textContent!==t)$('#st').textContent=t;$('#st').classList.toggle('bad',X===1);clock();
 }
 let lastTy='';
 function draw(force){
