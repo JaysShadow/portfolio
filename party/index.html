@@ -309,6 +309,7 @@ function prep(){const d=decks[1-on],n=peek();if(!dual||!d.ready||fade||moving||d
 function blend(d,ms){const from=decks[on];d.go=0;d.ok=false;d.prep=false;on=decks.indexOf(d);yt=d.p;els.forEach((e,i)=>e.classList.toggle('on',i===on));els[on].style.opacity=0;
  yt.setVolume(0);yt.unMute();fade={from,to:d,ms,t0:0};if(yt.getPlayerState()===1)live();else yt.playVideo()}
 // YouTube draws its title and buttons for about 4 s after a video starts and whenever it is paused; the picture waits for that to clear
+const plain=p=>{try{p.setOption?.('captions','track',{});p.unloadModule?.('captions')}catch(e){}};
 const CLEAR=4700;let stT=0;
 function still(on,after=0){clearTimeout(stT);const e=$('still');if(on){const u='https://i.ytimg.com/vi/'+cur.id+'/';e.onload=()=>{if(e.naturalWidth<200)e.src=u+'mqdefault.jpg'};if(!e.src.includes(cur.id))e.src=u+'maxresdefault.jpg';e.classList.add('up')}else stT=setTimeout(()=>e.classList.remove('up'),after)}
 function live(){if(!fade&&$('still').classList.contains('up'))still(false,CLEAR);moving=false;want=true;at=yt.getCurrentTime()||at;if(fade&&!fade.t0){fade.t0=performance.now();if(leaving)leaving.cut=leaving.at}icon()}
@@ -430,7 +431,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&started)a
 $('begin').onclick=()=>{started=true;want=true;$('start').classList.add('bye');setTimeout(()=>$('start').remove(),700);awake();still(true);moving=true;born=Date.now();icon();if(ready)yt.loadVideoById({videoId:cur.id,startSeconds:cueOf(cur)})};
 window.onYouTubeIframeAPIReady=()=>{for(const i of dual?[0,1]:[0]){const d=decks[i];d.p=new YT.Player('yt'+i,{videoId:cur.id,playerVars:{controls:0,playsinline:1,rel:0,start:Math.floor(cueOf(cur)),origin:location.origin},events:{
  onReady(){d.ready=true;d.p.getIframe?.().setAttribute('tabindex','-1');if(i===0){yt=d.p;ready=true;if(started)yt.loadVideoById({videoId:cur.id,startSeconds:cueOf(cur)})}},
- onStateChange(e){if(e.data===1){
+ onApiChange(){plain(d.p)},
+ onStateChange(e){if(e.data===1){plain(d.p);
    if(i===on){if(!d.go)live();return}
    if(d.prep){d.prep=false;d.p.pauseVideo();d.p.seekTo(cueOf(d.song),true);d.ok=true}
    else if(d.go){if(want)blend(d,d.go);else{d.go=0;d.p.pauseVideo();d.ok=true}}
