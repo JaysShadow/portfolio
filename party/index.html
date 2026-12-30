@@ -7,7 +7,15 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hook Step">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Hook Step</title>
+<meta name="description" content="Party songs, only the best part, mixed one into the next.">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="app.webmanifest">
+<meta property="og:title" content="Hook Step"><meta property="og:description" content="Party songs, only the best part, mixed one into the next."><meta property="og:type" content="website">
+<meta property="og:url" content="https://jaysshadow.github.io/portfolio/party/"><meta property="og:image" content="https://jaysshadow.github.io/portfolio/party/share.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -102,7 +110,8 @@ li.off{opacity:.35}
 .none{padding:24px 12px;color:var(--dim)}
 .start{position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:30px;padding:clamp(24px,6vw,80px);overflow:hidden}
 .start h2{font-weight:800;font-stretch:75%;font-size:clamp(104px,min(25vw,38vh),400px);line-height:.76;letter-spacing:-.035em;color:var(--a)}
-.start h2 span{color:var(--b)}
+.start h2 span{color:var(--b)}.mark{position:absolute;left:clamp(24px,6vw,80px);top:calc(clamp(24px,6vw,64px) + env(safe-area-inset-top));width:clamp(64px,9vh,104px);height:auto}
+@media(max-height:560px){.mark{left:auto;right:clamp(24px,6vw,80px)}}
 .start .next{flex:none;background:var(--ink);height:68px;border-radius:34px;font-size:24px;padding:0 38px}
 .start.bye{transform:translateY(-100%);transition:transform .55s cubic-bezier(.7,0,.2,1);pointer-events:none}
 .tv .app{grid-template-columns:minmax(0,1fr)}.tv .list,.tv .scrub,.tv #side{display:none}
@@ -144,7 +153,7 @@ h1{font-size:clamp(42px,13vw,76px)}h1.long{font-size:clamp(34px,10vw,58px)}
 </style>
 </head>
 <body data-side="0">
-<div class="start" id="start"><h2>Hook<br><span>Step</span></h2><button class="next" id="begin">Start the party</button></div>
+<div class="start" id="start"><svg class="mark" viewBox="88 88 336 336" aria-hidden="true"><defs><linearGradient id="hsg" x1="192" x2="320" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#FF3D84"/><stop offset="1" stop-color="#FFB627"/></linearGradient></defs><rect x="88" y="88" width="104" height="296" rx="50" fill="#FF3D84"/><rect x="320" y="128" width="104" height="296" rx="50" fill="#FFB627"/><rect x="140" y="214" width="232" height="84" fill="url(#hsg)"/></svg><h2>Hook<br><span>Step</span></h2><button class="next" id="begin">Start the party</button></div>
 <div class="app">
 <main class="stage">
 <div class="box"><div class="screen"><div class="deck on"><div id="yt0"></div></div><div class="deck"><div id="yt1"></div></div><img id="still" alt=""></div></div>
@@ -472,26 +481,31 @@ function mix(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*
 function fill(){const p=pool();while(p.length&&order.length-pos<16){const m=shuffle?mix(p):p.slice();if(m.length>1&&m[0]===(order[order.length-1]||cur))m.push(m.shift());order=order.concat(m)}}
 function deal(){const p=pool();order=shuffle?mix(p):p;if(shuffle&&cur&&order.length>1&&order[0]===cur)order.push(order.shift());pos=shuffle?-1:order.indexOf(cur);fill()}
 // clip: 1 = auto (song's own start and end cues), seconds, or 0 = full
-const SKIP=2400,cross=()=>6000;
+// iPhone and iPad: a page cannot fade volume and only one video may have sound, so the sound switches in one go and the picture dissolves
+const touch=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+const SKIP=touch?900:2400,cross=()=>touch&&dual?900:6000;
 const cueOf=s=>startOf(s);
 const startOf=s=>clip?s.h:0;
 const endOf=s=>clip?Math.min(clip===1?s.x:s.h+clip,s.len-1):s.len;
-// two decks: the idle one holds the next song paused at its hook (iPhone only lets a tapped video play sound, so one deck there)
-const dual=!(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1));
+// two decks: the idle one holds the next song paused at its hook. dual drops to false if the phone refuses sound from the second one
+let dual=true;
 const decks=[{},{}];let on=0,fade=null;
 const els=document.querySelectorAll('.deck');els[0].style.opacity=1;
 function peek(){if(queued.length)return queued[0];while(order[pos+1]&&dead.has(order[pos+1].id))pos++;return order[pos+1]}
-function prep(){const d=decks[1-on],n=peek();if(!dual||!d.ready||fade||moving||d.go||!n||n===cur||d.song===n)return;d.song=n;d.ok=false;d.prep=true;d.p.mute();d.p.loadVideoById({videoId:n.id,startSeconds:cueOf(n)})}
+function prep(){const d=decks[1-on],n=peek();if(!dual||!d.ready||fade||moving||d.go||!n||n===cur||d.song===n)return;d.song=n;d.ok=false;d.prep=true;d.since=Date.now();d.p.mute();d.p.loadVideoById({videoId:n.id,startSeconds:cueOf(n)})}
 // blend: the incoming song rises under the outgoing one (equal power, so loudness stays level)
 function blend(d,ms){const from=decks[on];d.go=0;d.ok=false;d.prep=false;on=decks.indexOf(d);yt=d.p;els.forEach((e,i)=>e.classList.toggle('on',i===on));els[on].style.opacity=0;
- yt.setVolume(0);yt.unMute();fade={from,to:d,ms,t0:0};if(yt.getPlayerState()===1)live();else yt.playVideo()}
+ if(!touch){yt.setVolume(0);yt.unMute()}fade={from,to:d,ms,t0:0};if(yt.getPlayerState()===1)live();else yt.playVideo()}
 // YouTube draws its title and buttons for about 4 s after a video starts and whenever it is paused; the picture waits for that to clear
 const plain=p=>{try{p.setOption?.('captions','track',{});p.unloadModule?.('captions')}catch(e){}};
 const CLEAR=4700;let stT=0;
 function still(on,after=0){clearTimeout(stT);const e=$('still');if(on){const u='https://i.ytimg.com/vi/'+cur.id+'/';e.onload=()=>{if(e.naturalWidth<200)e.src=u+'mqdefault.jpg'};if(!e.src.includes(cur.id))e.src=u+'maxresdefault.jpg';e.classList.add('up')}else if(!after)e.classList.remove('up');else stT=setTimeout(()=>e.classList.remove('up'),after)}
 function live(){if($('still').classList.contains('up'))still(false,CLEAR);moving=false;want=true;at=yt.getCurrentTime()||at;if(fade&&!fade.t0){fade.t0=performance.now();if(leaving)leaving.cut=leaving.at}icon()}
-function settle(){if(!fade)return;const f=fade;fade=null;leaving=null;side^=1;f.from.p.pauseVideo();f.from.song=null;f.to.p.setVolume(100);els[on].style.opacity=1;els[1-on].style.opacity=0}
-setInterval(()=>{if(!fade||!fade.t0)return;const x=Math.min(1,(performance.now()-fade.t0)/fade.ms),a=x*Math.PI/2;fade.to.p.setVolume(Math.round(100*Math.sin(a)));fade.from.p.setVolume(Math.round(100*Math.cos(a)));const ms=performance.now()-fade.t0,v=Math.max(fade.ms,CLEAR+900);els[on].style.opacity=Math.max(0,Math.min(1,(ms-CLEAR)/(v-CLEAR)));if(ms>=v)settle()},50);
+function swap(f){if(f.sw)return;f.sw=true;f.from.p.mute();f.to.p.setVolume(100);f.to.p.unMute()}
+// the phone refused the second player: go back to one, on the player that is allowed to make sound
+function single(){const k=fade?decks.indexOf(fade.from):on,o=decks[1-k];dual=false;fade=null;leaving=null;o.go=0;o.prep=o.ok=false;o.song=null;on=k;yt=decks[k].p;o.p.mute();o.p.pauseVideo();els[k].style.opacity=1;els[1-k].style.opacity=0;moving=true;want=true;born=Date.now();token++;still(true);at=cueOf(cur);yt.unMute();yt.setVolume(100);yt.loadVideoById({videoId:cur.id,startSeconds:at});icon()}
+function settle(){if(!fade)return;const f=fade;if(touch)swap(f);fade=null;leaving=null;side^=1;f.from.p.pauseVideo();f.from.song=null;f.to.p.setVolume(100);els[on].style.opacity=1;els[1-on].style.opacity=0}
+setInterval(()=>{if(!fade||!fade.t0)return;if(touch){swap(fade);if(!fade.ok&&performance.now()-fade.t0>800){if(want&&(fade.to.p.getPlayerState()===2||fade.to.p.isMuted?.()))return single();fade.ok=true}}const x=Math.min(1,(performance.now()-fade.t0)/fade.ms),a=x*Math.PI/2;fade.to.p.setVolume(Math.round(100*Math.sin(a)));fade.from.p.setVolume(Math.round(100*Math.cos(a)));const ms=performance.now()-fade.t0,v=Math.max(fade.ms,CLEAR+900);els[on].style.opacity=Math.max(0,Math.min(1,(ms-CLEAR)/(v-CLEAR)));if(ms>=v)settle()},50);
 function advance(ms=SKIP){peek();let s;if(queued.length)s=queued.shift();else{fill();s=order[++pos];fill()}if(s)load(s,false,ms)}
 let leaving=null,side=0;
 function load(s,back,ms=SKIP){if(!moving||!leaving){settle();leaving=dual&&started&&cur&&!moving?{s:cur,at,cut:null}:null}if(!dual&&started)side^=1;if(cur&&!back&&cur!==s)hist.push(cur);cur=s;free=false;at=seekTo=cueOf(s);moving=true;token++;want=true;born=Date.now();
@@ -631,10 +645,14 @@ let idle;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idl
 function tv(on){document.body.classList.toggle('tv',on);wake();if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()}
 $('tv').onclick=()=>tv(!document.body.classList.contains('tv'));
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('tv')});
-async function awake(){try{await navigator.wakeLock?.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&started)awake()});
+let lock=null,back=false;async function awake(){if(lock&&!lock.released)return;try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
+addEventListener('pointerup',()=>{if(started)awake()});
+// phones pause the video when the app is left: pick up where it stopped on return
+const phone=touch||/Android/.test(navigator.userAgent);
+document.addEventListener('visibilitychange',()=>{if(!started)return;if(document.hidden){back=phone&&want;return}awake();if(!back)return;back=false;want=true;icon();
+ setTimeout(()=>{if(!ready||yt.getPlayerState()===1)return;settle();yt.playVideo();setTimeout(()=>{if(!moving&&yt.getPlayerState()!==1){want=false;icon()}},2500)},350)});
 $('begin').onclick=()=>{started=true;want=true;$('start').classList.add('bye');setTimeout(()=>$('start').remove(),700);awake();still(true);moving=true;born=Date.now();icon();if(ready)yt.loadVideoById({videoId:cur.id,startSeconds:cueOf(cur)})};
-window.onYouTubeIframeAPIReady=()=>{for(const i of dual?[0,1]:[0]){const d=decks[i];d.p=new YT.Player('yt'+i,{videoId:cur.id,playerVars:{controls:0,playsinline:1,rel:0,start:Math.floor(cueOf(cur)),origin:location.origin},events:{
+window.onYouTubeIframeAPIReady=()=>{for(const i of [0,1]){const d=decks[i];d.p=new YT.Player('yt'+i,{videoId:cur.id,playerVars:{controls:0,playsinline:1,rel:0,start:Math.floor(cueOf(cur)),origin:location.origin},events:{
  onReady(){d.ready=true;d.p.getIframe?.().setAttribute('tabindex','-1');if(i===0){yt=d.p;ready=true;if(started)yt.loadVideoById({videoId:cur.id,startSeconds:cueOf(cur)})}},
  onApiChange(){plain(d.p)},
  onStateChange(e){if(e.data===1){plain(d.p);
@@ -643,9 +661,10 @@ window.onYouTubeIframeAPIReady=()=>{for(const i of dual?[0,1]:[0]){const d=decks
    else if(d.go){if(want)blend(d,d.go);else{d.go=0;d.p.pauseVideo();d.ok=true}}
    else if(!(fade&&fade.from===d))d.p.pauseVideo();return}
   if(i!==on||moving)return;
-  if(e.data===2&&started&&!fade){want=false;icon()}else if(e.data===0)advance()},
+  if(e.data===2&&started&&!fade){if(phone&&document.hidden)back=back||want;want=false;icon()}else if(e.data===0)advance()},
  onError(){if(i!==on&&!d.go){if(d.song)dead.add(d.song.id);d.song=null;return}d.go=0;d.song=null;dead.add(cur.id);const t=token;setTimeout(()=>{if(t===token)advance()},400)}}})}};
-setInterval(()=>{if(ready&&started&&moving&&want){const a=Date.now()-born;if(a>20000)return advance();if(!decks[1-on].go&&a>4000&&a%4000<200&&[5,-1,2].includes(yt.getPlayerState()))yt.playVideo()}
+setInterval(()=>{if(ready&&started&&moving&&want){const a=Date.now()-born;if(touch&&dual&&a>6000&&decks[1-on].go)return single();if(a>20000)return advance();if(!decks[1-on].go&&a>4000&&a%4000<200&&[5,-1,2].includes(yt.getPlayerState()))yt.playVideo()}
+ {const d=decks[1-on];if(touch&&dual&&d.prep&&!fade&&!moving&&want&&!document.hidden&&Date.now()-d.since>10000){dual=false;d.prep=false;d.song=null}}
  if(!ready||!started||moving||yt.getPlayerState()!==1)return;const t=yt.getCurrentTime();if(!t)return;at=t;bars();if(Date.now()-born>1500)prep();
  if(fade)return;const ms=dual?cross():0,left=exitOf()-t;
  if(left*1000<=ms)advance(ms||SKIP);else if(!dual)yt.setVolume(left<2.5?Math.round(left/2.5*100):Math.min(100,Math.round((t-cueOf(cur))/2*100)+15))},200);
