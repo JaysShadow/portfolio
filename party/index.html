@@ -308,8 +308,8 @@ function prep(){const d=decks[1-on],n=peek();if(!dual||!d.ready||fade||moving||d
 // blend: the incoming song rises under the outgoing one (equal power, so loudness stays level)
 function blend(d,ms){const from=decks[on];d.go=0;d.ok=false;d.prep=false;on=decks.indexOf(d);yt=d.p;els.forEach((e,i)=>e.classList.toggle('on',i===on));els[on].style.opacity=0;
  yt.setVolume(0);yt.unMute();fade={from,to:d,ms,t0:0};if(yt.getPlayerState()===1)live();else yt.playVideo()}
-// YouTube draws its title and buttons for about 3 s after a video starts and whenever it is paused; the picture waits for that to clear
-const CLEAR=3300;let stT=0;
+// YouTube draws its title and buttons for about 4 s after a video starts and whenever it is paused; the picture waits for that to clear
+const CLEAR=4700;let stT=0;
 function still(on,after=0){clearTimeout(stT);const e=$('still');if(on){const u='https://i.ytimg.com/vi/'+cur.id+'/';e.onload=()=>{if(e.naturalWidth<200)e.src=u+'mqdefault.jpg'};if(!e.src.includes(cur.id))e.src=u+'maxresdefault.jpg';e.classList.add('up')}else stT=setTimeout(()=>e.classList.remove('up'),after)}
 function live(){if(!fade&&$('still').classList.contains('up'))still(false,CLEAR);moving=false;want=true;at=yt.getCurrentTime()||at;if(fade&&!fade.t0){fade.t0=performance.now();if(leaving)leaving.cut=leaving.at}icon()}
 function settle(){if(!fade)return;const f=fade;fade=null;leaving=null;side^=1;f.from.p.pauseVideo();f.from.song=null;f.to.p.setVolume(100);els[on].style.opacity=1;els[1-on].style.opacity=0}
