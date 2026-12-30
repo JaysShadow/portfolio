@@ -47,7 +47,7 @@ def seg(s):
 def ask(x,sr):
     # a real question tone: the last half second turns upwards instead of falling
     import pyworld as pw
-    x=x.astype(np.float64);f,t=pw.harvest(x,sr,f0_floor=60,f0_ceil=380);v=np.where(f>0)[0]
+    x=x.astype(np.float64);f,t=pw.dio(x,sr,f0_floor=60,f0_ceil=380);f=pw.stonemask(x,f,t,sr);v=np.where(f>0)[0]
     if len(v)<20:return x.astype(np.float32)
     e=v[-1];n=min(90,int((e-v[0])*.6));a=e-n;base=np.median(f[v]);g=f.copy()
     if n<12:return x.astype(np.float32)
@@ -77,12 +77,12 @@ def lines(q):
     elif t not in('tune','vid'):Q=[('Which film do these emojis show?' if t=='emo' else dot(q['q']),.5,.95)]+[('#%s %s%s'%('ABCD'[i],o,'?' if i==3 else ','),.24,1.) for i,o in enumerate(q['o'])]
     A=None if t=='tune' else [('It is '+r.lower()+'.',.3,.95),(dot(q['ds']),.1,1.)] if t=='tf' and q['ds'] else [('It is '+r.lower()+'.',.1,.95)] if t=='tf' else [('The odd one out is, '+r+'.',.3,.95),(dot(q['ds']),.1,1.)] if t=='odd' else [('The correct answer is, '+r+'.',.1,.95)]
     return Q,A
-R=['Movies and music','Cricket and sports','Hindu history and epics','Life in Canada','Science and computers','Money and business','India and politics','News, memes and trends'];one=lambda *t:[(x,.35,.95) for x in t]
+one=lambda *t:[(x,.35,.95) for x in t]
 G={'hello':one('Namaskar! Welcome to the Thook Group Quiz Night.','I will ask the questions. You will answer on your phone.','Please stay on the quiz. If you leave it during a question, you cannot answer that question.','So, shall we begin?'),
  'tie':one('And now, the tie-breaker!','Everybody gives me one number. The closest guess wins.','If scores are level, this will decide it. Are you ready?'),'board':one("Let us look at the scores."),'lead':one('So, who is in the lead? Here it is.'),'level':one('Oh! It is level at the top!'),'drum':one('And the winner is'),'win':one('Congratulations! Very well played.'),
  'tune':one('Listen carefully.','Which song is this?'),'back':one('This one is playing backwards.','Which song is it?'),'vid':one('Watch carefully.','Which film is this?'),
  'go':one('Your time starts now.'),'ans':one('What is your answer?'),'think':one('Think carefully.'),'n1':one('Here is your first question.'),'n30':one('And now, the last question.')}
-for i,r in enumerate(R):G[f'r{i}']=one(f'Round {i+1}.',r+'.')
+for i,r in enumerate(['one','two','three','four','five','six']):G[f'k{i+1}']=one(f'Round {r}.' if i<5 else 'Round six. This is the last round.','Five questions.')
 for i in range(2,30):G[f'n{i}']=one(f'Question number {i}.')
 J={'_'+k:v for k,v in G.items()}
 for q in json.loads(unlock(H+'/bank.bin')):
