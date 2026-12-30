@@ -15,3 +15,7 @@ One question per line:
 - Question 110 characters at most, each option 34 at most. Do not use the | character.
 
 Commands are at the top of `bank.mjs`.
+
+## Host voice
+
+`../host/v/` holds the recorded host voice, one encrypted file per line. After adding questions run `voice.py` (instructions at the top of the file). It records only what is missing and deletes what is no longer used. If a recording is missing, the browser voice reads that line instead.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Records the quiz host's voice (Indian accent) for every question that has no recording yet.
-   pip install --break-system-packages kokoro-onnx soundfile librosa cryptography   (ffmpeg is needed too)
+   pip install --break-system-packages kokoro-onnx soundfile librosa pyworld cryptography   (ffmpeg is needed too)
    QUIZ_CODE=xxxx python3 voice.py                      record what is missing, delete what is no longer needed
    QUIZ_CODE=xxxx python3 voice.py lex names.txt        first add Indian names, one per line: Name=देवनागरी
 Recordings are encrypted, because this repository is public. Never commit them, or the names, in plain text.
@@ -44,13 +44,29 @@ def ph(t):
 def seg(s):
     if not re.search(r'\w',s):return s
     m=re.match(r'^(\W*)(.*?)(\W*)$',s,re.S);return m[1]+' '+en(m[2])+m[3]
+def ask(x,sr):
+    # a real question tone: the last half second turns upwards instead of falling
+    import pyworld as pw
+    x=x.astype(np.float64);f,t=pw.harvest(x,sr,f0_floor=60,f0_ceil=380);v=np.where(f>0)[0]
+    if len(v)<20:return x.astype(np.float32)
+    e=v[-1];n=min(90,int((e-v[0])*.6));a=e-n;base=np.median(f[v]);g=f.copy()
+    if n<12:return x.astype(np.float32)
+    st=f[v[v>=a][0]]
+    for i in range(a,e+1):
+        if f[i]>0:
+            u=(i-a)/n;goal=max(min(st,base*1.05),base*.92)*(1+.42*max(0,u-.25)/.75);w=min(1,u*4);g[i]=f[i]*(1-w)+goal*w
+    y=pw.synthesize(g,pw.cheaptrick(x,f,t,sr),pw.d4c(x,f,t,sr),sr)[:len(x)]
+    k=max(0,int(t[a]*sr));y=np.pad(y,(0,len(x)-len(y)));r=min(int(.02*sr),len(x)-k);m=np.zeros(len(x));m[k:k+r]=np.linspace(0,1,r);m[k+r:]=1
+    return (x*(1-m)+y*m).astype(np.float32)
 LET=dict(A='ˈeː',B='bˈiː',C='sˈiː',D='ɖˈiː')
 def speak(parts,out):
     a=[]
     for t,gap,sp in parts:
         p=(LET[t[1]]+', '+ph(t[3:]) if t[0]=='#' else ph(t));p=p[:500]
-        if t.startswith('#D'):p='ɔr '+p
-        x,sr=K.create(p,voice=VO,speed=sp,is_phonemes=True);x,_=librosa.effects.trim(x,top_db=40);a+=[x,np.zeros(int(gap*sr),np.float32)]
+        if t.startswith('#D'):p='ɔːr, '+p
+        x,sr=K.create(p,voice=VO,speed=sp,is_phonemes=True);x,_=librosa.effects.trim(x,top_db=40)
+        if t.endswith('?'):x=ask(x,sr)
+        a+=[x,np.zeros(int(gap*sr),np.float32)]
     x=np.concatenate(a);x=x/max(np.abs(x).max(),.01)*.9
     r=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar','24000','-ac','1','-i','-','-af','loudnorm=I=-15:TP=-1.5:LRA=9','-ar','48000','-c:a','libopus','-b:a','28k','-f','ogg','-'],input=x.astype('<f4').tobytes(),capture_output=True,check=True).stdout;put(out,r)
 dot=lambda t:t if t[-1] in '.?!' else t+'.'
