@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#08080d">
-<title>Bollywood Quiz</title>
+<title>Quiz Night</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600&display=swap">
 <style>
@@ -147,7 +147,7 @@ function draw_(force){
   const out=s?.tb&&!s.tb.includes(me.id)&&['q','lock'].includes(s.ph);if(joined&&s&&!out&&['q','lock'].includes(s.ph)){const k='Q'+s.run+s.qi;if(shown!==k){const keep=false,y=scrollY;app.innerHTML=V.q();draw_.h='';shown=k;lastTy=s.ty;guard=Date.now()+600;app.classList.remove('in');void app.offsetWidth;app.classList.add('in');scrollTo(0,keep?y:0)}patch();return}
   lastTy='';
   let h,k;
-  if(!joined){k='join'+!!s;h=`<div class="mid"><h1>Bollywood Quiz</h1><div class="av xl" id="pv">${esc(me.a)}</div>
+  if(!joined){k='join'+!!s;h=`<div class="mid"><h1>Quiz Night</h1><div class="av xl" id="pv">${esc(me.a)}</div>
 ${room?'':'<input id="rm" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Room code" aria-label="Room code">'}
 <input id="nm" maxlength="14" autocomplete="off" placeholder="Your name" aria-label="Your name" value="${esc(me.n)}"><div class="avs">${AV.map(a=>`<button class="${a===me.a?'on':''}" data-a="av" data-v="${a}" aria-label="Choose ${a}">${a}</button>`).join('')}</div><button class="big" data-a="join">Join the game</button></div>`;k='join'}
   else if(!s){k='wait';h=`<div class="mid"><div class="av xl">${esc(me.a)}</div><h1>Joining</h1></div>`}
