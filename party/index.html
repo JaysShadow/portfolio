@@ -157,6 +157,25 @@ body:not(.shut):not(.tv) .then p{line-height:1.15}body:not(.shut):not(.tv) .then
 body:not(.shut):not(.tv) .lab{display:none}#nin{display:inline!important;font-variant-numeric:tabular-nums}.shut #nin,.tv #nin{display:none!important}body:not(.shut):not(.tv) #mix{height:clamp(50px,7.200vh,96px)}
 body:not(.shut):not(.tv) .ic{width:44px;height:44px}body:not(.shut):not(.tv) .next{height:44px;font-size:18px;padding:0 20px}body:not(.shut):not(.tv) .seg{height:42px}
 }
+/* list hidden: the video fills the window; song names sit in the button row */
+@media(min-width:1100px){
+body.shut:not(.tv) .stage{grid-template-columns:auto auto auto minmax(0,1fr) auto auto;grid-template-rows:minmax(0,1fr) auto auto;gap:clamp(6px,1vh,12px) 12px;align-items:center;padding:clamp(8px,1.2vh,14px) clamp(12px,1.2vw,24px) clamp(8px,1.1vh,14px)}
+body.shut:not(.tv) .box{grid-column:1/-1;grid-row:1;height:100%;container-type:size;align-items:center}
+body.shut:not(.tv) .screen{aspect-ratio:auto;max-width:none;width:min(100cqw,calc(100cqh*2.5));height:min(100cqh,56.25cqw)}
+body.shut:not(.tv) .deck{inset:auto 0;top:50%;height:auto;aspect-ratio:16/9;transform:translateY(-50%)}
+body.shut:not(.tv) .mixbox{grid-column:1/-1;grid-row:2}body.shut:not(.tv) .lab{display:none}body.shut:not(.tv) #mix{height:clamp(50px,7vh,96px)}
+body.shut:not(.tv) .ctl{display:contents}body.shut:not(.tv) .ctl>*{grid-row:3}body.shut:not(.tv) .scrub{display:none}
+body.shut:not(.tv) .ic{width:46px;height:46px}body.shut:not(.tv) .next{height:46px;font-size:18px;padding:0 20px}body.shut:not(.tv) .seg{height:44px}
+body.shut:not(.tv) .names{grid-column:4;grid-row:3;flex-direction:row;align-items:center;justify-content:space-between;gap:24px;padding:0 12px}
+body.shut:not(.tv) .song{display:flex;align-items:baseline;gap:12px;flex:1}
+body.shut:not(.tv) h1,body.shut:not(.tv) h1.long{font-size:clamp(24px,min(2.3vw,4.8vh),50px);line-height:1;padding-top:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+body.shut:not(.tv) .film{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 4 auto;min-width:0;font-size:clamp(14px,1vw,19px)}
+body.shut:not(.tv) .then{flex-direction:row;align-items:center;width:auto;max-width:48%;gap:12px;flex:0 1 auto}body.shut:not(.tv) .then img{width:clamp(66px,6.600vh,104px);border-bottom-width:2px}
+body.shut:not(.tv) .then p{line-height:1.15;white-space:nowrap}body.shut:not(.tv) .then b{font-size:clamp(16px,1.3vw,23px);-webkit-line-clamp:1}
+body.shut:not(.tv) #nin{display:inline!important}
+body.shut:not(.tv) #side{right:calc(clamp(12px,1.2vw,24px) + 10px);top:calc(clamp(8px,1.2vh,14px) + 10px);background:#000;color:var(--ink);opacity:.6;transition:opacity .2s}body.shut:not(.tv) #side:hover,body.shut:not(.tv) #side:focus-visible{opacity:1}
+body.shut:not(.tv) .nyc{right:auto;left:12px}
+}
 @media(max-width:900px){
 .grip{width:36px}
 body{overflow:auto}html,body{height:auto}
