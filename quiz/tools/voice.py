@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Records the quiz host's voice (Indian accent) for every question that has no recording yet.
+   pip install --break-system-packages kokoro-onnx soundfile librosa cryptography   (ffmpeg is needed too)
+   QUIZ_CODE=xxxx python3 voice.py                      record what is missing, delete what is no longer needed
+   QUIZ_CODE=xxxx python3 voice.py lex names.txt        first add Indian names, one per line: Name=देवनागरी
+Recordings are encrypted, because this repository is public. Never commit them, or the names, in plain text.
+The speech model (Kokoro, Apache 2.0) is downloaded once from GitHub into ~/.cache/quiz-voice."""
+import os,sys,re,json,gzip,hashlib,subprocess,urllib.request
+import numpy as np
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+H=os.environ.get('QUIZ_HOST') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'../host');V=H+'/v'
+code=re.sub('[^A-Z0-9]','',os.environ.get('QUIZ_CODE','').upper()) or sys.exit('Set QUIZ_CODE')
+kd=lambda s:hashlib.pbkdf2_hmac('sha256',code.encode(),s,600000,32);VK=AESGCM(kd(b'quiz-night-voice'))
+def unlock(f):b=open(f,'rb').read();return gzip.decompress(AESGCM(kd(b[:16])).decrypt(b[16:28],b[28:],None)).decode()
+def put(f,d):iv=os.urandom(12);open(f,'wb').write(iv+VK.encrypt(iv,d,None))
+def take(f):b=open(f,'rb').read();return VK.decrypt(b[:12],b[12:],None)
+os.makedirs(V,exist_ok=True);LF=V+'/names.bin';LEX=json.loads(take(LF)) if os.path.exists(LF) else {}
+if sys.argv[1:2]==['lex']:
+    for l in re.split(r'[\n|]',open(sys.argv[2],encoding='utf8').read()):
+        a,_,b=l.partition('=')
+        if a.strip() and b.strip():LEX[a.strip()]=b.strip()
+    put(LF,json.dumps(LEX,ensure_ascii=False).encode());print(len(LEX),'names')
+C=os.path.expanduser('~/.cache/quiz-voice');os.makedirs(C,exist_ok=True)
+for f in('kokoro-v1.0.onnx','voices-v1.0.bin'):
+    if not os.path.exists(C+'/'+f):urllib.request.urlretrieve('https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/'+f,C+'/'+f+'.part');os.rename(C+'/'+f+'.part',C+'/'+f)
+import librosa
+from kokoro_onnx import Kokoro
+from kokoro_onnx.tokenizer import Tokenizer
+K=Kokoro(C+'/kokoro-v1.0.onnx',C+'/voices-v1.0.bin');T=Tokenizer();VO=(K.voices['hm_psi']*.5+K.voices['hm_omega']*.5).astype(np.float32)
+MAP=[('ɾ','ʈ'),('tʃ','ʧ'),('dʒ','ʤ'),('t','ʈ'),('d','ɖ'),('θ','tʰ'),('ð','d'),('w','ʋ'),('v','ʋ'),('ɹ','r'),('eɪ','eː'),('oʊ','oː'),('ɚ','ər'),('ɝ','ɜr'),('ɜː','ɜr'),('ɐ','ə'),('ᵻ','ɪ'),('ɫ','l'),('ʔ','ʈ')]
+def en(t):
+    p=T.phonemize(t,'en-us')
+    for a,b in MAP:p=p.replace(a,b)
+    return re.sub('r+ː?','r',p)
+low={k.lower():v for k,v in LEX.items()};RX=re.compile(r"(?<![A-Za-z])("+'|'.join(map(re.escape,sorted(LEX,key=len,reverse=True)))+r")('s)?(?![A-Za-z])") if LEX else None
+def clean(t):
+    t=re.sub(r'\b([A-Z])\. (?=[A-Z])',r'\1 ',t.replace('M.S.','MS').replace('Dr.','Doctor').replace('St.','Saint').replace('"','').replace('&','and').replace('’',"'"))
+    t=re.sub(r'\b([A-Z]{2,5})(?=\b|s\b)',lambda m:m[1] if m[1] in('BAFTA','NOTA','FIFA','RAM','RRR') else ' '.join(m[1]),t);return t.replace('RRR','R R R')
+def ph(t):
+    o='';t=clean(t);i=0
+    for m in RX.finditer(t) if RX else []:
+        o+=seg(t[i:m.start()])+' '+T.phonemize(low[m[1].lower()],'hi').strip()+('z' if m[2] else '');i=m.end()
+    o+=seg(t[i:]);return re.sub(r'\s+([?.!,;:])',r'\1',re.sub(r'\s+',' ',o)).strip()
+def seg(s):
+    if not re.search(r'\w',s):return s
+    m=re.match(r'^(\W*)(.*?)(\W*)$',s,re.S);return m[1]+' '+en(m[2])+m[3]
+LET=dict(A='ˈeː',B='bˈiː',C='sˈiː',D='ɖˈiː')
+def speak(parts,out):
+    a=[]
+    for t,gap,sp in parts:
+        p=(LET[t[1]]+', '+ph(t[3:]) if t[0]=='#' else ph(t));p=p[:500]
+        if t.startswith('#D'):p='ɔr '+p
+        x,sr=K.create(p,voice=VO,speed=sp,is_phonemes=True);x,_=librosa.effects.trim(x,top_db=40);a+=[x,np.zeros(int(gap*sr),np.float32)]
+    x=np.concatenate(a);x=x/max(np.abs(x).max(),.01)*.9
+    r=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar','24000','-ac','1','-i','-','-af','loudnorm=I=-15:TP=-1.5:LRA=9','-ar','48000','-c:a','libopus','-b:a','28k','-f','ogg','-'],input=x.astype('<f4').tobytes(),capture_output=True,check=True).stdout;put(out,r)
+dot=lambda t:t if t[-1] in '.?!' else t+'.'
+def lines(q):
+    r=q['o'][q['c']] if q['o'] else str(q['c']);t=q['ty'];Q=None
+    if t=='tf':Q=[(dot(q['q']),.45,.95),('True, or false?',.1,.95)]
+    elif t=='num':Q=[(q['q'],.4,.95),('Give me your closest number.',.1,.95)]
+    elif t not in('tune','vid'):Q=[('Which film do these emojis show?' if t=='emo' else dot(q['q']),.5,.95)]+[('#%s %s%s'%('ABCD'[i],o,'?' if i==3 else ','),.24,1.) for i,o in enumerate(q['o'])]
+    A=None if t=='tune' else [('It is '+r.lower()+'.',.3,.95),(dot(q['ds']),.1,1.)] if t=='tf' and q['ds'] else [('It is '+r.lower()+'.',.1,.95)] if t=='tf' else [('The odd one out is, '+r+'.',.3,.95),(dot(q['ds']),.1,1.)] if t=='odd' else [('The correct answer is, '+r+'.',.1,.95)]
+    return Q,A
+R=['Movies and music','Cricket and sports','Hindu history and epics','Life in Canada','Science and computers','Money and business','India and politics','News, memes and trends'];one=lambda *t:[(x,.35,.95) for x in t]
+G={'hello':one('Namaskar! Welcome to the Thook Group Quiz Night.','I will ask the questions. You will answer on your phone.','Please stay on the quiz. If you leave it during a question, you cannot answer that question.','So, shall we begin?'),
+ 'tie':one('And now, the tie-breaker!','Everybody gives me one number. The closest guess wins.','If scores are level, this will decide it. Are you ready?'),'board':one("Let us look at the scores."),'lead':one('So, who is in the lead? Here it is.'),'level':one('Oh! It is level at the top!'),'drum':one('And the winner is'),'win':one('Congratulations! Very well played.'),
+ 'tune':one('Listen carefully.','Which song is this?'),'back':one('This one is playing backwards.','Which song is it?'),'vid':one('Watch carefully.','Which film is this?'),
+ 'go':one('Your time starts now.'),'ans':one('What is your answer?'),'think':one('Think carefully.'),'n1':one('Here is your first question.'),'n30':one('And now, the last question.')}
+for i,r in enumerate(R):G[f'r{i}']=one(f'Round {i+1}.',r+'.')
+for i in range(2,30):G[f'n{i}']=one(f'Question number {i}.')
+J={'_'+k:v for k,v in G.items()}
+for q in json.loads(unlock(H+'/bank.bin')):
+    a,b=lines(q)
+    if a:J[q['id']+'q']=a
+    if b:J[q['id']+'a']=b
+todo=[k for k in J if not os.path.exists(f'{V}/{k}.bin')];old=[f for f in os.listdir(V) if f!='names.bin' and f[:-4] not in J]
+for f in old:os.remove(V+'/'+f)
+print(len(todo),'to record,',len(old),'removed',flush=True)
+for n,k in enumerate(todo):
+    speak(J[k],f'{V}/{k}.bin')
+    if n%50==49:print(n+1,flush=True)
+print('done',len(os.listdir(V))-1,'recordings')
