@@ -696,7 +696,7 @@ document.addEventListener('visibilitychange',()=>{if(!started)return;if(document
  setTimeout(()=>{if(!ready||yt.getPlayerState()===1)return;settle();yt.playVideo();setTimeout(()=>{if(!moving&&yt.getPlayerState()!==1){want=false;icon()}},2500)},350)});
 // ---- New Year: everything follows this device's clock. ?ny=40 rehearses it with 40 seconds left
 const ny=(()=>{const el=$('ny'),B=el.querySelector('b'),P=el.querySelector('p'),chip=$('nyc'),fx=$('nyfx'),g=fx.getContext('2d'),HITS=['Abhi Toh Party Shuru Hui Hai','Party All Night','Balam Pichkari'];
- const test=+new URLSearchParams(location.search).get('ny')||0,o={hold:false};let shift=0,ac=null,mode='',shownN='',fired=false,lined=false,seen=false,sparks=[],nextBoom=0,raf=0,lt=0,ducked=false;
+ const nyq=new URLSearchParams(location.search).get('ny'),demo=nyq==='demo',test=demo?605:+nyq||0,o={hold:false};let shift=0,ac=null,mode='',shownN='',fired=false,lined=false,seen=false,sparks=[],nextBoom=0,raf=0,lt=0,ducked=false;
  const now=()=>new Date(Date.now()+shift),target=d=>d.getMonth()===0&&d.getDate()===1?new Date(d.getFullYear(),0,1):new Date(d.getFullYear()+1,0,1);
  o.arm=()=>{if(test&&!shift){const d=now();shift=target(new Date(d.getTime()+864e5*(d.getMonth()===0&&d.getDate()===1?2:0)))-d.getTime()-test*1000}
   if(!touch)try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}};
@@ -709,6 +709,7 @@ const ny=(()=>{const el=$('ny'),B=el.querySelector('b'),P=el.querySelector('p'),
  function tick(){const d=now(),T=target(d),left=(T-d)/1000,yr=left>0?T.getFullYear():d.getFullYear(),n=Math.ceil(left);
   if(left>600.5||left<-24){if(mode)set('');chip.hidden=true;o.hold=false;if(left<-24){lined=false;fired=false;seen=false}return}
   if(!started&&test)return;
+  if(demo&&!fired){const to=left<583&&left>125?123:left<103&&left>37?35:0;if(to){shift+=(left-to)*1000;return}}
   chip.hidden=!(left>30);if(left>30){const m=Math.floor(n/60),t=m+':'+String(n%60).padStart(2,'0');if(chip.dataset.t!==t){chip.dataset.t=t;chip.innerHTML=t+' <span>to '+yr+'</span>'}}
   if(left>588||(left>108&&left<=120.5)){const m=left>300?'10':'2';if(mode!=='alert'){tone(659,0,.5);tone(880,.18,.9)}set('alert',m,'minutes to '+yr,m==='2'?'var(--b)':'')}
   else if(left>30)set('');
