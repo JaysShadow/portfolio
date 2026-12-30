@@ -458,7 +458,7 @@ const SONGS=[
 ["7wtfhZwyrcc","Believer","Imagine Dragons","E",217,4,"99998888888887766665555555554444444433333332221110",82]
 ];
 const $=i=>document.getElementById(i),store={get(k,d){try{return JSON.parse(localStorage.getItem('hs.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('hs.'+k,JSON.stringify(v))}catch(e){}}};
-const S=SONGS.map(a=>({id:a[0],t:a[1],f:a[2],g:a[3],len:a[4],h:a[5],w:a[6],x:a[7]}));const YTKEY='',FLAT='5'.repeat(50);
+const S=SONGS.map(a=>({id:a[0],t:a[1],f:a[2],g:a[3],len:a[4],h:a[5],w:a[6],x:a[7]}));const YTKEY='AIzaSyBh7igDW7oAmIaX4q4_5fBV5YksR_mcyf0',FLAT='5'.repeat(50);
 // songs found on YouTube from inside the app, kept on this device
 const keep=()=>store.set('added',S.filter(s=>s.own).map(s=>[s.id,s.t,s.f,s.len]));
 const own=(id,t,f,len)=>({id,t,f,g:'Y',len,h:0,w:FLAT,x:Math.min(70,len-6),own:true});
