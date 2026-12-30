@@ -126,7 +126,7 @@ q(){
   const h=top()+`<h2>${esc(s.q)}</h2>`,st='<div class="st" id="st"></div>';
     return h+(`<div class="os">${s.o.map((o,i)=>`<button class="o o${s.ty==='tf'?i+4:i}" data-a="p" data-i="${i}"><span>${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>`)+st;
 },
-rev(){const a=s.ra?.[me.id],k=s.rk||0,q=s.rq?.[k];if(!a||!q)return top()+`<div class="mid"><h1>Answer ${k+1}</h1><p>Look at the big screen</p></div>`;const v=a[k],ok=v?.[1];tint=ok?'r1':v?'r0':'r2';return top()+`<div class="mid rx"><div class="mk">${ok?tick:cross}</div><h1>${ok?'Correct':v?'Wrong':'No answer'}</h1>${ok?`<b>${esc(q[2])}</b>`:`<b>It was ${esc(q[2])}</b>${v?`<p>You said ${esc(v[0])}</p>`:''}`}<p>${esc(q[3])}</p></div>`},
+rev(){const a=s.ra?.[me.id],k=s.rk||0,q=s.rq?.[k];if(s.rd&&a&&s.rq?.length===s.rn)return top()+`<h2>You got ${a.filter(x=>x?.[1]).length} of ${s.rn} right</h2>`+list(s.rq,a);if(!a||!q)return top()+`<div class="mid"><h1>Answer ${k+1}</h1><p>Look at the big screen</p></div>`;const v=a[k],ok=v?.[1];tint=ok?'r1':v?'r0':'r2';return top()+`<div class="mid rx"><div class="mk">${ok?tick:cross}</div><h1>${ok?'Correct':v?'Wrong':'No answer'}</h1>${ok?`<b>${esc(q[2])}</b>`:`<b>It was ${esc(q[2])}</b>${v?`<p>You said ${esc(v[0])}</p>`:''}`}<p>${esc(q[3])}</p></div>`},
 recap(){const a=s.pa?.[me.id];if(!a)return top()+'<div class="mid"><h1>Your answers</h1></div>';return top()+`<h2>You got ${a.filter(x=>x?.[1]).length} of ${s.n} right</h2>`+list(s.key.map((c,i)=>[i+1,s.qs?.[i]||'',c,s.ds?.[i]]),a)},
 podium(){const r=s.sc[me.id]||[0,0];return top()+`<div class="mid"><div class="av xl">${esc(me.a)}</div><h1>${r[1]===1?'You won!':ord(r[1])+' place'}</h1><p>${r[0]} of ${s.n} points</p></div>`}
 };
