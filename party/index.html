@@ -797,13 +797,14 @@ const ny=(()=>{const el=$('ny'),B=el.querySelector('b'),P=el.querySelector('p'),
   const s=ac.createBufferSource(),v=ac.createGain();s.buffer=buf[name];s.connect(v).connect(ac.destination);v.gain.value=1;if(name==='show'){const T=ac.currentTime-off;if(off<35){v.gain.setValueAtTime(1,Math.max(ac.currentTime,T+34));v.gain.linearRampToValueAtTime(.55,T+40)}else v.gain.value=.55}s.start(0,off);live={name,s,g:v,T:ac.currentTime-off};
   if(name==='show'&&buf.bed){const b=ac.createBufferSource(),w=ac.createGain();b.buffer=buf.bed;b.connect(w).connect(ac.destination);w.gain.value=0;b.start(0,off);live.b=w}};
  // the voice at the end is a real YouTube clip kept in step with the clock: [video, its own zero, heard from, heard until]. Without it the built in voice carries on
- const VO={1:[['g1oKfCWttLE',10.65,10.9,.2],['DwCa2DPqksg',10.72,.12,-7]],2:[['DwCa2DPqksg',10.72,10.9,-7]],3:[['GeqMVfPamxk',10.8,10.9,-6]]};{const v=+new URLSearchParams(location.search).get('voice');if(VO[v])store.set('voice',v)}
+ const VO={1:[['g1oKfCWttLE',10.65,10.9,.2],['DwCa2DPqksg',10.72,.12,-7]],2:[['DwCa2DPqksg',10.72,10.9,-7]]};{const v=+new URLSearchParams(location.search).get('voice');if(VO[v])store.set('voice',v)}
  let vs=null,cd=false;
  const cast=()=>{if(vs||cd||touch||!window.YT||!YT.Player||!ready)return;vs=(VO[store.get('voice',1)]||VO[1]).map(([id,z,a,b])=>{const box=document.createElement('div'),e=document.createElement('div'),q={z,a,b,st:0,o:[],hold:0,r:1,box,v:-1};box.className='deck';box.append(e);document.querySelector('.screen').prepend(box);
    q.p=new YT.Player(e,{videoId:id,playerVars:{controls:0,playsinline:1,rel:0,mute:1,autoplay:1,origin:location.origin},events:{onReady(){q.p.mute();q.p.playVideo()},onError(){q.st=-1},onStateChange(ev){if(ev.data===1&&q.st===0){q.st=1;q.p.pauseVideo();q.p.seekTo(0,true)}else if(ev.data===2&&q.st===1)q.st=2}}});return q})};
  const wrap=()=>{if(!vs)return;for(const q of vs){try{q.p.mute();q.p.destroy()}catch(e){}q.box.remove()}vs=null};
  const real=on=>{if(!live||!live.b||!!live.r===on)return;live.r=on;const t=ac.currentTime;for(const g of [live.g,live.b])g.gain.cancelScheduledValues(t);live.g.gain.setTargetAtTime(on?0:1,t,.04);live.b.gain.setTargetAtTime(on?.42:0,t,.04);if(on){live.b.gain.setTargetAtTime(.3,live.T+29.9,.05);live.b.gain.setTargetAtTime(.55,live.T+36,.8)}};
  const sync=left=>{if(!vs)return;const n=performance.now()/1000;
+  if(left<=11&&live&&!live.b){cd=true;return wrap()}
   if(left<=11&&left>10.2&&!live?.r&&vs.every(q=>q.st>=2))real(true);
   if(left<9.9&&left>0&&vs.some(q=>q.st!==3||q.p.getPlayerState()!==1&&q.p.getPlayerState()!==3)){real(false);cd=true;return wrap()}
   for(const q of vs){if(q.st===2&&left<=q.z+.12&&left>q.z-1){q.st=3;q.p.playVideo();continue}if(q.st!==3)continue;
