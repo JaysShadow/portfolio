@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hook Step">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Hook Step</title>
+<meta name="description" content="Party songs, only the best part, mixed one into the next.">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="app.webmanifest">
+<meta property="og:title" content="Hook Step"><meta property="og:description" content="Party songs, only the best part, mixed one into the next."><meta property="og:type" content="website">
+<meta property="og:url" content="https://jaysshadow.github.io/portfolio/party/"><meta property="og:image" content="https://jaysshadow.github.io/portfolio/party/share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--a:#DB8F76;--b:#EBCB90;--now:var(--a);--nxt:var(--b);--ink:#F5EEE3;--dim:#A59E95;--line:#2B2723;--rise:#141210}
+body[data-side="1"]{--now:var(--b);--nxt:var(--a)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;background:#000}
+body{font-family:"Anek Latin",system-ui,sans-serif;color:var(--ink);overflow:hidden}
+button,input{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.app{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 372px;transition:grid-template-columns .4s cubic-bezier(.6,0,.2,1)}
+.shut .app{grid-template-columns:minmax(0,1fr) 0px}.shut .list{visibility:hidden;transition:visibility 0s .4s}
+#side{position:fixed;right:14px;top:16px;z-index:6;width:44px;height:44px;display:grid;place-items:center;border-radius:8px;color:var(--dim)}
+#side svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+@media(hover:hover){#side:hover{color:var(--ink);background:var(--rise)}}
+.stage{display:flex;flex-direction:column;gap:clamp(8px,1.5vh,18px);padding:clamp(10px,1.6vh,20px) clamp(18px,2.4vw,44px);min-width:0;min-height:0}
+.box{flex:1 1 0;min-height:180px;display:flex;justify-content:center}
+.screen{height:100%;aspect-ratio:16/9;max-width:100%;background:#000;border-radius:8px;overflow:hidden;position:relative}
+.deck,.deck>*{position:absolute;inset:0;width:100%;height:100%}.deck{z-index:0;opacity:0;pointer-events:none}.deck.on{z-index:1}#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3;opacity:0;transition:opacity .45s;pointer-events:none}#still.up{opacity:1}
+.names{display:flex;justify-content:space-between;align-items:flex-end;gap:32px}
+.song{min-width:0;transition:opacity .35s}.song.sw{opacity:0}
+h1{font-weight:800;font-stretch:78%;font-size:clamp(34px,min(3.7vw,7vh),76px);line-height:.92;letter-spacing:-.015em;padding-top:.06em;overflow-wrap:break-word;text-wrap:balance}
+h1.long{font-size:clamp(30px,min(3.1vw,6vh),62px)}
+.film{font-size:clamp(15px,1.15vw,22px);color:var(--dim);margin-top:1px}
+.then{display:flex;align-items:center;gap:14px;flex:none;width:min(38%,380px);transition:opacity .35s}
+.then.sw{opacity:0}
+.then img{width:clamp(92px,10vh,140px);aspect-ratio:16/9;object-fit:cover;border-radius:5px;flex:none;border-bottom:3px solid var(--nxt)}
+#nin{display:none}.then div{min-width:0}.then p{font-size:15px;color:var(--nxt);font-weight:600}
+.then b{display:block;font-size:clamp(18px,1.5vw,26px);font-weight:700;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mixbox{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.lab{display:flex;justify-content:space-between;gap:14px;font-size:16px;font-weight:600}
+.lab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.lab span:first-child{color:var(--now)}.lab span:last-child{color:var(--nxt);text-align:right}
+.lab #when{flex:none;color:var(--ink);font-variant-numeric:tabular-nums}
+#mix{display:block;width:100%;height:clamp(72px,11.5vh,150px);cursor:pointer;touch-action:manipulation}
+.scrub{display:flex;align-items:center;gap:14px;font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums;min-height:34px;flex:1 1 180px;min-width:0;margin:0 8px}
+#bar{flex:1;height:26px;position:relative;cursor:pointer;touch-action:none}
+#bar::before,#bar i,#bar b{content:"";position:absolute;top:11px;height:4px;border-radius:2px;left:0}
+#bar::before{right:0;background:var(--line)}#bar i{background:var(--now);opacity:.45}
+#bar b{width:4px;height:16px;top:5px;margin-left:-2px;background:var(--ink)}
+#fix{position:absolute;left:0;bottom:0;background:#000;color:var(--ink);font-weight:600;padding:6px 14px;border:1.5px solid var(--dim);border-radius:18px;line-height:1.2}
+.ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ic{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #4B453E;flex:none}
+.ic svg,.next svg{width:24px;height:24px;fill:currentColor}
+.ic svg.ln{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.next{white-space:nowrap;height:50px;border-radius:25px;padding:0 24px;background:var(--now);color:#000;font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px;transition:background .5s}
+.ic:active,.next:active{transform:scale(.95)}
+.seg{display:flex;border:1.5px solid #4B453E;border-radius:24px;height:46px;overflow:hidden}
+.seg button{padding:0 14px;font-weight:600;font-size:16px;color:var(--dim)}
+.seg button[aria-pressed=true]{background:var(--line);color:var(--ink)}
+.list{border-left:1px solid var(--line);width:372px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.head{padding:16px 20px 10px;display:grid;gap:10px}
+.view{display:flex;align-items:center;gap:22px;font-weight:700;font-size:22px}
+.view button{color:#8D867D;padding:6px 0}.view button[aria-pressed=true]{color:var(--ink)}
+.view .sh{margin:0 40px 0 auto;width:44px;height:44px;display:grid;place-items:center}
+.view .sh[aria-pressed=true]{color:var(--now)}
+.sh svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;flex-wrap:wrap;gap:0 9px;font-weight:600;font-size:14px;margin-right:-10px}.tabs::-webkit-scrollbar{display:none}.tabs[hidden]{display:none}
+.tabs button{flex:none;white-space:nowrap;padding:8px 0;color:var(--dim);border-bottom:2px solid transparent}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--now)}
+.find{position:relative}.find svg{position:absolute;left:13px;top:13px;width:20px;height:20px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round}
+.head input::-webkit-search-cancel-button{filter:invert(1) grayscale(1)}
+.head input{width:100%;height:46px;padding:0 12px 0 42px;background:var(--rise);border:1px solid var(--line);border-radius:6px;font-size:17px}
+.head input::placeholder{color:var(--dim)}
+ul{list-style:none;padding:0 10px 24px;overflow:auto;flex:1;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a333f transparent}
+li{display:flex;align-items:center;border-radius:6px}
+li .go{flex:1;min-width:0;text-align:left;padding:7px 10px;display:flex;align-items:center;gap:12px}
+li img{width:78px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;flex:none;background:var(--rise)}
+li .tx{min-width:0;flex:1}
+li b,li span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li b{font-weight:600;font-size:17px;line-height:1.25}li span{font-size:14.5px;color:var(--dim)}
+li em{font-style:normal;font-size:14.5px;color:var(--dim);font-variant-numeric:tabular-nums;flex:none}
+li.now b{color:var(--now)}li.first em,li.first b{color:var(--nxt)}
+li.off{opacity:.35}
+@media(hover:hover){li:hover{background:var(--rise)}}
+.grip{width:26px;height:48px;display:grid;place-items:center;flex:none;color:#6F6674;cursor:grab;touch-action:none}
+.grip svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.grip+.go{padding-left:4px}li[data-n]{user-select:none;-webkit-user-select:none}
+.sorting{cursor:grabbing}.sorting li{transition:transform .18s}.sorting li *{cursor:grabbing}
+.sorting li.drag{transition:none;position:relative;z-index:2;background:#241E28;box-shadow:0 0 0 1px #4B453E,0 12px 28px #000}
+.up{width:44px;height:48px;display:grid;place-items:center;flex:none;font-weight:700;font-size:16px;color:var(--dim)}
+.up svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.up.q{color:var(--nxt)}
+.yt.hd{padding:16px 10px 6px;font-weight:700;font-size:16px;color:var(--ink)}li.yt:hover{background:none}
+.ask{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;margin:8px 0;border:1px solid #4B453E;border-radius:6px;text-align:left;font-size:16px;color:var(--ink)}
+.ask svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--now);stroke-width:2;stroke-linecap:round}.ask span{white-space:normal;font-size:16px;color:var(--ink);overflow-wrap:anywhere}.ask b{display:inline;font-size:inherit;white-space:normal}
+.wait{padding:7px 10px;gap:12px}.wait i{display:block;background:var(--rise);border-radius:4px}.wait>i{width:78px;aspect-ratio:16/9;flex:none}.wait div{flex:1;display:grid;gap:8px}.wait div i{height:12px;width:70%}.wait div i+i{width:40%}
+.wait i{animation:wt 1.1s ease-in-out infinite alternate}@keyframes wt{to{opacity:.45}}@media(prefers-reduced-motion:reduce){.wait i{animation:none}}
+.rm{width:36px;color:#8D867D}
+.none{padding:24px 12px;color:var(--dim)}
+.ny{position:fixed;inset:0;z-index:8;background:#000;display:grid;place-items:center;align-content:center;text-align:center;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s;overflow:hidden;font-weight:800;font-stretch:75%;line-height:.8;letter-spacing:-.03em}
+.ny.on{opacity:1;visibility:visible;transition:opacity .25s}.ny>*{grid-column:1}.ny canvas{position:absolute;inset:0;width:100%;height:100%}#nyfy{z-index:2;pointer-events:none}
+.ny b{position:relative;z-index:1;font-weight:800;font-size:min(56vh,52vw);font-variant-numeric:tabular-nums;color:var(--b);background:linear-gradient(180deg,#FFF6E4 18%,var(--b) 52%,var(--a) 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:.04em .05em 0}
+.ny p{position:relative;z-index:1;font-size:min(12vh,11vw);line-height:1;letter-spacing:-.02em;margin-top:.1em;color:var(--ink)}
+.ny.alert{background:rgba(0,0,0,.88)}.ny.alert b{animation:slam .5s cubic-bezier(.16,1,.3,1)}.ny.alert p{animation:rise .5s .18s cubic-bezier(.16,1,.3,1) backwards}
+.ny.count p,.ny.last p{display:none}.ny.count b{font-size:min(44vh,42vw)}.ny.last b{font-size:min(60vh,58vw);animation:slam .38s cubic-bezier(.16,1,.3,1)}
+.ny.year{transition:opacity .8s,background 1.6s}.ny.year b{display:flex;font-size:min(54vh,42vw);background:none;-webkit-text-fill-color:currentColor;padding:0;transition:opacity 1.2s;animation:slam .6s cubic-bezier(.16,1,.3,1)}
+.ny.year i{font-style:normal;display:block;height:.86em;line-height:.86em;padding-top:.06em;overflow:hidden;color:#FFF1D6}.ny.year i:nth-child(2){color:#F3DBAF}.ny.year i:nth-child(3){color:#EBC58C}.ny.year i:nth-child(4){color:var(--a)}
+.ny.year u{display:block;text-decoration:none;height:1em;line-height:.86em}.ny.year .roll u{animation:roll .75s .12s cubic-bezier(.7,0,.2,1) both}
+.ny.year p{font-size:min(14vh,12vw);transition:opacity 1.2s;animation:rise .7s .75s cubic-bezier(.16,1,.3,1) backwards}
+.ny.year.after{background:transparent;pointer-events:none}.ny.after b,.ny.after p{opacity:0}
+@keyframes slam{from{transform:scale(1.45);opacity:0}}@keyframes rise{from{transform:translateY(.5em);opacity:0}}@keyframes roll{from{transform:none}to{transform:translateY(-1em)}}
+@media(prefers-reduced-motion:reduce){.ny b,.ny p{animation:none!important}.ny.year .roll u{animation-duration:.01s}}
+.up.rm svg,#nope svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.up.rm{width:40px;color:#8D867D}.up.rm svg{width:20px;height:20px}li.gone img{opacity:.4}
+@media(hover:hover){.up.rm:hover,#nope:hover{color:var(--a)}}
+.list{position:relative}.undo{position:absolute;left:14px;right:14px;bottom:14px;z-index:4;display:flex;align-items:center;gap:12px;background:#221E1A;border-radius:8px;padding:6px 6px 6px 16px;font-size:16px;font-weight:600}.undo[hidden]{display:none}.undo span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.undo button{color:var(--b);font-weight:700;padding:10px 14px}
+@media(max-width:900px){.undo{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom))}}
+.nyc{position:absolute;z-index:4;right:12px;top:12px;background:#000;border-radius:8px;padding:9px 13px 7px;font-weight:700;font-size:clamp(16px,1.500vw,32px);line-height:1;font-variant-numeric:tabular-nums;color:var(--b);pointer-events:none}.nyc span{color:var(--ink)}
+.start{position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:30px;padding:clamp(24px,6vw,80px);overflow:hidden}
+.start h2{font-weight:800;font-stretch:75%;font-size:clamp(104px,min(25vw,38vh),400px);line-height:.76;letter-spacing:-.035em;color:var(--a)}
+.start h2 span{color:var(--b)}.mark{position:absolute;left:clamp(24px,6vw,80px);top:calc(clamp(24px,6vw,64px) + env(safe-area-inset-top));width:clamp(64px,9vh,104px);height:auto}
+@media(max-height:560px){.mark{left:auto;right:clamp(24px,6vw,80px)}}
+.start .next{flex:none;background:var(--ink);height:68px;border-radius:34px;font-size:24px;padding:0 38px}
+.start.bye{transform:translateY(-100%);transition:transform .55s cubic-bezier(.7,0,.2,1);pointer-events:none}
+.tv .app{grid-template-columns:minmax(0,1fr)}.tv .list,.tv .scrub,.tv #side{display:none}
+.tv .stage{padding:1.6vh 3vw 2.4vh;gap:1.3vh}.tv #mix{height:12vh}
+.tv h1{font-size:clamp(40px,min(4.6vw,8.4vh),120px)}.tv h1.long{font-size:clamp(36px,min(3.9vw,7vh),96px)}
+.tv .lab{font-size:clamp(18px,1.5vw,30px)}.tv .film{font-size:clamp(18px,1.7vw,34px)}
+.tv .then img{width:clamp(110px,14vh,220px)}.tv .then{width:auto;max-width:40%}.tv .then p{font-size:clamp(16px,1.3vw,26px)}.tv .then b{font-size:clamp(22px,2vw,42px)}
+.tv .ctl{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);z-index:5;background:#000;padding:12px 16px;border-radius:44px;border:1px solid var(--line);flex-wrap:nowrap;transition:opacity .4s}
+.tv.idle .ctl{opacity:0;pointer-events:none}.tv.idle{cursor:none}
+@media(min-width:901px){
+.shut .stage,.tv .stage{display:grid;grid-template-columns:min(calc((100dvh - 17vh - 86px)*16/9),calc(100% - 230px)) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;column-gap:clamp(18px,2vw,40px)}
+.tv .stage{grid-template-columns:min(calc((100dvh - 19vh - 2vw - 12px)*16/9),calc(100% - 230px)) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.shut .box,.tv .box{align-items:center;min-height:0}.shut .screen,.tv .screen{width:100%;height:auto}
+.shut .names,.tv .names{flex-direction:column;align-items:stretch;justify-content:space-between;gap:20px;min-width:0;padding:56px 0 6px}
+.tv .names{padding-top:1vh}
+.shut .mixbox,.shut .ctl,.tv .mixbox{grid-column:1/-1}
+.tv .film{font-size:clamp(16px,1.3vw,28px)}
+.shut h1,.shut h1.long,.tv h1,.tv h1.long{font-size:clamp(30px,3.1vw,72px)}
+.shut .then,.tv .then{flex-direction:column;align-items:stretch;gap:10px;width:auto;max-width:none}
+.shut .then img,.tv .then img{width:100%;max-width:340px}
+.shut .then b,.tv .then b{font-size:clamp(19px,1.7vw,40px)}
+}
+/* list open on a wide screen: the video spans the full width above the timeline, details stay on one slim row; short windows trim a little top and bottom */
+@media(min-width:901px){
+body:not(.shut):not(.tv) .stage{gap:clamp(6px,1vh,12px);padding:clamp(8px,1.2vh,14px) clamp(12px,1.2vw,24px) clamp(8px,1.1vh,14px)}
+body:not(.shut):not(.tv) .box{container-type:size;align-items:center}
+body:not(.shut):not(.tv) .screen{aspect-ratio:auto;max-width:none;width:min(100cqw,calc(100cqh*2.3));height:min(100cqh,56.25cqw)}
+body:not(.shut):not(.tv) .deck{inset:auto 0;top:50%;height:auto;aspect-ratio:16/9;transform:translateY(-50%)}
+body:not(.shut):not(.tv) .names{align-items:center;gap:24px}
+body:not(.shut):not(.tv) .song{display:flex;align-items:baseline;gap:14px;flex:1}
+body:not(.shut):not(.tv) h1,body:not(.shut):not(.tv) h1.long{font-size:clamp(26px,min(2.6vw,5vh),54px);line-height:1;padding-top:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body:not(.shut):not(.tv) .film{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0;font-size:clamp(15px,1.1vw,20px)}
+body:not(.shut):not(.tv) .then{width:auto;max-width:44%;gap:12px}body:not(.shut):not(.tv) .then img{width:clamp(66px,6.600vh,104px);border-bottom-width:2px}
+body:not(.shut):not(.tv) .then p{line-height:1.15}body:not(.shut):not(.tv) .then b{font-size:clamp(17px,1.35vw,24px);-webkit-line-clamp:1}
+body:not(.shut):not(.tv) .lab{display:none}#nin{display:inline!important;font-variant-numeric:tabular-nums}.shut #nin,.tv #nin{display:none!important}body:not(.shut):not(.tv) #mix{height:clamp(50px,7.200vh,96px)}
+body:not(.shut):not(.tv) .ic{width:44px;height:44px}body:not(.shut):not(.tv) .next{height:44px;font-size:18px;padding:0 20px}body:not(.shut):not(.tv) .seg{height:42px}
+}
+/* list hidden: the video fills the window; song names sit in the button row */
+@media(min-width:1100px){
+body.shut:not(.tv) .stage{grid-template-columns:auto auto auto minmax(0,1fr) auto auto auto;grid-template-rows:minmax(0,1fr) auto auto;gap:clamp(6px,1vh,12px) 12px;align-items:center;padding:clamp(8px,1.2vh,14px) clamp(12px,1.2vw,24px) clamp(8px,1.1vh,14px)}
+body.shut:not(.tv) .box{grid-column:1/-1;grid-row:1;height:100%;container-type:size;align-items:center}
+body.shut:not(.tv) .screen{aspect-ratio:auto;max-width:none;width:min(100cqw,calc(100cqh*2.5));height:min(100cqh,56.25cqw)}
+body.shut:not(.tv) .deck{inset:auto 0;top:50%;height:auto;aspect-ratio:16/9;transform:translateY(-50%)}
+body.shut:not(.tv) .mixbox{grid-column:1/-1;grid-row:2}body.shut:not(.tv) .lab{display:none}body.shut:not(.tv) #mix{height:clamp(50px,7vh,96px)}
+body.shut:not(.tv) .ctl{display:contents}body.shut:not(.tv) .ctl>*{grid-row:3}body.shut:not(.tv) .scrub{display:none}
+body.shut:not(.tv) .ic{width:46px;height:46px}body.shut:not(.tv) .next{height:46px;font-size:18px;padding:0 20px}body.shut:not(.tv) .seg{height:44px}
+body.shut:not(.tv) .names{grid-column:4;grid-row:3;flex-direction:row;align-items:center;justify-content:space-between;gap:24px;padding:0 12px}
+body.shut:not(.tv) .song{display:flex;align-items:baseline;gap:12px;flex:1}
+body.shut:not(.tv) h1,body.shut:not(.tv) h1.long{font-size:clamp(24px,min(2.3vw,4.8vh),50px);line-height:1;padding-top:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+body.shut:not(.tv) .film{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 4 auto;min-width:0;font-size:clamp(14px,1vw,19px)}
+body.shut:not(.tv) .then{flex-direction:row;align-items:center;width:auto;max-width:48%;gap:12px;flex:0 1 auto}body.shut:not(.tv) .then img{width:clamp(66px,6.600vh,104px);border-bottom-width:2px}
+body.shut:not(.tv) .then p{line-height:1.15;white-space:nowrap}body.shut:not(.tv) .then b{font-size:clamp(16px,1.3vw,23px);-webkit-line-clamp:1}
+body.shut:not(.tv) #nin{display:inline!important}
+body.shut:not(.tv) #side{right:calc(clamp(12px,1.2vw,24px) + 10px);top:calc(clamp(8px,1.2vh,14px) + 10px);background:#000;color:var(--ink);opacity:.6;transition:opacity .2s}body.shut:not(.tv) #side:hover,body.shut:not(.tv) #side:focus-visible{opacity:1}
+body.shut:not(.tv) .nyc{right:auto;left:12px}
+}
+@media(max-width:900px){
+.grip{width:36px}
+body{overflow:auto}html,body{height:auto}
+.app{display:block;height:auto}
+.stage{padding:0 16px 18px;gap:14px}
+.box{margin:0 -16px;position:sticky;top:0;z-index:3;min-height:0;flex:none;background:#000}
+.screen{width:100%;height:auto;border-radius:0}
+.then{display:none}
+h1{font-size:clamp(42px,13vw,76px)}h1.long{font-size:clamp(34px,10vw,58px)}
+#mix{height:112px}
+.ctl{gap:9px}.scrub{order:-1;flex:0 0 100%;margin:0}#side{display:none}.ctl .next{flex:1;justify-content:center;padding:0 12px;height:50px;font-size:19px}
+.seg{margin:0;width:100%}.seg button{flex:1}
+.list,.shut .list{visibility:visible;width:auto}.view .sh{margin-right:0}.list{border:0;border-top:1px solid var(--line);min-height:70vh}ul{overflow:visible;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.tv .then{display:none}.tv .stage{min-height:100dvh;padding:0 16px 110px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-side="0">
+<div class="ny" id="ny" role="status"><canvas id="nyfx" aria-hidden="true"></canvas><canvas id="nyfy" aria-hidden="true"></canvas><b></b><p></p></div>
+<div class="start" id="start"><svg class="mark" viewBox="88 88 336 336" aria-hidden="true"><defs><linearGradient id="hsg" x1="192" x2="320" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#DB8F76"/><stop offset="1" stop-color="#EBCB90"/></linearGradient></defs><rect x="88" y="88" width="104" height="296" rx="50" fill="#DB8F76"/><rect x="320" y="128" width="104" height="296" rx="50" fill="#EBCB90"/><rect x="140" y="214" width="232" height="84" fill="url(#hsg)"/></svg><h2>Hook<br><span>Step</span></h2><button class="next" id="begin">Start the party</button></div>
+<div class="app">
+<main class="stage">
+<div class="box"><div class="screen"><div class="deck on"><div id="yt0"></div></div><div class="deck"><div id="yt1"></div></div><img id="still" alt=""><div class="nyc" id="nyc" hidden></div></div></div>
+<div class="names"><div class="song" id="song"><h1 id="title"></h1><p class="film" id="film"></p></div><div class="then" id="then"><img id="nimg" alt=""><div><p>Up next<span id="nin"></span></p><b id="ntitle"></b></div></div></div>
+<div class="mixbox"><div class="lab"><span id="la"></span><span id="when"></span><span id="lb"></span></div><canvas id="mix" aria-label="Current song blending into the next"></canvas>
+<button id="fix" hidden>Start hook here</button></div>
+<div class="ctl">
+<button class="ic" id="prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M5 4h3v16H5zM20 4v16L9 12z"/></svg></button>
+<button class="ic" id="play" aria-label="Pause"><svg viewBox="0 0 24 24"><path id="pp" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+<button class="next" id="next">Next song<svg viewBox="0 0 24 24"><path d="M4 4l11 8L4 20zM16 4h3v16h-3z"/></svg></button>
+<div class="scrub"><span id="t0">0:00</span><div id="bar" role="slider" tabindex="0" aria-label="Position in song" aria-valuemin="0"><i></i><b></b></div><span id="t1"></span></div>
+<button class="ic" id="nope" aria-label="Remove this song" title="Remove this song"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/></svg></button>
+<button class="ic" id="tv" aria-label="TV mode" title="TV mode"><svg class="ln" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+<div class="seg" id="seg" role="group" aria-label="How much of each song"></div>
+</div>
+</main>
+<button id="side" aria-label="Hide song list" title="Song list"><svg viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="M15 4.500v15"/></svg></button>
+<aside class="list" id="list">
+<div class="head"><div class="view" id="view"></div><div class="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><input id="find" type="search" placeholder="Search any song" aria-label="Search any song" autocomplete="off" spellcheck="false" enterkeyhint="search"></div><div class="tabs" id="tabs"></div></div>
+<ul id="ul"></ul><div class="undo" id="undo" role="status" hidden><span></span><button>Undo</button></div>
+</aside>
+</div>
+<script>
+// id, title, film/artist, group (B/R/E), length, hook start, energy 0-9
+const SONGS=[
+["k4yXQkG2s1E","Kala Chashma","Baar Baar Dekho","B",174,2,"99999888889999877666667666666665555555444433321100",71,[0.56604,0.03,0.56604,45.91]],
+["NTHz9ephYTw","Kar Gayi Chull","Kapoor & Sons","B",143,0,"98899999988888887777776666667777776666655544432100",68,[0.4918,0.09,0.4918,41.41]],
+["udra3Mfw2oo","London Thumakda","Queen","B",215,0,"98899988777655444444333333333333333222222222211110",64,[0.39474,0.36,0.39474,37.98]],
+["II2EO3Nw4m0","Badtameez Dil","Yeh Jawaani Hai Deewani","B",271,43,"82222335799887765555555443444555543222345566654210",110,[0.54377,42.96,0.54358,84.27]],
+["0WtRNGubWGA","Balam Pichkari","Yeh Jawaani Hai Deewani","B",260,25,"53334555555679998765433344444444444433334444332210",98,[0.48,24.34,0.48,72.34]],
+["caoGNx1LF2Q","Ghagra","Yeh Jawaani Hai Deewani","B",307,58,"52112223357887777766544555578986543334556664322210",124,[0.56604,57.43,0.56476,97.83]],
+["1cDoRqPnCXU","Dilliwaali Girlfriend","Yeh Jawaani Hai Deewani","B",246,0,"53344444444444444566666655445678999998654555433221",78,[0.41765,0.08,0.41754,51.01]],
+["kd5KqlmcHNo","The Breakup Song","Ae Dil Hai Mushkil","B",212,6,"98888889988887777766655555555566665655555443321110",74,[0.52632,5.44,0.52632,47.29]],
+["mVxMqmeeLXc","Cutiepie","Ae Dil Hai Mushkil","B",242,28,"98887778888888899999887788889887766554421121111110",95,[0.44998,26.1,0.45011,69.31]],
+["Wd2B8OAotU8","Nashe Si Chadh Gayi","Befikre","B",155,0,"88889999999999999998888888888887777776655555554310",62,[0.61856,2.01,0.61856,37.28]],
+["qFkNATtc3mc","Ghungroo","War","B",146,19,"86666666666666666789998766665543333333333443332210",92,[0.50847,18.87,0.50847,65.14]],
+["oGneAab3e88","Jai Jai Shivshankar","War","B",232,39,"96665566788777889876655444555555554443444433332210",105,[0.46512,37.89,0.46512,79.06]],
+["YxWlaYCA8MU","Jhoome Jo Pathaan","Pathaan","B",203,18,"98888788887777777899988776555554444444444444332210",90,[0.57143,17.54,0.57143,63.24]],
+["huxhqphtDrM","Besharam Rang","Pathaan","B",194,17,"99998889998888888888888877767777788776666666666431",95,[0.51724,16.51,0.51724,68.24]],
+["VAdGW7QDJiU","Chaleya","Jawan","B",188,0,"96666667777889987765444444444444454554444332222110",67,[0.63158,1.34,0.63158,42.39]],
+["AQEc4BwX6dk","Zinda Banda","Jawan","B",226,37,"63333345677887788888877766555566789876655444332211",105,[0.4,35.63,0.4,79.24]],
+["m3OtL4peEWU","Not Ramaiya Vastavaiya","Jawan","B",198,59,"99988887777888898878999888777766666777777765543320",125,[0.45045,58.32,0.45113,98.91]],
+["87JIOAX3njM","What Jhumka?","Rocky Aur Rani Kii Prem Kahaani","B",152,0,"97788888778888999988877766555565655555443332211000",68,[0.55835,0.85,0.55556,42.61]],
+["LK7-_dgAVQE","Tauba Tauba","Bad Newz","B",222,0,"97999888888888777776666667789998766565555555443332",71,[0.63158,0.73,0.63158,46.22]],
+["roz9sXFkTuE","Aaj Ki Raat","Stree 2","B",183,0,"85788999999888777777777766666655555555555555443210",68,[0.51724,1.63,0.51724,43.01]],
+["nFgsBxw-zWQ","Aayi Nai","Stree 2","B",199,0,"98899999988777777767766666666555555544455443332200",65,[0.48908,0.38,0.4878,38.48]],
+["9LtJYw1eY30","Kamariya","Stree","B",183,6,"99999888888888777666666555554444555554444443322210",76,[0.61856,5.93,0.61856,49.54]],
+["1xYZeDReUz4","Milegi Milegi","Stree","B",158,0,"96678999988877777777666655555454445544444443332210",70,[0,0,0.47619,43.71]],
+["_KhQT-LGb-4","Aankh Marey","Simmba","B",203,17,"98999999888888877777777777676666777777776544432210",78,[0.46097,16.64,0.46097,51.69]],
+["TRa9IMvccjg","Dilbar","Satyameva Jayate","B",177,11,"99988988888877777666566666666555554433333322221110",70,[0.57692,9.38,0.57692,44.0]],
+["oiwcKjXXjQU","O Saki Saki","Batla House","B",190,7,"99988877777767665555555544554444444333332222211100",69,[0.55556,6.68,0.55556,42.23]],
+["q_0uF80IZXM","Garmi","Street Dancer 3D","B",160,8,"98889998888877889988876555555565555555555554332110",76,[0.54545,7.88,0.54545,49.34]],
+["GOkJguI8kYc","Illegal Weapon 2.0","Street Dancer 3D","B",218,12,"99999998888888765555566665444455665556664432211100",76,[0.63158,10.74,0.63158,51.16]],
+["TCx1yMegJ4A","Naach Meri Rani","Guru Randhawa, Nikhita Gandhi","B",223,9,"96788998877666554444333333333222222222222211111110",77,[0.61856,8.4,0.61856,51.39]],
+["SD4Z8dlZPd8","Genda Phool","Badshah, Payal Dev","B",174,3,"99888888888899988877766655566667666555544433322210",70,[0.40989,1.0,0.40989,43.68]],
+["nFjVlf2r9_Q","Paani Paani","Badshah, Aastha Gill","B",192,0,"76788888999887766666555555555555555555444444433210",78,[0.57143,0.62,0.57143,53.18]],
+["OulN7vTDq1I","DJ Waley Babu","Badshah, Aastha Gill","B",156,0,"99999998888899999888888888788888777888776544333211",70,[0.54545,1.89,0.54545,44.44]],
+["8LZgzAZ2lpQ","Abhi Toh Party Shuru Hui Hai","Khoobsurat","B",190,5,"99989898888777776776666666666655555554443333332110",78,[0.4432,3.63,0.4428,51.49]],
+["EEX_XM6SxmY","Tamma Tamma Again","Badrinath Ki Dulhania","B",177,0,"98999999888888998888877766666667777777777777765543",64,[0.4878,1.8,0.4878,38.88]],
+["1YBl3Zbt80A","Badri Ki Dulhania","Badrinath Ki Dulhania","B",173,0,"99999998887777777766666566666667788876544333322110",66,[0.46765,0.24,0.46875,39.58]],
+["rW9_-dVCmrM","Saturday Saturday","Humpty Sharma Ki Dulhania","B",184,0,"98888888889988777676666666666667778765545455543221",66,[0.4432,0.2,0.44294,40.09]],
+["69CEiHfS_mc","Lungi Dance","Chennai Express","B",212,25,"99998777766665554444444444444443333333333333322210",98,[0.4878,23.29,0.4878,71.82]],
+["W9mrvDWUR9g","1 2 3 4 Get on the Dance Floor","Chennai Express","B",232,0,"74566667777777998765544444345555443333333444432110",69,[0.3386,0.49,0.33898,43.25]],
+["Wd7H311MrWA","Party All Night","Boss","B",240,0,"99866666655555666666665555544567889998755443221110",77,[0.44333,1.34,0.44294,50.56]],
+["x8F5dz8kv1w","Chaar Botal Vodka","Ragini MMS 2","B",230,0,"97777887776777899888877777666788877766665444433210",74,[0.4878,1.62,0.4878,48.46]],
+["yP9KiFTyBks","Baby Doll","Ragini MMS 2","B",202,9,"97765679987776554554444444444444444333334432222110",76,[0.55361,8.93,0.55381,51.02]],
+["zpsVpnvFfZQ","Chittiyaan Kalaiyaan","Roy","B",187,0,"99988888888878777776666555555555555555544443332100",66,[0.5988,1.84,0.6,39.0]],
+["wDIrpvH8MzE","Desi Girl","Dostana","B",302,5,"97888889997764444555655444556677776554444444332110",81,[0.42379,4.38,0.42367,54.36]],
+["jCEdTq3j-0U","Gallan Goodiyaan","Dil Dhadakne Do","B",279,0,"99998777776554554444433322333332322333333332211110",66,[0.5,1.41,0.5,39.41]],
+["HgIW7P4dsXU","Nachde Ne Saare","Baar Baar Dekho","B",203,0,"99998877776655444334443333332233332333333322221100",68,[0.47619,0.75,0.47619,41.95]],
+["yIIGQB6EMAM","Bom Diggy Diggy","Sonu Ke Titu Ki Sweety","B",202,15,"98888888888999887666666666666655555555444444433211",91,[0.57692,13.04,0.57692,64.67]],
+["xWi8nDUjHGA","Dil Chori","Sonu Ke Titu Ki Sweety","B",212,10,"98888888899988877766665555555555555444444433333220",83,[0.6,9.67,0.6,56.46]],
+["_cPHiwPqbqo","Coca Cola","Luka Chuppi","B",144,9,"99999898888777666656666666665555444444444333322110",78,[0.58824,7.25,0.58824,51.96]],
+["YmXJp4RtBCM","Proper Patola","Namaste England","B",181,2,"98889999999998877777777777777777777777777766553210",80,[0.34884,0.02,0.34884,53.05]],
+["1EadhOBcfI0","Morni Banke","Badhaai Ho","B",164,0,"98999999888777666655554444444333333333333333222110",69,[0.63158,0.02,0.63158,42.96]],
+["LYEqeUr-158","Sauda Khara Khara","Good Newwz","B",222,10,"98888999888877766676654444444444444444333322221100",88,[0.41379,8.31,0.41379,61.27]],
+["a0TkeUhcVrM","Burjkhalifa","Laxmii","B",206,0,"96677777888877666666666777787777889999876654433100",72,[0.56075,1.51,0.56075,45.8]],
+["o1RducJbUdc","Tumhi Ho Bandhu","Cocktail","B",295,22,"95567899999887666666777766655555555666665554322110",94,[0.42668,21.27,0.42692,68.19]],
+["kZqH9Kfv6BI","Radha","Student of the Year","B",291,0,"98888999999999877666577766655555677776665665433210",66,[0.43384,0.36,0.43636,40.68]],
+["mcL6ZErM49Q","The Disco Song","Student of the Year","B",358,16,"43333334455554433444445554444467765444689887543210",86,[0.46062,14.61,0.46097,59.42]],
+["6vKucgAeF_Q","Matargashti","Tamasha","B",266,13,"99887777667766666655556666555667999888888777554331",79,[0.57604,11.89,0.57692,53.36]],
+["l_MyUGq7pgs","Malhari","Bajirao Mastani","B",220,12,"98899999988887777788888887777677777777888776654210",73,[0.52174,10.58,0.52174,46.58]],
+["sIooFGRBZJY","Tattad Tattad","Ram-Leela","B",312,33,"63567899765556665544334455454444455566554555443220",108,[0.57143,33.04,0.57143,81.61]],
+["3X7x4Ye-tqo","Nagada Sang Dhol","Ram-Leela","B",271,11,"98889987665544444434345566544433332222222222221110",72,[0.50847,10.39,0.50847,46.51]],
+["7TRFf7uUfhQ","Swag Se Swagat","Tiger Zinda Hai","B",233,34,"97788899987777888877777767766555555554444444433210",95,[0.56604,33.91,0.56604,68.44]],
+["aWMTj-rejvc","Baby Ko Bass Pasand Hai","Sultan","B",155,0,"99998877788888877788777888777666666777666555544210",64,[0.51282,1.57,0.51282,38.51]],
+["YAOIbHBEvi0","Tu Meri","Bang Bang","B",259,0,"97789997666666555655567988887766555667667654322100",68,[0.45011,0.05,0.44998,41.47]],
+["M4EZHGFK-1c","Chammak Challo","Ra.One","B",251,8,"43222334443332222334443333333468999987544333222110",74,[0.42986,6.6,0.42974,47.86]],
+["Y7G-tYRzwYY","Subha Hone Na De","Desi Boyz","B",272,30,"96666667777889887777777777778887888877665554333210",104,[0.45455,29.09,0.45455,78.19]],
+["ruEQPQX90fI","Character Dheela","Ready","B",218,20,"96666777788888877767778887877666778998765554444421",91,[0.51432,18.35,0.51432,65.67]],
+["Jn5hsfbhWx4","Munni Badnaam Hui","Dabangg","B",294,0,"63333433322223333343333333333444569988898777776531",70,[0.46069,1.6,0.46154,43.97]],
+["ZTmF2v59CtI","Sheila Ki Jawani","Tees Maar Khan","B",271,19,"98877877888665554445566565544458998766544443333211",78,[0.59406,18.75,0.59406,52.34]],
+["zE7Pwgl6sLA","Fevicol Se","Dabangg 2","B",276,8,"99988889777765555555666677654555666656777666554421",78,[0.479,7.07,0.48,52.62]],
+["QcQpqWhTBCE","Chikni Chameli","Agneepath","B",330,14,"98899988776666655556665555544444455444444443221100",78,[0.66667,13.52,0.66667,53.51]],
+["pElk1ShPrcE","Ainvayi Ainvayi","Band Baaja Baaraat","B",283,14,"96678987778887789887654556677778644444567665543221",82,[0.38462,12.81,0.38462,55.32]],
+["KgmeL_xuB0I","Twist","Love Aaj Kal","B",294,17,"52345678788889988767667889977667777777655565443211",86,[0.55046,16.7,0.55046,60.19]],
+["PaDaoNnOQaM","Mauja Hi Mauja","Jab We Met","B",228,3,"54556776777666655568888998654422112345555444332211",65,[0.54054,1.68,0.54054,40.12]],
+["0gtDICWPTyA","Nagada Nagada","Jab We Met","B",237,3,"74578999898877776665676677665667778889997677787530",75,[0,0,0.48,49.13]],
+["NJwGCa0QRz8","Oh Ho Ho Ho","Hindi Medium","B",152,19,"97778888898999999998887777778777766666665544322110",81,[0.41379,18.36,0.41379,54.77]],
+["Rd9wF5fAnVw","Zingaat","Dhadak","B",177,0,"97777888888888999988776655556666777766655443321000",80,[0.46154,0.94,0.46154,53.09]],
+["ctJI7pCbxAo","Koi Kahe Kehta Rahe","Dil Chahta Hai","R",326,2,"98898888888876555555544333444444433333444433322110",70,[0.43636,0.92,0.43649,44.56]],
+["M03GOY5eINg","It's the Time to Disco","Kal Ho Naa Ho","R",310,4,"54556666555444444434457997655433345654333332222110",74,[0.43636,3.73,0.43636,47.36]],
+["1BWdglekty0","Maahi Ve","Kal Ho Naa Ho","R",372,6,"99989987655554434456767665568887776555544433221100",78,[0.57604,5.72,0.57604,51.8]],
+["ifT-NS_E7EY","Where's the Party Tonight","Kabhi Alvida Naa Kehna","R",319,52,"32334444556788754433444566677666677778999986544321",122,[0.43649,51.1,0.43586,96.5]],
+["7nDKFPWbJMU","Rock N Roll Soniye","Kabhi Alvida Naa Kehna","R",327,19,"42346678986421233445677654444444567778886788888742",80,[0.6135,17.39,0.61325,55.43]],
+["cKs83ZQxYKA","Dard-E-Disco","Om Shanti Om","R",241,3,"96678776666666667877789988776777777788998655443210",72,[0.53812,2.38,0.53831,45.45]],
+["VzLG6OqOcn8","Deewangi Deewangi","Om Shanti Om","R",538,20,"96665443333322242344321234436432223896533310122110",92,[0.53333,19.55,0.53333,66.49]],
+["4dsFQFCvVGU","Kajra Re","Bunty Aur Babli","R",475,72,"94455566556655434444443333333444344468998876532210",148,[0.6263,70.88,0.62604,123.47]],
+["2uUmHTgT65I","Dhoom Machale","Dhoom","R",301,10,"98788888778888888889998888877665555556655555543210",88,[0.6,9.73,0.6,62.53]],
+["J2Bh68GTUOU","Crazy Kiya Re","Dhoom 2","R",305,0,"86667777777678899888887666788888889987776665544310",80,[0.52174,1.78,0.65217,53.96]],
+["qE3DfF66DNA","Dus Bahane","Dus","R",208,1,"85566666777889899999888888889998877777887776655431",73,[0.54545,2.13,0.54545,47.95]],
+["JX409_Bq7m0","Right Here Right Now","Bluffmaster","R",206,0,"55555555555555555555555555555555555555555555555555",66,[0.6383,2.37,0.6383,40.67]],
+["WRSeV_27z6k","Say Shava Shava","Kabhi Khushi Kabhie Gham","R",436,52,"52232332233334433234579886534455666654333323332221",120,[0.58343,51.51,0.58343,93.51]],
+["2qBWL5Fplu0","You Are My Soniya","Kabhi Khushi Kabhie Gham","R",344,53,"96545568998888777776543333333333222222222222111100",121,[0.54377,51.11,0.54338,95.67]],
+["IBvg3WeqP1U","Bole Chudiyan","Kabhi Khushi Kabhie Gham","R",404,0,"99998877666555556555554433344555433333322222221000",67,[0.53173,1.81,0.39562,40.15]],
+["UzXc_gJOC1Y","Chaiyya Chaiyya","Dil Se","R",409,36,"97666788777777777767778889987766565677665544433210",110,[0.66667,36.25,0.66667,83.61]],
+["Jzd4bma3QNo","Koi Mil Gaya","Kuch Kuch Hota Hai","R",462,69,"62235666799976555444445688764445589875433323221110",135,[0.42254,67.41,0.42367,108.02]],
+["iCKp0SmF9T8","Mujhse Shaadi Karogi","Mujhse Shaadi Karogi","R",309,15,"98999988877777667778988777777889776666566677653210",85,[0.45338,14.72,0.45351,58.25]],
+["MP4F0ZcW_G0","Aaja Nachle","Aaja Nachle","R",277,0,"99999998887665544444444444444444333333332222211100",66,[0.49933,0.96,0.5,40.92]],
+["XLJCtZK0x5M","Beedi","Omkara","R",363,22,"42556667789987566665445555555423358965545555553211",94,[0.5,21.95,0.5,68.69]],
+["70QpN7DvaK4","Pretty Woman","Kal Ho Naa Ho","R",330,0,"95566677887655444333445799887654554457887765432110",66,[0.50352,1.2,0.44118,40.73]],
+["Xs5k7d6kzh8","Tamma Tamma Loge","Thanedaar","R",475,60,"86778889988777777777778888887777776666554444332211",126,[0.4898,58.42,0.49012,99.08]],
+["NNQkWpD7YTE","Jumma Chumma De De","Hum","R",484,40,"21111122222322222111112112221111981111111111111000",115,[0.51195,38.1,0,0]],
+["UdDmaPx8CoM","Aap Jaisa Koi","Qurbani","R",296,20,"96677787888898888888888999888887777776543211110001",95,[0.5569,19.66,0.55659,68.64]],
+["I_iIY81069o","Om Shanti Om","Karz","R",324,12,"77799999998888887766666666655445555544433222222110",82,[0.50847,10.71,0.50916,57.0]],
+["2_BOt-1_yiM","Yeh Mera Dil","Don","R",264,10,"32345666666666666788888899989998899988998877798762",77,[0.43796,8.57,0.43796,50.62]],
+["OPf0YbXqDm0","Uptown Funk","Mark Ronson, Bruno Mars","E",271,3,"99998877777776656655444444333333322222222111111000",72,[0.52083,2.39,0.52174,46.18]],
+["uSD4vsh1zDA","I Gotta Feeling","Black Eyed Peas","E",292,15,"97888999899888888888778888887666677777888886432111",83,[0.46875,13.69,0.46875,56.82]],
+["TUVcZfQe-Kw","Levitating","Dua Lipa","E",231,0,"98888999887777777778877788877766666666655544311000",65,[0.58252,1.7,0.58252,38.99]],
+["kJQP7kiw5Fk","Despacito","Luis Fonsi, Daddy Yankee","E",282,14,"65566677777778998888889988888887776666665554422110",84,[0.50616,13.79,0.67416,58.45]],
+["JGwWNGJdvx8","Shape of You","Ed Sheeran","E",264,24,"99999998888888777777777776666666555555554444542100",90,[0.625,23.55,0.625,64.49]],
+["KQ6zr6kCPj8","Party Rock Anthem","LMFAO","E",376,62,"61122223333445566666555555568987665555675556654311",132,[0,0,0.46154,106.44]],
+["EPo5wWmKEaI","Give Me Everything","Pitbull, Ne-Yo","E",267,0,"96777789987767888766666666655666555444555444332110",70,[0.46512,1.65,0.46512,44.45]],
+["hHUbLv4ThOo","Timber","Pitbull, Kesha","E",215,0,"99999988888888877777777777777776666666666555444430",69,[0.46154,0.61,0.46154,42.4]],
+["pRpeEdMmmQ0","Waka Waka","Shakira","E",211,0,"96678888887889999877666678878899887665555554432211",70,[0.46948,1.35,0.47244,44.69]],
+["DUT5rEU6pqM","Hips Don't Lie","Shakira, Wyclef Jean","E",219,0,"98998877766667666666655555556555554444433333222210",69,[0.6,1.41,0.6,44.31]],
+["t4H_Zoh7G5A","On the Floor","Jennifer Lopez, Pitbull","E",267,17,"84566677777777777888889998777777766777766666654310",85,[0.46154,16.41,0.46154,59.09]],
+["GxBSyx85Kp8","Yeah!","Usher","E",253,0,"99998887888887776666666666666665555554433333332210",69,[0.57143,0.7,0.57143,44.13]],
+["7zp1TbLFPp8","Danza Kuduro","Don Omar, Lucenzo","E",236,26,"41122356888877666667778998876655555555554443322110",86,[0.46275,24.1,0.46154,60.16]],
+["yd8jh9QYfEs","Don't Stop the Music","Rihanna","E",234,0,"95666666666778899887776666666766776654444433332210",62,[0.4878,1.78,0.489,36.95]],
+["4NRXx6U8ABQ","Blinding Lights","The Weeknd","E",263,84,"94455677877778888877777778998777767666555542211001",152,[0.35088,83.07,0.35047,125.17]],
+["nYh-n7EOtMA","Cheap Thrills","Sia, Sean Paul","E",262,14,"64579998888888777777777777777766666666655554432100",78,[0.44254,12.9,0.44444,51.36]],
+["QGJuMBdaqIw","Firework","Katy Perry","E",234,0,"97888888899999999876655666778886666666555444432210",70,[0.48387,0.59,0.48387,43.4]],
+["ekr2nIex040","APT.","Rosé, Bruno Mars","E",174,0,"99998888999988877777888766666655555555555444332210",69,[0.40268,0.3,0.40268,42.19]],
+["CCF1_jI8Prk","Gasolina","Daddy Yankee","E",254,2,"99999888766555555555566655554444444332222111111110",70,[0.625,2.14,0.625,44.02]],
+["fRh_vgS2dFE","Sorry","Justin Bieber","E",206,0,"98999888888888888887777766677776667777655544444321",70,[0.6,1.46,0.6,45.15]],
+["mYWQ9dyBFlQ","Magic","Diljit Dosanjh","P",245,8,"95567787888887777788889998776665555444443333222110",76,[0.47619,6.25,0.47619,49.83]],
+["jZyAB2KFDls","Bang Bang","Bang Bang","B",247,56,"43333333344456668986444444444445544444555544432100",115,[0.5,55.02,0.5,88.02]],
+["mH_LFkWxpI0","Lover","Diljit Dosanjh","P",187,4,"97889988888999877666555655555555555444444333322110",64,[0.5,2.02,0.5,37.03]],
+["FQzC23GLptE","Muqabala Muqabala","Hum Se Hai Muqabala","R",315,10,"74456789876666555666665555666666555444445444433210",82,[0.47908,9.6,0.48,55.13]],
+["PmdyY38g6Rg","Jamal Kudu","Animal","B",133,4,"98999888998988887767666666555555444444444443332210",66,[0.49521,3.54,0.50209,39.68]],
+["BtQp2U6hJII","White Brown Black","Karan Aujla","P",171,0,"98999888787777666666666666665544443333333332222110",63,[0.5,1.61,0.5,37.63]],
+["HGCYdZUfSWk","Achko Machko","Yo Yo Honey Singh","P",219,26,"87898888888888899999999999998888888888887765532111",86,[0.46154,24.32,0.46154,59.41]],
+["YEf_hnXBbyI","Angreji Beat","Yo Yo Honey Singh, Gippy Grewal","P",247,100,"74433445567666555555555667898999875555444443332211",166,[0.5,98.46,0.5,139.46]],
+["NbyHNASFi6U","Blue Eyes","Yo Yo Honey Singh","P",243,8,"95555667899887787776666665556655666666655443332210",76,[0.64977,8.3,0.6383,51.2]],
+["ZbKaRZFnqn8","Brown Rang","Yo Yo Honey Singh","P",181,3,"76777666777777777787777777778999877766655544332210",71,[0.38462,1.8,0.38462,44.48]],
+["vRjaGgDsWSo","Casa Tupka Anthemo","Yo Yo Honey Singh","P",186,73,"65555555555666667778889999988777665555554433332110",139,[0.52174,72.42,0.52174,112.33]],
+["KOlvd1Zl4VU","Daru Badnaam","Kamal Kahlon, Param Singh","P",194,16,"55555555555555555555555555555555555555555555555555",74,[0.44444,15.37,0.44444,47.38]],
+["Jyst8oIHOAY","Mercy","Badshah","B",176,6,"98889998887877888877666666665655554444444444433210",68,[0.66667,5.63,0.66667,41.97]],
+["FkLh8KJrrBc","Race Saanson Ki","Race","B",237,122,"34344456555555555566666677666778988999877666532100",188,[0.51432,121.44,0.51414,161.57]],
+["TLnwqAarPkM","Let's Nacho","Kapoor & Sons","B",163,2,"87888999877776777776666665555555555555554332110000",68,[0.46154,0.11,0.46154,42.33]],
+["1tVL11ULjYY","The Humma Song","OK Jaanu","B",196,3,"99999999888888888877777788888888777766665544421100",70,[0.49092,1.28,0.489,44.87]],
+["ReXw6TOnUOc","All Black","Sukh-E, Raftaar","P",225,4,"97889988888877777777888888888877777776666654432210",72,[0.55473,3.91,0.55556,46.07]],
+["3u6lLWGjFLY","Naina","Crew","B",173,0,"97888889998887776655555555566665656555555444332100",67,[0.61856,0.49,0.61856,40.08]],
+["dCmp56tSSmA","Born to Shine","Diljit Dosanjh","P",218,2,"97789998877777888888888888877766766666655544333211",72,[0.66667,0.23,0.66667,45.55]],
+["cl0a3i2wFcc","G.O.A.T.","Diljit Dosanjh","P",223,14,"97899987777777777766666777666666666777765543321100",78,[0.34091,12.43,0.34091,51.63]],
+["-mgGnx1p3b8","Lalkaara","Diljit Dosanjh","P",161,2,"97788878778777777778899887766665555555544433221000",69,[0.61856,2.43,0.61856,42.64]],
+["yt4-qlU__iM","Chandigarh Mein","Good Newwz","B",195,11,"99998888888888877666666666667665556655544333222100",76,[0.6,10.49,0.6,51.29]],
+["hlvbDjksdCg","Ban Ja Rani","Tumhari Sulu","B",240,6,"97789999998877777777788777777777777676666555442110",76,[0.58824,4.5,0.58824,50.97]],
+["0bAVd9jJE2Q","Aashiq Banaya Aapne","Aashiq Banaya Aapne","B",300,22,"43469888875543333334567655444556675456788886655431",90,[0.62604,21.59,0.625,64.18]],
+["l-_u7SsGYII","Don't Be Shy","Dr Zeus, Rouge","P",187,4,"55555555555555555555555555555555555555555555555555",70,[0.58252,4.3,0.58252,44.5]],
+["b1c6i0VT7ak","Butterfly","Jass Manak","P",163,8,"98899888777777777777666666555555555444444433322110",76,[0,0,0.58824,51.22]],
+["2ll4IA146YI","Hawa Hawa","Mubarakan","B",257,4,"99999999988887766666666655554444445554444433321100",74,[0,0,0.43478,47.97]],
+["vMwjT26baE0","Kanta Laga","Tony Kakkar, Honey Singh","B",218,3,"98899877666655555555666667777666666655555544433210",70,[0.63506,2.63,0.63158,43.17]],
+["u5lxsBjCGc0","Woofer","Dr Zeus, Snoop Dogg","P",225,70,"52223333333445678899988766666666666665555555443210",138,[0.61856,70.18,0.625,112.44]],
+["cWMxCE2HTag","Softly","Karan Aujla","P",171,0,"98999988888877777766655555555555544544443332211100",70,[0.43023,0.57,0.43023,44.12]],
+["k85UB5b6pJU","Admirin' You","Karan Aujla","P",211,5,"93454555555678876655444444444433444455789977543321",67,[0.625,3.31,0.625,40.19]],
+["dkedupX73xs","Urvashi Urvashi","Hum Se Hai Muqabala","R",326,14,"84567998887897555565556655566666445666555554555431",84,[0.60988,12.72,0.60606,58.96]],
+["XO8wew38VM8","Millionaire","Yo Yo Honey Singh","P",209,0,"97999987777677777788888877777778887776665554433210",67,[0.625,0.46,0.625,40.46]],
+["vX2cDW8LUWk","Excuses","AP Dhillon","P",176,0,"96777777778889999988777777666666666666555443221110",63,[0.63158,0.03,0.63158,37.92]],
+["IIg8H60bRJo","Woh Ladki Hai Kahan","Dil Chahta Hai","B",302,20,"75679988888776665555666665555556555666555444443210",92,[0.60606,19.56,0.60606,65.64]],
+["pwezb1oHfPA","Dakla","Bandish Projekt","G",361,64,"53333344579987665554444434444433333333334443322111",134,[0.55147,62.91,0.55167,108.98]],
+["z5UVYmGKtAk","Jhamkudi Re Jhamkudi","Jhamkudi","G",150,2,"98999998887777766554444333333222222222222221111100",64,[0.45455,0.02,0.45455,38.2]],
+["wKrR-9WOxlw","Baby Ne Bournvita Pivdavu","Umesh Barot","G",319,28,"99998999899999999887777777766666655544444443333210",96,[0.5,27.82,0.5,69.82]],
+["VPtI16Th_tU","Bairu Gayu Piyar","Rakesh Barot","G",331,28,"64444433333343333333333444457998753322222111111110",90,[0.48,26.56,0.48,64.02]],
+["Gr8G_ldltDE","Lollypop Lagelu","Pawan Singh","G",337,4,"98778999987777766677777766666777776555555555543320",72,[0.3871,2.43,0.3871,45.01]],
+["UTHLKHL_whs","Industry Baby","Lil Nas X, Jack Harlow","E",235,8,"86889889987566654444444566699964444444444443211000",68,[0.4,6.55,0.4,42.15]],
+["HMqgVXSvwGo","Fireball","Pitbull","E",242,40,"97778898776666666666655555555556666555555554333220",107,[0.4878,39.08,0.4878,81.03]],
+["gCYcHz2k5x0","Animals","Martin Garrix","E",192,72,"32222333344455555555678997665555444444443332222220",138,[0.46875,71.03,0.46875,112.76]],
+["YqeW9_5kURI","Lean On","Major Lazer, DJ Snake","E",179,4,"97777788888899988777666666666666665566555444333221",68,[0.61224,4.35,0.61224,41.1]],
+["HMUDVMiITOU","Turn Down for What","DJ Snake, Lil Jon","E",216,2,"77899987887667777887776665555554443333333222111110",72,[0.48077,0.93,0.47809,46.2]],
+["hOHKltAiKXQ","Big Dawgs","Hanumankind","E",235,1,"76789986654444444444433333333333322222111111110000",66,[0,0,0.66667,41.22]],
+["8p8ZIE3riEU","Gud Naal Ishq Mitha","Ek Ladki Ko Dekha Toh Aisa Laga","B",145,10,"87788899999999988877765555555555555554444332110000",78,[0.61224,8.11,0.61224,53.42]],
+["7lWeQs8Firo","Coka","Sukh-E","P",181,8,"96778899999999999999999998888888888988776654432210",78,[0.6383,6.77,0.6383,52.43]],
+["e0j_YW5QnoQ","Shaitan Ka Saala","Housefull 4","B",149,0,"99898887777777777777777888877676665554444444332110",75,[0.59844,1.11,0.6,49.81]],
+["v7K4vGYL9zI","Khalibali","Padmaavat","B",204,36,"98889999888788777777788877777778776666777776654310",104,[0.44444,35.66,0.44379,78.35]],
+["TDza7efXwJg","Oonchi Hai Building","Judwaa","R",311,24,"55555555555555555555555555555555555555555555555555",98,[0.58252,23.99,0.58252,71.75]],
+["aE8PyRiMdao","Desi Kalakaar","Yo Yo Honey Singh","P",271,0,"55555555555555555555555555555555555555555555555555",68,[0.38422,1.07,0.38462,42.21]],
+["r03GO2AlNUo","Paisa Paisa","De Dana Dan","B",191,6,"97767778888999998888887777777776666666555554443210",74,[0.56807,4.49,0.56764,47.69]],
+["5XTxuz-_myg","Party Mashup","DJ Praveen","B",1816,14,"96555666567777779988777666666776776666655433322110",76,[0.56075,12.05,0.56075,49.34]],
+["_YqzZWXkoq0","Party On My Mind","Race 2","B",213,4,"44787766655667887755445555678998766666667765432100",72,[0.49383,2.79,0.4918,45.41]],
+["gXe-KWe-YMs","Ude Dil Befikre","Befikre","B",228,8,"76666555555556776455566667998555444444443333333210",76,[0.56075,6.93,0.56075,50.67]],
+["J1rOfVst-EQ","Bhool Bhulaiyaa 2","Bhool Bhulaiyaa 2","B",216,0,"98888888888888888999876667778889987777766544333210",70,[0.55556,0.61,0.55556,45.06]],
+["xvYBg6MWPbM","Chhote Chhote Peg","Sonu Ke Titu Ki Sweety","B",170,2,"99988777777776666666655666777777776666665544332210",70,[0.57143,1.22,0.57143,44.65]],
+["pJsqlMQ1TbY","Bade Miyan Chote Miyan","Bade Miyan Chote Miyan","R",262,66,"75556655555556666788888999988888888777766554443210",138,[0.34447,64.47,0.34534,111.07]],
+["OgpRminfnRA","Dus Bahane 2.0","Baaghi 3","B",198,80,"74444444555566666655555555667899966666677888665431",140,[0.52558,78.86,0.52632,114.88]],
+["7tNPxY_ntEA","Machayenge","Emiway Bantai","B",181,8,"44444455556666666666778889999887766666554443211100",74,[0.57143,7.59,0.5723,47.59]],
+["NqlW_yNT3VA","Tujhya Premacha Rang","Keval Walanj","G",247,30,"75554455588777899775556899656665554455566655555431",98,[0.5,28.57,0.5,71.57]],
+["ha3QcOXcUyY","Main Khiladi Tu Anari","Selfiee","B",186,2,"98877878889998877766777777777777777666667665432211",70,[0.45802,0.01,0.45802,43.98]],
+["0akqVN4ts0w","Shut Up & Bounce","Dostana","B",256,10,"44566677766555556676655445555678997767777655443211",80,[0.47244,9.29,0.47185,53.68]],
+["Oi8q1zIGph0","Naagin","Aastha Gill, Akasa","B",164,0,"99999887666665566665555555554454555455555444322110",70,[0.61856,1.56,0.61856,44.86]],
+["w5Aioq5VYF0","Mirchi","DIVINE","B",198,0,"99998888888777766555555555554444433333333322222110",70,[0.46154,0.0,0.46154,44.31]],
+["qTsAdjULqwg","Uff Teri Adaa","Karthik Calling Karthik","B",176,48,"62222333444444567788998766555444444444444443322110",112,[0.43649,47.13,0.43636,86.61]],
+["nJZcbidTutE","Sooraj Dooba Hain","Roy","B",247,18,"96677777889998777666667777777666666666665554433100",88,[0.44984,17.29,0.44998,61.16]],
+["Isb7WV4d17I","Sooraj Ki Baahon Mein","Zindagi Na Milegi Dobara","B",211,6,"98888889999887777777766555444445555555554433333320",76,[0.46069,4.52,0.46083,49.21]],
+["MXJCnccDLA0","Sunny Sunny","Yaariyan","B",213,2,"99999988877777777776666656666666666655544333222210",70,[0.46154,1.1,0.46154,43.57]],
+["PifTuxrPubo","Zara Zara Touch Me","Race","B",237,4,"99877777766666778888888988887677788897766655443210",74,[0.42931,3.18,0.43011,47.05]],
+["8nGFWWJLHio","Ishare Tere","Guru Randhawa","B",200,14,"64555566666666766667788999998877766555544444433210",82,[0.60606,12.33,0.60606,56.12]],
+["i0_m90T04uw","Kamariya","Mitron","B",187,36,"99998888888888889998877665555444445455566666543210",106,[0.48,35.91,0.48,80.07]],
+["u_wB6byrl5k","Oo Antava","Pushpa","G",229,8,"96678988888777788777776665566666555456765555543210",78,[0.46802,7.6,0.46875,52.57]],
+["rap8SoUIPaw","Dance Pe Chance","Rab Ne Bana Di Jodi","B",255,4,"98999888776666666665555444444444444443333344332210",70,[0.46875,2.77,0.46875,44.73]],
+["6Z7tW64jpTM","Baazigar","DIVINE","B",218,36,"42222334578976544333333222222222222222211111111110",104,[0.42254,34.64,0.42254,78.58]],
+["sDne5fEsxec","Chor Bazari","Love Aaj Kal","B",241,20,"83467889888999887777899777776667877878888777654311",90,[0.6,18.13,0.6,63.43]],
+["uQ763VvqiEM","Suit Suit","Guru Randhawa","P",202,0,"98999999888888887777777788888888888776666665443211",67,[0.65359,2.23,0.65217,40.76]],
+["1bvYHkQxWmg","Makhna","Yo Yo Honey Singh","P",208,24,"65566555555555555555666789999887776666666555443210",88,[0.57143,23.31,0.57143,62.89]],
+["HqUeSjsYLNU","Makhna","Drive","B",194,10,"98999999999988776666655555555555555444333333322100",84,[0.48,9.53,0.48,57.53]],
+["TvngY4unjn4","Love Dose","Yo Yo Honey Singh","P",277,40,"84444567988777777788888888899888877666555444432100",110,[0.42808,38.66,0.42857,83.22]],
+["1i_MwtbXezY","Laila O Laila","Qurbani","R",268,10,"55555555555555555555555555555555555555555555555555",82,[0.45802,9.67,0.46512,56.19]],
+["CDmPmzi8eYc","Aila Re Aillaa","Sooryavanshi","B",161,22,"66667787787777778777888777766777778999977777655421",92,[0.57143,21.19,0.57143,65.14]],
+["N_KpjLhJa1k","High Heels Te Nachche","Ki & Ka","B",177,5,"98999988887777666665555544444444444444444444332210",78,[0.44118,3.55,0.44118,51.19]],
+["fUC6LJEbwHo","Befikra","Meet Bros","B",390,118,"20122101111222333334479755654346655656655677732232",186,[0.43796,116.03,0.43847,159.82]],
+["9mWdw-09dso","Dheeme Dheeme","Tony Kakkar","B",162,2,"98999999887777666666666666555554444443333333222210",66,[0.57143,1.49,0.57143,40.35]],
+["nCD2hj6zJEc","Dheere Dheere","Yo Yo Honey Singh","B",304,4,"96667888888888899998777777777766666655544456664320",76,[0.47695,3.05,0.35714,49.37]],
+["IFYJNLZT_B0","Besharmi Ki Height","Main Tera Hero","B",256,34,"97777778888888888887778998766665555566788765554321",100,[0.43969,33.4,0.43982,74.74]],
+["VMsn5-a45-s","Tip Tip Barsa Paani","Mohra","R",347,92,"77665555555665556776788966677888998888765555566652",166,[0.55453,91.58,0.55473,140.39]],
+["Ddm7VUgw5Vw","Dilruba Dilnasheen","Rito Riba","B",177,18,"65667889988887777666554444444444433333322221111100",79,[0.50847,17.17,0.50847,52.76]],
+["m_4lF320DfQ","Right Now Now","Housefull 2","B",227,6,"86688987666566777777556789976666766655677544444321",74,[0.45732,5.09,0.45732,47.61]],
+["zfjYUqfx8_Y","Psycho Saiyaan","Saaho","B",161,2,"99898887777887777666666666677777777788988765431100",68,[0.63158,1.33,0.63158,41.74]],
+["Hm8R_RL3IZo","Fashion Ka Jalwa","Fashion","B",169,74,"44445444444444444444444433344456789875443332222110",138,[0.63966,74.04,0.63993,113.07]],
+["C8kSrkz8Hz8","Kamli","Dhoom 3","B",240,40,"96666677778998899899877776677777888899987765443321",114,[0.34286,38.87,0.34286,87.9]],
+["dUaCEs3HfdI","Buzz","Aastha Gill, Badshah","B",180,0,"98888888887889999988888888777789998877776654432110",63,[0.47059,0.43,0.47059,36.2]],
+["HT7g_9eNnYk","Lovely","Happy New Year","B",234,54,"54455777788777788899998776666667888887655543333210",122,[0.51467,52.37,0.51414,95.58]],
+["G6RR2_NQ530","Locha-E-Ulfat","2 States","B",250,12,"96777888989988888888878999888766565554455676543210",78,[0.53792,11.91,0.53831,52.28]],
+["TWcSSDtSz0o","Touch Me","Dhoom 2","B",322,56,"86776666677889877877655555666554434445555534444321",124,[0.57692,54.36,0.57692,98.2]],
+["zG1CLCBNhpo","Love Mera Hit Hit","Billu","B",263,90,"65555666677777666667788788877667888889987888765420",158,[0.55402,88.37,0.55361,132.68]],
+["sK0iiiUKAS0","Singh Is Kinng","Singh Is Kinng","B",224,6,"65567777777766666777778888888899998887666554443200",76,[0.57692,4.33,0.57582,49.57]],
+["PkgStlsVaqw","Aao Kabhi Haveli Pe","Stree","B",187,2,"98999888888888988899998887776788887788877665544320",70,[0.52632,0.51,0.52632,43.42]],
+["06Q-B1nxnck","Bas Ek Kinng","Singh Is Kinng","B",252,14,"86666666789987666666677777777777788776667776542100",84,[0.61856,12.69,0.61856,57.28]],
+["DKj5m9cSMZs","Nadiyon Paar","Roohi","B",148,4,"96678888999999998877776666666666777667665544332210",72,[0.52174,3.88,0.52174,45.62]],
+["yRB0xbKDebo","Haan Main Galat","Love Aaj Kal","B",183,6,"97888877888998877666666666666666666667778777654320",68,[0.50847,4.16,0.50847,42.3]],
+["Ovu5FepCzcc","Aap Jaisa Koi (Remix)","An Action Hero","B",185,30,"97888888888888999998888788888788888877666655432100",98,[0.50847,28.05,0.50847,71.22]],
+["rIvnoryqXGY","Character Dheela 2.0","Shehzada","B",157,4,"96666666666666788999987666556667777777777654332110",66,[0.53571,3.21,0.53571,40.71]],
+["5v4CM1VctOw","Hookah Bar","Khiladi 786","B",255,12,"55555555555555555555555555555555555555555555555555",80,[0.45802,11.45,0.45802,53.59]],
+["sONw3dihCRs","Anarkali Disco Chali","Housefull 2","B",285,28,"85555789876555454544455555555555445566665445432211",96,[0.57526,27.13,0.57604,69.73]],
+["L2TfmGS0n60","Welcome","Welcome","B",165,2,"56789887788887666667888878988766667899789776321000",68,[0.41667,1.52,0.65431,43.55]],
+["vZ_NpLWuL00","Manali Trance","The Shaukeens","B",220,30,"74544555566655555566666666789988776655554443332100",100,[0.38462,28.92,0.38462,73.54]],
+["a7VVJwC1y8Q","Aaj Raat Ka Scene","Jazbaa","B",218,62,"97777777777877777778888888899987766666555544422110",130,[0.46154,60.97,0.46154,103.43]],
+["Xss6ZlUYoGA","Tujhe Aksa Beach Ghuma Doon","God Tussi Great Ho","B",218,84,"64445555555655555556899988888877667777777754433211",154,[0.59406,82.65,0.59406,127.78]],
+["8BQiMbfQWWc","Apni To Jaise Taise (House Mix)","DJ Vaggy, Kishore Kumar","R",268,36,"55555555555555555555555555555555555555555555555555",102,[0.46875,34.53,0.46875,76.14]],
+["ByAbV-MKDgs","Mehbooba Mehbooba","Sholay","R",231,4,"98999887777766666665565667665555555555554443332110",74,[0.5231,3.44,0.52174,47.41]],
+["47Tsuz5OhBU","Ek Haseena Thi","Karz","R",396,20,"53344444445555555566676667898876666555444443333210",92,[0.45683,18.6,0.45711,65.69]],
+["kOrRYDJ4AuY","Dum Maro Dum","Hare Rama Hare Krishna","R",149,4,"55555555555555555555555555555555555555555555555555",70,[0.44241,3.0,0.4483,43.89]],
+["7JdEZoffm-Q","I Am a Disco Dancer","Disco Dancer","R",450,36,"98877766789887766677776656667899877555433333332210",108,[0.45215,34.43,0.43956,82.16]],
+["kXjh0cIyty4","Bachna Ae Haseeno","Hum Kisise Kum Naheen","R",367,10,"55555555555555555555555555555555555555555555555555",84,[0.50847,8.27,0.44723,58.59]],
+["p6qPBsFQV2Y","Yeh Mera Dil","Don (1978)","R",245,4,"76778787878877777777777888889988887776676765443321",74,[0.40323,2.15,0.41152,47.45]],
+["1T8G_d5o5Gs","Yeh Dosti","Sholay","R",378,10,"73334444333455545444444332222224466544433522211190",82,[0.51282,8.9,0,0]],
+["TMEuO92RqD4","Kisi Disco Mein Jaaye","Bade Miyan Chote Miyan","R",175,8,"98999998998888878777666666555666676666655554322110",80,[0.70588,7.16,0.35294,53.86]],
+["bH_8yww6BAI","Tu Cheez Badi Hai Mast Mast","Mohra","R",373,94,"64444555555566666667789998877666678888665433322110",166,[0.35415,92.41,0.71259,140.58]],
+["rY_0SOlmrdY","Ankhiyon Se Goli Maare","Dulhe Raja","R",287,26,"98666799988777777788878888766655555666777765433210",98,[0.56476,24.51,0.56497,71.39]],
+["x_elT6zkqN0","O O Jaane Jaana","Pyar Kiya To Darna Kya","R",256,44,"85567889999877654444445555555554444344544444333332",112,[0.43359,42.8,0.43296,86.54]],
+["-sc_vAAPwlQ","Neend Churayee Meri","Ishq","R",348,102,"55555555555555555555555555555555555555555555555555",172,[0.56604,101.6,0.56604,146.9]],
+["h1GXMJS4EuI","Choli Ke Peeche","Khal Nayak","R",516,29,"22221211111922111156121111671222222221111110000000",102,[0.63158,27.39,0.61856,75.16]],
+["ict_iHC25rY","What Is Mobile Number","Haseena Maan Jaayegi","R",344,118,"53345445555555555567899998776665555566555554332101",190,[0.47244,117.81,0.47244,163.67]],
+["yDv0WSgXJVg","Senorita","Zindagi Na Milegi Dobara","B",231,2,"97777778888988877665555555555444444455554333222100",70,[0.46722,1.36,0.46816,44.11]],
+["qk2WMmiiVFE","Same Beef","Bohemia, Sidhu Moose Wala","P",262,104,"97777666666666666667788877899877666555544444332210",168,[0.65217,102.49,0.65217,142.6]],
+["IssysxAisfo","Hornn Blow","Harrdy Sandhu","P",165,2,"86777888888888888889999998888888888887777665543210",68,[0.35294,0.07,0.35294,41.01]],
+["XTp5jaRU3Ws","Wavy","Karan Aujla","P",161,0,"97687676676777677777778898998777666655544433322110",65,[0.66667,1.21,0.66667,38.55]],
+["0mCVpUDCkEk","Still Rollin","Shubh","P",171,8,"97777888888998877777776666666666666665544443332210",67,[0.6383,7.68,0.6383,40.87]],
+["3nA1hmKCRpE","Daaru Desi","Cocktail","B",226,6,"85667766666555556777898876655555666666556654433321",76,[0.61224,5.77,0.61224,51.12]],
+["RDIRaFGr19s","Marjaani","Billu","B",243,16,"96666677876555566666655444456777788889655555443210",86,[0.53333,15.84,0.53352,59.57]],
+["P-DhwN87JDY","Do You Know","Diljit Dosanjh","P",220,12,"94556677777888899998888888889988889898877665543221",82,[0.35294,10.88,0.35294,56.06]],
+["w3MMMgxjLFk","Dum Dum","Band Baaja Baaraat","B",308,17,"98999999999998876656777777887677788788898778765321",86,[0.6,15.62,0.6,60.03]],
+["NCc0vovj7KM","Desi Desi","Raju Punjabi","G",318,66,"32222233455666666666677998776666666788888765411000",134,[0.57692,65.9,0.57692,108.9]],
+["xutBFUf3LoU","Bezubaan Phir Se","ABCD 2","B",298,36,"64456778887788888766665677898765433333334443210000",106,[0.57559,36.0,0.57692,79.76]],
+["WOdnRhWeHoY","Daku","Inderpal Moga, Chani Nattan","P",141,4,"97788999888877766666666555555555544444443333222210",70,[0.61224,3.59,0.61224,45.22]],
+["VNs_cCtdbPc","Brown Munde","AP Dhillon, Gurinder Gill","P",268,8,"95568998777666666666665666776666555544444433322100",74,[0.59904,7.82,0.6,47.98]],
+["jbw-Tgk3w3Q","Kangna Tera Ni","Dr Zeus","P",204,4,"55555555555555555555555555555555555555555555555555",72,[0.58824,3.31,0.58824,45.67]],
+["TNLNV20aMGU","Mast Kalandar","Heyy Babyy","B",247,2,"53344322111111122222222111111122457889864434333210",76,[0.55556,0.87,0.55473,51.06]],
+["xR3V5Ow2dTI","Baller","Shubh","P",154,7,"98899998988899999888888887878787776666665544433220",80,[0.33333,6.22,0.33333,53.56]],
+["leFCh9HJey0","Ami Je Tomar","Bhool Bhulaiyaa 3","B",199,116,"97665555666555547544555667677889998877766555555310",186,[0.51724,114.84,0.51724,160.1]],
+["zC3UbTf4qrM","Afghan Jalebi","Phantom","B",206,4,"98889899998877766666666777777777765554444444333210",74,[0.50847,2.08,0.50847,48.87]],
+["T7JQHM5Leao","Gal Ban Gayi","Meet Bros, Honey Singh","B",360,72,"41112222345567898877887656678899875444444455543210",142,[0.55198,71.22,0.55556,115.52]],
+["ZHsKQ_R0ZqI","Gal Mitthi Mitthi","Aisha","B",136,14,"96666778998876544444455666665556565555567776643210",82,[0.44307,13.66,0.4432,56.19]],
+["hjWf8A0YNSE","High Rated Gabru","Guru Randhawa","P",216,18,"98999888888998887777777777777777777777776654433210",86,[0.65217,17.98,0.65217,61.07]],
+["C6xvQ4_l6WI","Dope Shope","Yo Yo Honey Singh, Deep Money","P",192,0,"95777889987777777778899999888777788888777765543221",70,[0.44118,0.78,0.44118,44.23]],
+["iMmKHLFZn10","Yaar Naa Miley","Kick","B",219,0,"99998776676655555555666665555555666766655443322100",70,[0.46802,0.14,0.46875,44.67]],
+["w_HaezV0DqI","Sadi Gali","Tanu Weds Manu","B",217,4,"96777888899987666666666655555555554444455555443321",74,[0.46154,3.34,0.46154,47.65]],
+["8qs2dZO6wcc","Naah","Harrdy Sandhu","P",201,0,"98999999999998998888777777777777677666666565543210",70,[0.6,1.07,0.6,43.05]],
+["emdoqHkeAE8","Twist Kamariya","Bareilly Ki Barfi","B",135,40,"87777777777777776666667776666667788998876554421000",106,[0.4,38.44,0.4,80.04]],
+["tOM-nWPcR4U","Illuminati","Aavesham","G",148,18,"97788888888999988776665565666666665554443332221110",84,[0.43478,17.72,0.43478,57.73]],
+["zqGW6x_5N0k","Arjan Vailly","Animal","B",180,47,"98999998877777777777887777777777777666555556665543",112,[0.39474,45.79,0.39474,85.26]],
+["XkTLyNOOSJM","Zingaat (Dhol Mix)","Sairat","G",265,10,"98889987777777776777777888887888888888877665321100",78,[0.41096,8.28,0.41096,51.04]],
+["e20onptcr-g","Mungda (Dhol Mix)","Anand Shinde","G",243,12,"55555555555555555555555555555555555555555555555555",80,[0.42857,11.54,0.42857,54.37]],
+["YR12Z8f1Dh8","Why This Kolaveri Di","3","G",248,80,"96655444444444555555555566555566788899999876654310",146,[0.42766,78.39,0.42857,119.48]],
+["5AeX7Ddq4ts","Zingaat (Marathi)","Sairat","G",234,4,"99999999989888877777777778877666676666666655544320",76,[0.46154,3.59,0.46154,50.67]],
+["NbWKYgaWzbI","Kaun Nachdi","Sonu Ke Titu Ki Sweety","B",155,4,"97888999999887878777776766666666666666655554433221",70,[0.46875,2.35,0.46875,43.6]],
+["iB-Cwt-aQIQ","Jamaican (Bam Bam)","Hugel, Solto","E",161,2,"99998888777776666666655555554433333333333222222210",70,[0.4918,0.09,0.4918,43.37]],
+["YVkUvmDQ3HY","Without Me","Eminem","E",298,2,"97777877787767789977666666666555555555555543322210",70,[0.53258,1.51,0.53457,43.14]],
+["tvTRZJ-4EyI","Humble","Kendrick Lamar","E",184,30,"87899877666667777777766666778988766555544433332110",92,[0.4,29.52,0.4,66.32]],
+["XbGs_qK2PQA","Rap God","Eminem","E",369,18,"10011111110000111111000011111111124896421111110000",91,[0.40584,17.45,0.40541,64.08]],
+["EHkozMIXZ8w","The Monster","Eminem, Rihanna","E",318,50,"40001112369765555666655555555554444444444444433221",124,[0.54815,49.69,0.54545,97.48]],
+["7wtfhZwyrcc","Believer","Imagine Dragons","E",217,4,"99998888888887766665555555554444444433333332221110",82,[0.48,2.9,0.48,56.66]]
+];
+const $=i=>document.getElementById(i),store={get(k,d){try{return JSON.parse(localStorage.getItem('hs.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('hs.'+k,JSON.stringify(v))}catch(e){}}};
+const S=SONGS.map(a=>({id:a[0],t:a[1],f:a[2],g:a[3],len:a[4],h:a[5],w:a[6],x:a[7],b:a[8]||0}));const YTKEY='AIzaSyBh7igDW7oAmIaX4q4_5fBV5YksR_mcyf0',FLAT='5'.repeat(50);
+// songs found on YouTube from inside the app, kept on this device
+// the app may be open in more than one tab: take in what the others added before saving
+const absorb=()=>{for(const a of store.get('added',[]))if(!S.some(s=>s.id===a[0])){const s=own(...a);index(s);S.push(s)}};
+addEventListener('storage',e=>{if(e.key==='hs.added'){absorb();fill();ui();rows()}else if(e.key==='hs.out'){out.clear();store.get('out',[]).forEach(x=>out.add(x));fill();ui();rows()}});
+const keep=()=>{absorb();store.set('added',S.filter(s=>s.own).map(s=>[s.id,s.t,s.f,s.len,s.h,s.x,s.v]))};
+const CUES={"uuCFRaFWjwY":[22.03,92.0,[0.36585,22.03,0.36585,65.74]],"JYodEWUdIso":[85.23,153.0,[0.6383,80.13,0.6383,123.48]],"h8Jk6tmNyJo":[24.86,94.0,[0.375,23.36,0.375,67.99]],"RgKAFK5djSk":[39.06,107.0,[0.375,39.06,0.375,55.18]],"f-9IaGAlgEA":[34.35,100.0,[0.57143,29.78,0.57143,72.06]],"TFTnJzWRTJ8":[31.47,96.0,[0.42857,24.61,0.42857,68.55]],"5HZ7QBnMX34":[13.67,83.0,[0.5042,11.65,0.5042,58.03]],"zqHUMF9syFA":[43.45,111.0,[0.56338,36.68,0.56232,61.48]],"Pe1TmpJ5-lU":[7.36,77.0,[0.45455,5.54,0.45455,51.43]],"9T83Dj-jFnY":[35.1,103.0,[0.44444,24.44,0.44444,64.43]],"p3T2ST7sfSA":[38.11,108.0,[0.47619,28.6,0.47619,82.0]],"sdJ4vokDRQM":[119.63,189.0,[0.51352,113.47,0.51352,162.69]],"5Bme69vWxkQ":[213.42,283.0,[0.36585,209.03,0.36585,257.33]],"yw0QYN22lbs":[10.49,80.0,[0.52174,6.31,0.52174,55.35]],"7Y--Z6x6IJk":[41.02,109.0,[0.46154,35.49,0.46154,57.64]],"kPmAJPUVY8I":[18.33,86.0,[0.50847,12.23,0.50847,54.96]],"btHv_XEx-KQ":[27.23,95.0,[0.61856,22.3,0.61856,54.43]],"YyepU5ztLf4":[55.02,122.0,[0.45802,49.53,0.45802,88.01]],"6FuItxLckvA":[69.1,139.0,[0.54895,64.71,0.54945,113.01]],"6Xib7K8cReM":[57.63,126.0,[0.48,51.87,0.48,100.83]],"N2tJBTipMxQ":[65.48,135.0,[0.46154,61.79,0.46154,109.77]],"sjij_VKa2QQ":[37.76,106.0,[0.4,34.57,0.4,57.73]],"Hu0ZrBRNglo":[29.5,98.0,[0.54545,27.32,0.54545,70.93]],"TWAKZfDG_dQ":[64.49,125.0,[0.375,58.46,0.375,90.07]],"8iQU0ubwVdY":[38.3,106.0,[0.46154,30.92,0.46154,56.77]],"xVJhx9XG9rg":[68.72,138.0,[0.45593,66.9,0.45593,113.41]],"wqC4wh_IpDk":[131.01,199.0,[0.57143,126.44,0.57143,158.45]],"PQHeOb0Q9oo":[65.21,133.0,[0.49012,61.29,0.48948,93.64]],"1q3Z8AweCVk":[4.08,75.0,[0.375,1.08,0.375,51.37]],"m4stvTyIuXU":[90.65,158.0,[0.43478,88.91,0.43478,144.13]],"VxSNnsBW1YA":[3.88,72.0,[0.44444,0.32,0.44444,41.89]],"luO5Fffkcnc":[40.4,108.0,[0.46875,40.4,0.46875,77.91]],"92ydUdqWE1g":[9.69,78.0,[0.39735,8.1,0.4,51.94]],"xqbwQcmuCsE":[56.75,125.0,[0.54545,50.2,0.54545,86.75]],"v84ZYg0mDyg":[43.7,112.0,[0.43415,41.97,0.43478,86.29]],"mCTjVxnfHiE":[46.01,114.0,[0.46875,42.26,0.46875,86.33]],"AL_fMjB8IDc":[53.74,122.0,[0.48387,47.93,0.48387,92.45]],"aT4N7jn2Eww":[11.8,80.0,[0.45113,11.8,0.45113,56.46]],"R9OAqkrY3oc":[24.62,93.0,[0.67416,21.92,0.33708,58.34]],"EpJk_dSpjVM":[88.95,157.0,[0.4878,81.15,0.4878,126.02]],"EU_3q0mQQjQ":[61.55,130.0,[0.64516,58.97,0.64516,89.35]],"YcDw4h3SUfI":[14.74,83.0,[0.57143,14.74,0.57143,57.6]],"S-ezhTXPVGU":[47.24,115.0,[0.36145,44.34,0.36145,61.7]],"N1s-GN1SWqY":[19.24,87.0,[0.6,19.24,0.5963,61.27]],"A66TYFdz8YA":[54.69,123.0,[0.41667,46.36,0.41667,83.02]],"cL0KKSPjZf8":[62.79,131.0,[0.46154,62.79,0.46154,106.4]],"Pd1yGW_g2T8":[43.72,112.0,[0.44776,36.56,0,0.0]],"5GCfYLguTIs":[21.13,89.0,[0.625,16.13,0.625,51.13]],"4DfVxVeqk2o":[45.24,113.0,[0.36585,42.31,0.36585,86.22]],"vsWxs1tuwDk":[22.65,91.0,[0.69767,17.07,0.46512,51.49]],"qVcHlaFZf6A":[84.05,152.0,[0.42857,77.19,0.42857,122.62]],"9mH-57TvCGo":[65.88,134.0,[0.39216,65.88,0.39216,109.8]],"fuV4yQWdn_4":[5.29,73.0,[0.57692,5.29,0.57692,50.86]],"g0NVaX8DRN4":[18.56,87.0,[0.56075,18.56,0.56075,61.17]],"0r5Qu4KbESM":[30.78,99.0,[0.44444,30.78,0.44444,74.78]],"KPUpDgfWu6A":[4.73,73.0,[0.42857,1.3,0.42857,44.15]],"oxlCC7xcNJ8":[17.73,86.0,[0.42784,17.73,0.42857,62.26]],"LC2-TbrNdG8":[61.0,129.0],"T3thHUtPdhc":[1.0,68.0],"HmpzUm5j4OE":[46.0,113.0]},guess=len=>{const h=len<150?1:len<280?6:Math.min(45,len*.1);return [Math.round(h),Math.round(Math.min(len-6,h+68))]};
+const own=(id,t,f,len,h,x,v=0)=>{const c=CUES[id],g=c||(v?[h,x]:guess(len));return {id,t,f,g:'Y',len,h:g[0],w:c&&c[3]||FLAT,x:g[1],b:c&&c[2]||0,v:c?3:v,own:true}};
+for(const a of store.get('added',[]))if(!S.some(s=>s.id===a[0]))S.push(own(...a));
+const fixes=store.get('fix3',{});S.forEach(s=>{if(fixes[s.id]!=null){s.x+=fixes[s.id]-s.h;s.h=fixes[s.id]}});
+let group=store.get('group','A'),clip=store.get('cut',1),shuffle=store.get('shuffle',true);
+let order=[],pos=-1,queued=[],hist=[],cur=null,yt=null,ready=false,want=false,started=false,at=0,seekTo=0,moving=false,dead=new Set(),token=0,free=false;
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const out=new Set(store.get('out',[])),no=s=>dead.has(s.id)||out.has(s.id);if(group==='X'&&!out.size)group='A';
+const pool=()=>{const p=S.filter(s=>(group==='A'||group==='X'||s.g===group)&&!no(s));return p.length?p:S.filter(s=>!no(s))};
+// shuffle, then let each song pick its follower from the next dozen: the closer the tempo, the more changes can be beat matched
+function mix(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}
+ for(let i=0;i<a.length-2;i++){const g=a[i].b&&a[i].b[2];if(!g)continue;let k=i+1,m=9;for(let j=i+1;j<Math.min(a.length,i+13);j++){const h=a[j].b&&a[j].b[0],c=(h?Math.abs(fold(h/g)-1):.3)+(a[j].f===a[i].f?.1:0)+(j-i)*.0015;if(c<m){m=c;k=j}}[a[i+1],a[k]]=[a[k],a[i+1]]}return a}
+function fill(){const p=pool();while(p.length&&order.length-pos<16){const m=shuffle?mix(p):p.slice();if(m.length>1&&m[0]===(order[order.length-1]||cur))m.push(m.shift());order=order.concat(m)}}
+function deal(){const p=pool();order=shuffle?mix(p):p;if(shuffle&&cur&&order.length>1&&order[0]===cur)order.push(order.shift());pos=shuffle?-1:order.indexOf(cur);fill()}
+// clip: 1 = auto (song's own start and end cues), seconds, or 0 = full
+// iPhone and iPad: a page cannot fade volume and only one video may have sound, so the sound switches in one go and the picture dissolves
+const touch=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+const SKIP=touch?900:2400,ROLL=5.2,LEAD=1.7;
+// beat grid: s.b = [beat length, a strong beat] near the start and again near the end, measured from each video
+const fold=q=>{while(q>1.42)q/=2;while(q<.71)q*=2;return q};
+const grid=(s,t)=>{const b=s.b;if(!b)return null;const i=b[0]&&Math.abs(t-b[1])<34?b[1]:null,o=b[2]&&Math.abs(t-b[3])<34?b[3]:null;return i!=null&&(o==null||Math.abs(t-i)<=Math.abs(t-o))?{p:b[0],t:i}:o!=null?{p:b[2],t:o}:null};
+const snap=(g,t,n=4,f=Math.round)=>g?g.t+f((t-g.t)/(g.p*n))*g.p*n:t;
+const startOf=s=>{if(!clip)return 0;const g=grid(s,s.h);return g?snap(g,Math.max(s.h,2.2+(s.h<2.2?g.p*2:0))):s.h},cueOf=startOf;
+// how song a hands over to song b: a beat matched mix when the tempos are close, a build and drop when they are not, a plain blend when a beat is unknown
+function plan(a,b,end,now){const ga=grid(a,end),gb=clip?grid(b,startOf(b)):null,o={r:1,style:'fade'};
+ if(touch){o.style='cut';o.ov=.9;o.tm=o.z=now!=null?(ga?snap(ga,now+1,1,Math.ceil):now+1):Math.max(1,ga?snap(ga,end,4,Math.floor):end-.4);return o}
+ if(now!=null){const p=ga?ga.p:gb?gb.p:.5;o.style='drop';o.tm=ga?snap(ga,now+LEAD,1,Math.ceil):now+LEAD;o.ov=Math.min(LEAD-.25,p*(p<.42?4:2));o.z=o.tm-o.ov;o.p=p;return o}
+ if(ga&&gb){const q=fold(gb.p/ga.p);if(Math.abs(q-1)<=.075){o.style='mix';o.r=Math.round(q*20)/20;o.p=ga.p*(ga.p<.4?2:1);o.ov=8*o.p;o.tm=o.z=snap(ga,end-o.ov,4,Math.floor);return o}}
+ if(gb){const p=ga?ga.p:gb.p;o.style='drop';o.p=p*(p<.4?2:1);o.ov=4*o.p;o.tm=snap(ga,end,4,Math.floor);o.z=o.tm-o.ov;return o}
+ o.ov=5;o.tm=o.z=end-5;return o}
+let pk='',pv=null;const planFor=(a,b)=>{const e=exitOf(),k=a.id+b.id+e+clip+dual;if(k!==pk){pk=k;pv=plan(a,b,e)}return pv};
+const zOf=()=>{const n=dual&&cur&&peek();return n?planFor(cur,n).z:exitOf()-(dual?5:0)};
+const endOf=s=>clip?Math.min(clip===1?s.x:s.h+clip,s.len-1):s.len;
+// two decks: the idle one holds the next song paused at its hook. dual drops to false if the phone refuses sound from the second one
+let dual=true;
+const decks=[{},{}];let on=0,fade=null;
+const els=document.querySelectorAll('.deck');els[0].style.opacity=1;
+function peek(){if(queued.length)return queued[0];while(order[pos+1]&&no(order[pos+1]))pos++;return order[pos+1]}
+function prep(){const d=decks[1-on],n=peek();if(!dual||!d.ready||fade||pre||moving||d.go||!n||n===cur||d.song===n)return;d.song=n;d.ok=false;d.prep=true;d.since=Date.now();d.at=Math.max(0,cueOf(n)-ROLL*planFor(cur,n).r);d.p.mute();d.p.loadVideoById({videoId:n.id,startSeconds:d.at})}
+// blend: the incoming song rises under the outgoing one (equal power, so loudness stays level)
+function blend(d,ms){const from=decks[on];d.go=0;d.ok=false;d.prep=false;on=decks.indexOf(d);yt=d.p;els.forEach((e,i)=>e.classList.toggle('on',i===on));els[on].style.opacity=0;
+ if(!touch){yt.setVolume(0);yt.unMute()}fade={from,to:d,ms,t0:0,P:{style:touch?'cut':'fade',ov:ms/1000,r:1}};if(yt.getPlayerState()===1)live();else yt.playVideo()}
+// YouTube draws its title and buttons for about 4 s after a video starts and whenever it is paused; the picture waits for that to clear
+const plain=p=>{try{p.setOption?.('captions','track',{});p.unloadModule?.('captions')}catch(e){}};
+const CLEAR=4700;let stT=0;
+function still(on,after=0){clearTimeout(stT);const e=$('still');if(on){const u='https://i.ytimg.com/vi/'+cur.id+'/';e.onload=()=>{if(e.naturalWidth<200)e.src=u+'mqdefault.jpg'};if(!e.src.includes(cur.id))e.src=u+'maxresdefault.jpg';e.classList.add('up')}else if(!after)e.classList.remove('up');else stT=setTimeout(()=>e.classList.remove('up'),after)}
+function live(){if($('still').classList.contains('up'))still(false,CLEAR);moving=false;want=true;at=yt.getCurrentTime()||at;if(!fade)reset(on);if(fade&&!fade.t0)aim(fade);icon()}
+function swap(f){if(f.sw)return;f.sw=true;f.from.p.mute();f.to.p.setVolume(100);f.to.p.unMute()}
+// the phone refused the second player: go back to one, on the player that is allowed to make sound
+function single(){const k=fade?decks.indexOf(fade.from):on,o=decks[1-k];dual=false;fade=null;leaving=null;o.go=0;o.prep=o.ok=false;o.song=null;on=k;yt=decks[k].p;o.p.mute();o.p.pauseVideo();els[k].style.opacity=1;els[1-k].style.opacity=0;moving=true;want=true;born=Date.now();token++;still(true);at=cueOf(cur);yt.unMute();yt.setVolume(100);yt.loadVideoById({videoId:cur.id,startSeconds:at});icon()}
+function settle(){if(!fade)return;const f=fade;clearTimeout(f.hit);if(touch)swap(f);fade=null;rate(f.to,1);leaving=null;side^=1;f.from.p.pauseVideo();f.from.song=null;f.to.p.setVolume(100);els[on].style.opacity=1;els[1-on].style.opacity=0}
+// ---- the mixing desk: the next song rolls silently a few seconds early, is nudged onto the beat, and is brought in on the bar
+// each player is modelled as a clock; readings arrive late and in steps, so the offset is taken from the upper part of the last two seconds
+const T_=()=>performance.now()/1000,clk=[null,null],model=(c,n,r)=>c.x+(n-c.n)*r;
+const reset=i=>{clk[i]=null;decks[i].q=T_()+.25};
+const rate=(d,r)=>{if((d.r||1)===r)return;const c=clk[decks.indexOf(d)],n=T_()+.03;if(c){c.x=model(c,n,d.r||1);c.n=n}d.r=r;d.q=T_()+.3;try{d.p.setPlaybackRate(r)}catch(e){}};
+const listen=i=>{const d=decks[i],n=T_(),t=d.p.getCurrentTime?.();if(!(t>=0)||n<(d.q||0)||d.p.getPlayerState()!==1)return;let c=clk[i];const m=c&&model(c,n,d.r||1);if(!c||Math.abs(t-m)>1.2&&++c.bad>4){clk[i]={x:t,n,o:[[n,0]],bad:0};return}c.o.push([n,t-m]);while(n-c.o[0][0]>2)c.o.shift()};
+const where=i=>{const c=clk[i];if(!c)return null;const v=c.o.map(a=>a[1]).sort((x,y)=>x-y);return model(c,T_(),decks[i].r||1)+v[Math.floor(v.length*.8)]};
+const law=(style,u)=>{u=Math.max(0,Math.min(1,u));if(style==='mix')return [u<.5?1-.3*u:u<.85?.85-(u-.5)*.9:Math.max(0,.535*(1-(u-.85)/.13)),Math.sin(Math.min(1,u/.45)*Math.PI/2)];
+ if(style==='drop')return [u<.45?1:u<.96?1-(u-.45)*1.35:0,u>=.97?1:0];if(style==='cut')return u>0?[0,1]:[1,0];return [Math.cos(u*Math.PI/2),Math.sin(u*Math.PI/2)]};
+let pre=null;
+// roll: start the parked deck early enough to reach its first strong beat exactly when the playing song reaches its own
+function roll(s,taken,back){const d=decks[1-on],A=where(on)??at,p0=planFor(cur,s),P=taken||p0.style!=='cut'&&p0.style!=='fade'&&p0.tm-A<2.6?plan(cur,s,exitOf(),A):p0,b0=startOf(s),R=P.tm-A,n=performance.now();let st=b0-R*P.r,wait=0;if(st<0){wait=-st/P.r*1000;st=0}
+ d.p.mute();d.p.setVolume(0);rate(d,P.r);if(Math.abs(st-(d.at??-9))>.12)d.p.seekTo(st,true);d.at=null;clk[1-on]=null;pre={d,s,P,b0,taken,back,go:n+wait,t0:0,hold:0};if(!wait){pre.up=n;d.p.playVideo()}if(taken)riser(P,b0,(P.tm-A)*1000,true)}
+function drop(keep=true){const q=pre;pre=null;if(!q)return;hush();q.d.p.pauseVideo();rate(q.d,1);q.d.ok=false;q.d.song=null;if(q.taken&&keep&&!q.back){queued.unshift(q.s);rows()}}
+// steer: short tempo nudges, big ones while nobody hears it, one step at a time once it is audible
+function steer(x,d,want_,r,loud){const n=performance.now()/1000,i=decks.indexOf(d);if(n<x.hold)return;if(x.dev){x.dev=0;rate(d,r);x.hold=n+.45;return}if(!clk[i]||!clk[on]||clk[i].o.length<9)return;const e=want_-where(i),a=Math.abs(e);x.err=e;
+ if(loud===false&&a>.6){d.p.seekTo(want_+.1,true);reset(i);x.hold=n+.9;return}if(a<(loud===true?.045:.014))return;const v=loud===true?.05:a>.1?.25:a>.04?.1:.05;rate(d,Math.round((r+(e>0?v:-v))*20)/20);x.dev=1;x.hold=n+Math.min(loud===true?.8:2,a/v)}
+function commit(){const q=pre,d=q.d,from=decks[on],P=q.P,A=where(on)??at;pre=null;if(!q.taken){if(queued.length)queued.shift();else{fill();++pos}fill()}
+ leaving={s:cur,at:A,cut:A};if(!q.back&&cur!==q.s)hist.push(cur);cur=q.s;free=false;token++;moving=false;born=Date.now();on=decks.indexOf(d);yt=d.p;d.go=0;d.ok=d.prep=false;els.forEach((e,i)=>e.classList.toggle('on',i===on));els[on].style.opacity=0;at=Math.max(0,where(on)??q.b0);
+ fade={from,to:d,ms:Math.max(150,(P.style==='drop'?P.tm-A:P.ov)*1000),t0:performance.now(),P,b0:q.b0,from0:A,since:q.t0,hold:0,dev:q.dev};if(touch)swap(fade);else{yt.setVolume(0);yt.unMute();if(P.style==='drop')hitAt(fade);if(!q.taken)riser(P,q.b0,fade.ms,false)}paint()}
+// a song picked by hand is loading while the old one plays: once it runs, its own first strong beat becomes the drop
+function aim(f){const n=performance.now(),b0=startOf(cur),left=b0-(yt.getCurrentTime()||0);f.t0=f.since=n;f.b0=b0;f.hold=0;if(leaving)leaving.cut=leaving.at;if(!touch&&grid(cur,b0)&&left>.35&&left<4){const g=grid(cur,b0);f.P={style:'drop',ov:left,r:1,p:g.p};f.ms=left*1000;hitAt(f);riser(f.P,b0,f.ms,true)}}
+const hitAt=f=>{f.hit=setTimeout(()=>{if(fade!==f)return;f.to.p.setVolume(100);f.from.p.setVolume(0);f.done=true;rate(f.to,1)},Math.max(0,f.ms-60))};
+setInterval(()=>{if(!ready||!started)return;listen(on);if(pre||fade)listen(1-on);const n=performance.now();
+ if(pre){const q=pre;if(!want||fade||moving||!q.taken&&(peek()!==q.s||ny.hold)||yt.getPlayerState()===2)return drop();if(!q.up){if(n>=q.go){q.up=n;q.d.p.playVideo()}}
+  const A=where(on)??at;if(q.t0&&n-q.t0>450&&!touch)steer(q,q.d,q.b0+(A-q.P.tm)*q.P.r,q.P.r,false);
+  if(A>=q.P.z-.025){if(q.t0&&q.d.p.getPlayerState()===1)commit();else if(A>q.P.z+1.2){if(q.taken){const s=q.s,b=q.back;drop(false);load(s,b)}else drop()}}return}
+ if(!fade&&!moving&&dual&&want&&!ny.hold&&yt.getPlayerState()===1){const s=peek(),d=decks[1-on];if(s&&s!==cur&&d.ok&&d.song===s){const P=planFor(cur,s),R=P.tm-(where(on)??at);if(R<=ROLL+.05&&R>1&&P.z>(where(on)??at))roll(s,false)}return}
+ if(!fade||!fade.t0)return;const f=fade,ms=n-f.t0,st=f.P.style;
+ if(touch){swap(f);if(!f.ok&&ms>800){if(want&&(f.to.p.getPlayerState()===2||f.to.p.isMuted?.()))return single();f.ok=true}}
+ else{const [a,b]=law(st,ms/f.ms);f.to.p.setVolume(f.done?100:Math.round(100*b));f.from.p.setVolume(f.done?0:Math.round(100*a));if(st==='drop'&&f.from0!=null&&ms<f.ms-120)steer(f,f.to,f.b0+(where(decks.indexOf(f.from))-f.P.tm),1,1);if(st==='mix'&&ms<f.ms*.85)steer(f,f.to,f.b0+(where(decks.indexOf(f.from))-f.P.tm)*f.P.r,f.P.r,ms<f.ms*.1?1:true)}
+ // the picture changes on the beat, unless the new video is still showing its title bar
+ const clear=f.since-f.t0+CLEAR,cut=st==='drop'?f.ms-40:st==='mix'?f.ms*.44:touch?0:f.ms*.3,len=Math.max(clear>cut?700:0,st==='drop'?140:st==='mix'?f.P.p*1000:700),go=Math.max(cut,clear);
+ els[on].style.opacity=Math.max(0,Math.min(1,(ms-go)/len));if(ms>=Math.max(f.ms+60,go+len))settle()},50);
+// build up and impact, played over the change on computers (phones allow only the song's own sound)
+let fxs=[],nz=null;const hush=()=>{const c=ny.ac;for(const x of fxs)try{x.g.gain.cancelScheduledValues(0);x.g.gain.setTargetAtTime(0,c?c.currentTime:0,.03)}catch(e){}fxs=[]};
+function riser(P,b0,ms,quick){const c=ny.ac;if(!c||touch||P.style==='fade'||P.style==='cut')return;hush();const T=c.currentTime+.01,out=c.createGain(),lim=c.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.12;out.connect(lim).connect(c.destination);fxs.push({g:out});if(!nz){nz=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const v=nz.getChannelData(0);for(let i=0;i<v.length;i++)v[i]=Math.random()*2-1}
+ const noise=(t,d,type,f0,f1,g0,g1,q=.8)=>{const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=nz;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(Math.max(.0001,g0),t);g.gain.exponentialRampToValueAtTime(Math.max(.0001,g1),t+d);s.connect(f).connect(g).connect(out);s.start(t,Math.random());s.stop(t+d+.02)};
+ const boom=(t,v)=>{const s=c.createOscillator(),g=c.createGain();s.frequency.setValueAtTime(150,t);s.frequency.exponentialRampToValueAtTime(38,t+.22);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.9);s.connect(g).connect(out);s.start(t);s.stop(t+1)};
+ const D=ms/1000;if(P.style==='mix'){const h=D*.5;noise(T,h,'bandpass',500,5200,.02,.38);noise(T+h,1.6,'highpass',5200,3000,.3,.0001);boom(T+h,.4);return}
+ noise(T,D,'bandpass',350,7000,.05,.95);const e=T+D,p=P.p,n=quick?2:4,hits=[];for(let b=n;b>0;b--){const k=b>2?1:b>1?2:4;for(let j=0;j<k;j++)hits.push(b-j/k)}
+ hits.filter(b=>b*p<D+.02).forEach((b,i,a)=>{const v=.55+.75*i/a.length;noise(e-b*p,.09,'bandpass',1900,1100,v,.0001,.5);if(b>=1&&b%1===0){const o=c.createOscillator(),g=c.createGain(),t=e-b*p;o.frequency.setValueAtTime(230,t);o.frequency.exponentialRampToValueAtTime(150,t+.08);g.gain.setValueAtTime(v*.45,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(g).connect(out);o.start(t);o.stop(t+.14)}});
+ noise(e,1.8,'highpass',4200,2600,.5,.0001);boom(e,.8)}
+function advance(ms=SKIP){peek();let s;if(pre){const q=pre;drop(false);if(q.taken&&q.s===peek())peek()}if(queued.length)s=queued.shift();else{fill();s=order[++pos];fill()}if(s)load(s,false,ms)}
+let leaving=null,side=0;
+function load(s,back,ms=SKIP){if(pre)drop();{const d=decks[1-on];if(dual&&started&&ready&&want&&!moving&&!fade&&d.ok&&d.song===s&&s!==cur&&yt.getPlayerState()===1){if(touch||grid(s,startOf(s)))return roll(s,true,back);d.p.seekTo(startOf(s),true)}}
+ if(!moving||!leaving){settle();leaving=dual&&started&&cur&&!moving?{s:cur,at,cut:null}:null}if(!dual&&started)side^=1;if(cur&&!back&&cur!==s)hist.push(cur);cur=s;free=false;at=seekTo=cueOf(s);moving=true;token++;want=true;born=Date.now();
+ if(ready){
+  if(!dual||!started){still(true);yt.unMute();yt.setVolume(100);yt.loadVideoById({videoId:s.id,startSeconds:at})}
+  else{settle();const d=decks[1-on];
+   if(d.song===s&&d.ok)blend(d,ms);
+   else{if($('still').classList.contains('up'))still(true);d.song=s;d.ok=d.prep=false;d.go=ms;d.p.setVolume(0);d.p.mute();rate(d,1);d.p.loadVideoById({videoId:s.id,startSeconds:!touch&&grid(s,at)?Math.max(0,at-LEAD):at})}}}
+ paint()}
+function next(){if(moving&&token&&performance.now()-lastSkip<250)return;lastSkip=performance.now();advance()}
+let lastSkip=0,born=0;
+function prev(){if(hist.length)load(hist.pop(),true);else if(cur)seek(startOf(cur))}
+function toggle(){if(!ready||!cur)return;if(pre)drop();want=!want;const d=decks[1-on];
+ if(!want){settle();still(true);const p=yt;setTimeout(()=>{if(!want)p.pauseVideo()},350)}else if(moving&&d.song===cur&&d.ok){still(false);blend(d,900)}else{yt.playVideo();still(false,CLEAR)}icon()}
+const exitOf=()=>clip&&!free?Math.min(endOf(cur),cur.len-1):cur.len-1;
+let tapped=0;
+function seek(t){if(!cur||moving)return;if(pre)drop();settle();reset(on);free=!!clip&&(t<startOf(cur)-1||t>=endOf(cur)-7);at=t;tapped=Date.now();if(ready){yt.seekTo(t,true);yt.setVolume(100);want=true;yt.playVideo()}bars();icon()}
+function icon(){$('pp').setAttribute('d',want?'M6 4h4v16H6zM14 4h4v16h-4z':'M6 3l15 9-15 9z');$('play').setAttribute('aria-label',want?'Pause':'Play')}
+let shown=null;
+const pic=s=>'https://i.ytimg.com/vi/'+s.id+'/mqdefault.jpg';
+function paint(){document.title=cur.t;$('t1').textContent=fmt(cur.len);$('bar').setAttribute('aria-valuemax',cur.len);icon();bars();rows()}
+function name(s){if(shown===s)return;const first=!shown;shown=s;const put=()=>{$('title').textContent=shown.t;$('title').className=shown.t.length>17?'long':'';$('film').textContent=shown.f;$('song').classList.remove('sw')};if(first)put();else{$('song').classList.add('sw');setTimeout(put,330)}}
+let nshown=null;
+function nextUp(n){if(!n||nshown===n)return;const first=!nshown;nshown=n;const put=()=>{$('ntitle').textContent=nshown.t;$('nimg').src=pic(nshown);$('then').classList.remove('sw')};if(first)put();else{$('then').classList.add('sw');setTimeout(put,330)}}
+function bars(){if(!cur)return;const L=cur.len,a=startOf(cur),b=endOf(cur),e=$('bar');e.children[0].style.left=a/L*100+'%';e.children[0].style.width=(b-a)/L*100+'%';e.children[1].style.left=at/L*100+'%';$('t0').textContent=fmt(at);$('fix').hidden=!(clip&&tapped&&Date.now()-tapped<12000&&Math.abs(at-startOf(cur))>2);e.setAttribute('aria-valuenow',Math.round(at));e.setAttribute('aria-valuetext',fmt(at))}
+// ---- mix timeline: current song on the top lane, next song sliding in underneath, blend zone where they overlap
+const cv=$('mix'),cx=cv.getContext('2d'),COL=['#DB8F76','#EBCB90'];
+let A={s:null},B={s:null},last=0,soft=0,stampAt=0,W=0,H=0;
+const noise=(s,k)=>{const n=Math.sin((k+1)*12.9898+s.len*78.233)*43758.5453;return n-Math.floor(n)};
+const level=(s,t)=>{const p=Math.max(0,Math.min(48.99,t/s.len*50-.5)),i=p|0,f=p-i;return (+s.w[i]*(1-f)+ +s.w[i+1]*f)/9};
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(Math.abs(cv.width-r.width*d)>1||Math.abs(cv.height-r.height*d)>1){cv.width=r.width*d;cv.height=r.height*d}cx.setTransform(d,0,0,d,0,0);W=r.width;H=r.height}
+function lane(m,col,played,env){if(!m.s)return;const lh=H/2-6,cy=m.y*(H/2+3)+lh/2+3,st=m.st,k0=Math.max(0,Math.floor((m.t0-m.x0/m.pps)/st)),k1=Math.ceil((m.t0+(W-m.x0)/m.pps)/st),bw=Math.max(2,Math.min(7,st*m.pps*.56));cx.fillStyle=col;
+ for(let k=k0;k<=k1;k++){const t=k*st;if(t<m.from||t>m.s.len)continue;const e=env(t);if(e<=.01)continue;const x=m.x0+(t-m.t0)*m.pps,h=Math.max(3,lh*(.22+.78*level(m.s,t))*(.45+.55*noise(m.s,k))*e);cx.globalAlpha=t<=played?1:.38;cx.beginPath();cx.roundRect?cx.roundRect(x-bw/2,cy-h/2,bw,h,bw/2):cx.rect(x-bw/2,cy-h/2,bw,h);cx.fill()}cx.globalAlpha=1}
+function draw(now){requestAnimationFrame(draw);const dt=Math.min(.1,(now-last)/1000||0);last=now;if(!cur||document.hidden)return;size();if(W<10)return;
+ const go=started&&want;if(leaving&&go)leaving.at+=dt;
+ if(at!==stampAt){stampAt=at;if(Math.abs(at-soft)>.6)soft=at;else soft+=(at-soft)*.15}if(go&&!moving)soft+=dt;
+ const a=leaving?leaving.s:cur,b=leaving?cur:peek(),ta=leaving?leaving.at:soft,P=leaving?(fade?fade.P:null):b?planFor(a,b):null,d=leaving?(fade?fade.ms:SKIP)/1000:P?P.ov:5,late=P&&P.style==='drop';
+ const w0=leaving?(A.w0??a.h):(clip&&!free?a.h:0),zs=leaving?(leaving.cut??Math.max(ta+1.2,0)):P?P.z:exitOf()-d,zb=late?zs+d:zs,main=Math.max(12,zs-w0+d),span=main*1.3,pps=W/span;
+ const k=1-Math.exp(-dt*5),st=Math.max(.55,span/150);
+ if(A.s!==a){if(B.s===a)A={...B};else A={s:a,t0:a.h,x0:(a.h-w0)*pps,pps,y:0};A.s=a;if(B.s===a||!b)B={s:null}}
+ if(b&&B.s!==b)B={s:b,t0:startOf(b),x0:W+30,pps,y:1};
+ A.w0=w0;A.from=Math.min(w0,ta);A.st=B.st=st;
+ const e=(m,x0,y)=>{m.x0+=(x0-m.x0)*k;m.pps+=(pps-m.pps)*k;m.y+=(y-m.y)*k};
+ e(A,(A.t0-w0)*pps,0);if(b){B.from=startOf(b);e(B,(zb-w0)*pps,1)}
+ cx.clearRect(0,0,W,H);
+ const X=t=>A.x0+(t-A.t0)*A.pps,z0=X(zs),z1=X(zs+d);
+ if(b){cx.fillStyle='#fff';cx.globalAlpha=leaving&&fade?.13:.07;cx.fillRect(z0,0,z1-z0,H);cx.globalAlpha=1}
+ const sty=P?P.style:'fade';
+ lane(A,COL[side],ta,t=>b?law(sty,(t-zs)/d)[0]:1);
+ if(b)lane(B,COL[1-side],leaving&&fade?startOf(b)+(ta-zb):-1,t=>Math.max(.12,law(sty,(t-startOf(b)+zb-zs)/d)[1]));
+ const px=X(ta);cx.fillStyle='#F5EEE3';cx.fillRect(px-1,0,2,H);cx.beginPath();cx.arc(px,4,4,0,7);cx.fill();
+ const half=!leaving||(fade&&fade.t0&&now-fade.t0>fade.ms*(late?.95:.5));if(half)name(cur);if(!leaving)nextUp(b);
+ if(document.body.dataset.side!==''+side)document.body.dataset.side=side;
+ const wt=leaving?(fade&&fade.t0?{mix:'Beat mix',drop:'Drop'}[sty]||'Blending':'Loading'):pre&&pre.taken?'Mixing':b?({mix:'Beat mix in ',drop:'Drop in '}[sty]||'Blends in ')+fmt(Math.max(0,zs-ta)):'';if($('when').textContent!==wt)$('when').textContent=wt;const wi=!leaving&&b?' in '+fmt(Math.max(0,zs-ta)):'';if($('nin').textContent!==wi)$('nin').textContent=wi;
+ if($('la').textContent!==a.t)$('la').textContent=a.t;const bt=b?b.t:'';if($('lb').textContent!==bt)$('lb').textContent=bt;
+ cv._=x=>x>=z0?null:A.t0+(x-A.x0)/A.pps}
+const PLUS='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+const CROSS='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+let view='next',ups=[],oix=[],drag=null;
+const GRIP='<button class="grip" aria-label="Move. Use up and down arrow keys"><svg viewBox="0 0 24 24"><path d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01"/></svg></button>';
+// put row a at row b: everything down to the change becomes a fixed queue, the rest keeps shuffling as before
+function move(a,b){if(a===b)return;const l=ups.slice(),q=queued.length,n=Math.max(b+1,a<q?q:q+(b<q?1:0)),used=new Set(oix);l.splice(b,0,l.splice(a,1)[0]);
+ const tail=order.filter((x,i)=>i>pos&&!used.has(i));queued=l.slice(0,n);order=[...order.slice(0,pos+1),...l.slice(n),...tail];fill();rows()}
+// forgiving search: "chamak chalo", "kaala chashma" and "shaadi" / "shadi" all match
+const sk=t=>t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'').replace(/ph/g,'f').replace(/w/g,'v').replace(/z/g,'j').replace(/y/g,'i').replace(/h/g,'').replace(/e+/g,m=>m.length>1?'i':'e').replace(/oo/g,'u').replace(/(.)\1+/g,'$1');
+const near=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++d>1)return false;if(a.length>=b.length)i++;if(b.length>=a.length)j++}return d+(a.length-i)+(b.length-j)<=1};
+const ALSO={'yo yo honey singh':['Kanta Laga','Hookah Bar','Manali Trance','Chhote Chhote Peg','Yaar Naa Miley','Sunny Sunny','Dope Shope','Gal Ban Gayi','High Heels Te Nachche','Party On My Mind'],'badshah':['Naina',"Let's Nacho",'Aaj Raat Ka Scene','Aao Kabhi Haveli Pe'],'diljit dosanjh':['Naina'],'gujarati garba':['Dakla','Jhamkudi Re Jhamkudi','Baby Ne Bournvita Pivdavu','Bairu Gayu Piyar'],'marathi':['Zingaat (Marathi)','Zingaat (Dhol Mix)','Mungda (Dhol Mix)','Tujhya Premacha Rang'],'bhojpuri lollipop':['Lollypop Lagelu'],'haryanvi':['Desi Desi'],'race 2':['Party On My Mind'],'govinda':['Kisi Disco Mein Jaaye','What Is Mobile Number','Ankhiyon Se Goli Maare','Bade Miyan Chote Miyan'],'katrina kaif':['Kamli','Afghan Jalebi','Zara Zara Touch Me'],'shah rukh khan srk':['Pathaan','Jawan','Chennai Express','Ra.One','Kal Ho Naa Ho','Kabhi Alvida Naa Kehna','Om Shanti Om','Dil Se','Kuch Kuch Hota Hai','Kabhi Khushi Kabhie Gham','Don'],'salman khan':['Tiger Zinda Hai','Sultan','Ready','Dabangg','Dabangg 2','Mujhse Shaadi Karogi'],'ranbir kapoor':['Yeh Jawaani Hai Deewani','Ae Dil Hai Mushkil','Tamasha'],'ranveer singh':['Band Baaja Baaraat','Befikre','Simmba','Bajirao Mastani','Ram-Leela','Dil Dhadakne Do','Rocky Aur Rani Kii Prem Kahaani'],'hrithik roshan':['War','Bang Bang','Agneepath','Dhoom 2'],'varun dhawan':['Badrinath Ki Dulhania','Humpty Sharma Ki Dulhania','Student of the Year','Street Dancer 3D'],'akshay kumar':['Boss','Desi Boyz','Good Newwz','Laxmii','Tees Maar Khan'],k3g:['Kabhi Khushi Kabhie Gham'],yjhd:['Yeh Jawaani Hai Deewani'],kank:['Kabhi Alvida Naa Kehna'],adhm:['Ae Dil Hai Mushkil'],soty:['Student of the Year'],khnh:['Kal Ho Naa Ho'],kkhh:['Kuch Kuch Hota Hai'],'honey singh':['Lungi Dance','Party All Night','Chaar Botal Vodka','Dil Chori'],diljit:['Proper Patola'],'arijit singh':['Chaleya','Ghungroo','The Breakup Song','Jhoome Jo Pathaan']};
+const more=s=>Object.keys(ALSO).filter(k=>ALSO[k].includes(s.f)||ALSO[k].includes(s.t)).join(' ');
+const index=s=>{s.kt=sk(s.t);s.ka=s.kt+' '+sk(s.f)+' '+sk(more(s));s.kw=(s.t+' '+s.f+' '+more(s)).split(/[^\p{L}\p{N}]+/u).map(sk).filter(Boolean)};S.forEach(index);
+// ---- where to start a song that was added from YouTube: find the chorus in its time-stamped words and start on the music just before it
+const lyr=(txt,off)=>txt.split('\n').map(l=>{const m=/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/.exec(l);return m&&{t:+m[1]*60+ +m[2]+off,k:m[3].toLowerCase().normalize('NFC').replace(/\([^)]*\)/g,'').replace(/[^\p{L}\p{M}\p{N} ]/gu,'').replace(/\s+/g,' ').trim()}}).filter(Boolean);
+const twin=(a,b)=>{if(a===b)return true;const A=new Set(a.split(' ')),B=new Set(b.split(' '));let n=0;A.forEach(w=>B.has(w)&&n++);return n>=2&&n/Math.max(A.size,B.size)>.6};
+function chorus(L,title,len){const V=L.filter(l=>l.k&&l.t>=0&&l.t<len-12);if(V.length<6)return null;const tw=title.split(/[^\p{L}\p{N}]+/u).map(sk).filter(w=>w.length>2),stop=(i)=>{for(const l of L)if(!l.k&&l.t>V[i].t+.5&&l.t<(V[i+1]?V[i+1].t:len))return l.t;return Math.min(V[i+1]?V[i+1].t:len,V[i].t+4.5)};
+ V.forEach((l,i)=>{l.n=V.filter((o,j)=>Math.abs(j-i)>2&&twin(o.k,l.k)).length;const w=l.k.split(' ').map(sk);l.w=tw.length&&tw.filter(x=>w.some(y=>y===x||x.length>3&&near(x,y))).length/tw.length>=.6?1:0;l.gap=i?l.t-stop(i-1):l.t});
+ let best=null;V.forEach((l,i)=>{if(l.t>len*.72||len-l.t<25)return;const w=V.filter(o=>o.t>=l.t&&o.t<l.t+32);if(w.length<3)return;const rep=w.filter(o=>o.n).length/w.length,ttl=Math.min(1,w.filter(o=>o.w).length/3),soon=V.slice(i,i+2).some(o=>o.w)?.5:0,first=l.n?.35:0,room=Math.min(l.gap,8)/8,s=rep*1.1+ttl*.9+soon+first+room*.9-l.t/len*.9;if(!best||s>best.s)best={s,l,i}});
+ if(!best)return null;const {l}=best,lead=l.gap>2.5?Math.min(l.gap-.4,9):.9,h=Math.max(0,l.t-lead);let x=Math.min(len-6,h+68),bx=-9;V.forEach((o,i)=>{const e=stop(i),d=e-h;if(d<46||d>84||e>len-6)return;const nx=V[i+1]?V[i+1].t-e:4,s=Math.min(nx,4)-Math.abs(d-66)/14;if(s>bx){bx=s;x=e+Math.min(1.2,nx*.5)}});return {h:+h.toFixed(1),x:+Math.min(x,len-6).toFixed(1),s:+best.s.toFixed(2)}}
+const wordsOf=t=>t.replace(/\b(dj|remix|mix|mashup|song|full|video|official|edit|exclusive|trackmasterz|theme|dance|party|version|20\d\d)\b/gi,' ').replace(/[#|:()\[\]{}"-]+/g,' ').replace(/\s+/g,' ').trim();
+async function words(t,f,len){const seen=[],q=wordsOf(t),a=q.split(' ').slice(0,5).join(' '),L=[...new Set([a+' '+f.split(/[ ,]/)[0],a,q.split(' ').slice(0,3).join(' ')])];const k=sk(q);
+ for(const s of L){if(s.length<3)continue;try{const r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(s));if(!r.ok)continue;for(const e of await r.json())if(e.syncedLyrics&&e.duration)seen.push(e)}catch(e){}
+  const ok=seen.map(e=>{const n=sk(e.trackName.replace(/\(.*?\)|-.*$/g,''))||'-',m=k.includes(n)||n.includes(sk(a))?0:wordsOf(e.trackName).split(' ').map(sk).filter(w=>w.length>2&&k.includes(w)).length>=2?6:99;return {e,d:Math.abs(e.duration-len)+m}}).filter(o=>o.d<9).sort((x,y)=>x.d-y.d);if(ok.length&&ok[0].d<3)return ok[0].e;if(s===L[L.length-1]&&ok.length)return ok[0].e}return null}
+const learnt={};
+async function cue(id,t,f,len){if(!(id in learnt)){const e=await words(t,f,len);learnt[id]=e?chorus(lyr(e.syncedLyrics,0),t,len):null}return learnt[id]}
+// a song that is playing or about to play keeps its start until it is over
+async function learn(s){if(!s.own||s.v)return;let c;try{c=await cue(s.id,s.t,s.f,s.len)}catch(e){return}const put=()=>{if(s===cur||pre&&pre.s===s)return setTimeout(put,20000);if(c&&fixes[s.id]==null){s.h=c.h;s.x=c.x;const d=decks[1-on];if(d.song===s){d.song=null;d.ok=false}}s.v=c?1:2;keep();eta()};put()}
+setTimeout(async()=>{for(const s of S.filter(s=>s.own&&!s.v)){await learn(s);await new Promise(r=>setTimeout(r,1200))}},6000);
+// YouTube: one search per question asked, remembered so repeats cost nothing
+let yq='',yst='',yl=[],ytm,yn=0;const ycache={};
+const LINK=/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/;
+const plainText=t=>{const e=document.createElement('textarea');e.innerHTML=t;return e.value};
+const tidy=t=>{const a=plainText(t).replace(/\s*[\[(][^\])]*(?:official|video|audio|lyric|full|song|4k|8k|hd|remaster)[^\])]*[\])]/gi,'').split(/\s*[|]\s*/)[0].replace(/[\s:–-]*\b(?:official|full|lyrical|music)?\s*(?:music )?(?:video|audio)(?: song)?\s*$/i,'').replace(/^[\s"':-]+|[\s"':-]+$/g,'').trim();return (a||plainText(t)).slice(0,80)};
+const secs=d=>{const m=/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(d||'');return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0};
+const api=async(p,o)=>{const r=await fetch('https://www.googleapis.com/youtube/v3/'+p+'?'+new URLSearchParams({...o,key:YTKEY}));if(!r.ok){const j=await r.json().catch(()=>null);throw Error(/quota|rateLimit/i.test(JSON.stringify(j||''))||r.status===429?'limit':'down')}return r.json()};
+// without a search key a pasted link still works: a small muted player reads the title and length
+const probe=id=>new Promise((ok,no)=>{if(!window.YT?.Player)return no(Error('down'));const e=document.createElement('div'),h=document.createElement('div');h.style.cssText='position:fixed;left:-900px;top:0;width:320px;height:180px';h.append(e);document.body.append(h);let p,iv,late=0;
+ const end=(f,v)=>{clearInterval(iv);clearTimeout(to);try{p.destroy()}catch(x){}h.remove();f(v)},to=setTimeout(()=>end(no,Error('down')),14000);
+ p=new YT.Player(e,{width:320,height:180,videoId:id,playerVars:{autoplay:1,mute:1,controls:0,playsinline:1,origin:location.origin},events:{onReady(){p.mute();p.playVideo();iv=setInterval(()=>{const d=p.getDuration?.(),v=p.getVideoData?.();if(d>0&&v&&v.title&&(v.author||++late>10))end(ok,{id,t:tidy(v.title),raw:v.title,f:(v.author||'YouTube').replace(/ - Topic$/,''),len:Math.floor(d)})},250)},onError(){end(ok,null)}}})});
+async function dig(q){if(!q||!YTKEY&&!LINK.test(q))return;clearTimeout(ytm);const k=q.toLowerCase(),n=++yn;yq=q;if(ycache[k]){yl=ycache[k];yst='ok';return rows()}yst='busy';yl=[];rows();
+ try{const m=LINK.exec(q);if(m&&!YTKEY){const a=await probe(m[1]),r=a&&a.len>=60?[a]:[];ycache[k]=r;if(n===yn){yl=r;yst='ok';rows()}return}let ids=m?[m[1]]:(await api('search',{part:'id',type:'video',videoEmbeddable:'true',videoSyndicated:'true',maxResults:20,q})).items.map(v=>v.id.videoId).filter(Boolean);
+  const v=ids.length?(await api('videos',{part:'snippet,contentDetails,status',id:ids.join()})).items:[];
+  const flat=/audio|lyric|jukebox|karaoke|8d\b|slowed|status|reaction/i;
+  const r=v.map(a=>({id:a.id,t:tidy(a.snippet.title),raw:a.snippet.title,f:plainText(a.snippet.channelTitle).replace(/ - Topic$/,''),len:secs(a.contentDetails.duration),e:a.status.embeddable})).filter(a=>a.e&&a.len>=60&&(m||a.len<=900)).sort((a,b)=>flat.test(a.raw)-flat.test(b.raw)).slice(0,12);
+  ycache[k]=r;if(n===yn){yl=r;yst='ok';(async()=>{for(const a of r.slice(0,6)){if(n!==yn)return;await cue(a.id,a.t,a.f,a.len).catch(()=>0)}})()}}catch(e){if(n===yn)yst=e.message==='limit'?'limit':'down'}if(n===yn)rows()}
+function adopt(a){let s=S.find(x=>x.id===a.id);if(!s){{const c=learnt[a.id];s=c?own(a.id,a.t,a.f,a.len,c.h,c.x,1):own(a.id,a.t,a.f,a.len)}index(s);S.push(s);keep();ui();learn(s)}dead.delete(s.id);if(out.has(s.id))bring(s);return s}
+function ytRows(q,none){if(!q||!YTKEY&&!LINK.test(q))return '';if(q!==yq)return '<li class="yt"><button class="ask"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span>Search YouTube for <b></b></span></button></li>';
+ if(yst==='busy')return '<li class="yt hd">YouTube</li>'+'<li class="wait"><i></i><div><i></i><i></i></div></li>'.repeat(5);
+ if(yst!=='ok')return '<li class="none">'+(yst==='limit'?'YouTube search has reached its limit for today. Paste a YouTube link to add a song.':'YouTube could not be reached. Check the internet connection and search again.')+'</li>';
+ if(!yl.length)return '<li class="none">'+(LINK.test(q)?'This video cannot be played outside YouTube. Try another version.':'Nothing playable on YouTube for this. Try the song name with the artist.')+'</li>';
+ return '<li class="yt hd">YouTube</li>'+yl.map((a,i)=>{const s=S.find(x=>x.id===a.id),k=s?queued.indexOf(s):-1;return '<li data-y="'+i+'"'+(s&&s===cur?' class="now"':'')+'><button class="go"><img draggable="false" alt="" src="https://i.ytimg.com/vi/'+a.id+'/mqdefault.jpg"><div class="tx"><b></b><span></span></div><em>'+fmt(a.len)+'</em></button><button class="up'+(k>=0?' q':'')+'" aria-label="'+(k>=0?'Remove from queue':'Add and play next')+'">'+(k>=0?k+1:PLUS)+'</button></li>'}).join('')}
+const BAN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/></svg>',BACK='<svg viewBox="0 0 24 24"><path d="M5 9h9a5 5 0 0 1 0 10H9M5 9l4-4M5 9l4 4"/></svg>';
+let undoS=null,undoT;function away(s){out.add(s.id);store.set('out',[...out]);queued=queued.filter(x=>x!==s);order=order.filter((x,i)=>x!==s||i<=pos);fill();undoS=s;$('undo').hidden=false;$('undo').firstElementChild.textContent='Removed '+s.t;clearTimeout(undoT);undoT=setTimeout(()=>$('undo').hidden=true,7000);ui();rows()}
+function bring(s){out.delete(s.id);store.set('out',[...out]);if(group==='X'&&!out.size){group='A';store.set('group',group)}$('undo').hidden=true;fill();ui();rows()}
+function hunt(q){const w=q.split(/\s+/).map(sk).filter(Boolean),all=sk(q);if(!w.length)return [];const r=[];for(const s of S){let v=s.kt.startsWith(all)?4:s.kt.includes(all)?3:s.ka.includes(all)?2:w.every(x=>s.ka.includes(x))?1.5:w.every(x=>s.ka.includes(x)||s.kw.some(y=>x.length>3?near(x,y):y.length>1&&x.startsWith(y)))?1:0;if(v)r.push([v,s])}return r.sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
+const query=()=>$('find').value.trim(),live2=()=>view==='next'&&!query();
+function rows(){if(drag&&drag.live){drag.dirty=true;return}const nx=live2();let L;
+ if(nx){oix=[];for(let i=pos+1;i<order.length&&queued.length+oix.length<15;i++)if(!no(order[i]))oix.push(i);L=ups=[...queued,...oix.map(i=>order[i])]}
+ else L=query()?hunt(query()):S.filter(s=>group==='X'?out.has(s.id):(group==='A'||s.g===group)&&!out.has(s.id));$('tabs').hidden=!!query();
+ const q=nx?'':query();$('ul').innerHTML=(L.length?L.map((s,n)=>{const k=queued.indexOf(s);return '<li data-n="'+n+'" data-i="'+S.indexOf(s)+'" class="'+(nx?(n?'':'first'):s===cur?'now ':'')+(dead.has(s.id)?'off ':'')+(out.has(s.id)?'gone':'')+'">'+(nx?GRIP:'')+'<button class="go"><img draggable="false" loading="lazy" alt="" src="'+pic(s)+'"><div class="tx"><b></b><span></span></div>'+(nx?'<em></em>':'')+'</button><button class="up'+(k>=0&&!nx?' q':'')+'" aria-label="'+(nx?'Remove':k>=0?'Remove from queue':'Play next')+'">'+(nx?CROSS:k>=0?k+1:PLUS)+'</button>'+(nx?'':'<button class="up rm" aria-label="'+(out.has(s.id)?'Bring back':'Remove song')+'" title="'+(out.has(s.id)?'Bring back':'Remove song')+'">'+(out.has(s.id)?BACK:BAN)+'</button>')+'</li>'}).join(''):q&&(YTKEY||LINK.test(q))?'':'<li class="none">No songs match. Paste a YouTube link to add it.</li>')+ytRows(q);
+ [...$('ul').children].forEach((li,i)=>{if(!L[i])return;li.querySelector('b').textContent=L[i].t;li.querySelector('.tx span').textContent=L[i].f});const ask=$('ul').querySelector('.ask b');if(ask)ask.textContent=q;$('ul').querySelectorAll('li[data-y]').forEach(li=>{const a=yl[li.dataset.y];li.querySelector('b').textContent=a.t;li.querySelector('.tx span').textContent=a.f});eta()}
+function eta(){if(!live2()||!cur)return;let t=Math.max(0,zOf()-at);[...$('ul').children].forEach((li,i)=>{const s=ups[i];if(!s)return;const e=li.querySelector('em');if(e)e.textContent=fmt(t);t+=endOf(s)-startOf(s)-4})}
+setInterval(eta,1000);
+function ui(){$('view').innerHTML='<button data-w="next" aria-pressed="'+(view==='next')+'">Up next</button><button data-w="songs" aria-pressed="'+(view==='songs')+'">All songs</button><button class="sh" aria-label="Shuffle" aria-pressed="'+shuffle+'"><svg viewBox="0 0 24 24"><path d="M3 6h3l10 12h5M3 18h3l3-3.6M13 9.600l3-3.600h5M18 3l3 3-3 3M18 15l3 3-3 3"/></svg></button>';
+ $('tabs').innerHTML=[['A','All'],...(S.some(s=>s.own)?[['Y','Added']]:[]),['B','Bollywood'],['P','Punjabi'],['R','Retro'],['G','Regional'],['E','English'],...(out.size?[['X','Removed']]:[])].map(([k,n])=>'<button data-g="'+k+'" aria-pressed="'+(group===k)+'">'+n+'</button>').join('');
+ $('seg').innerHTML=[[1,'Auto'],[30,'30s'],[45,'45s'],[60,'60s'],[0,'Full']].map(([v,n])=>'<button data-v="'+v+'" aria-pressed="'+(clip===v)+'">'+n+'</button>').join('')}
+$('view').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w){view=b.dataset.w;$('find').value=''}else{shuffle=!shuffle;store.set('shuffle',shuffle);deal()}ui();rows();$('ul').scrollTop=0};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;group=b.dataset.g;store.set('group',group);deal();ui();rows()};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;clip=+b.dataset.v;decks[1-on].song=null;store.set('cut',clip);free=!!clip&&(at>=endOf(cur)-1||at<startOf(cur)-1);ui();bars();eta()};
+const ul=$('ul');let justDragged=0;
+ul.addEventListener('pointerdown',e=>{const li=e.target.closest('li[data-n]');if(!live2()||!li||e.button||e.target.closest('.up'))return;const g=e.target.closest('.grip');if(e.pointerType!=='mouse'&&!g)return;
+ const r=[...ul.children],h=r[1]?r[1].offsetTop-r[0].offsetTop:li.offsetHeight;drag={li,r,h,from:+li.dataset.n,to:+li.dataset.n,y:e.clientY,cy:e.clientY,s0:ul.scrollTop+scrollY,id:e.pointerId,live:false};if(g)e.preventDefault()});
+function dragMove(){const d=drag;if(!d||!d.live)return;const edge=70,wide=innerWidth>900,box=wide?ul.getBoundingClientRect():{top:innerWidth*9/16,bottom:innerHeight},sc=wide?ul:document.scrollingElement;
+ if(d.cy<box.top+edge)sc.scrollTop-=7;else if(d.cy>box.bottom-edge)sc.scrollTop+=7;
+ const dy=Math.max(-d.from*d.h,Math.min((d.r.length-1-d.from)*d.h,d.cy-d.y+ul.scrollTop+scrollY-d.s0));d.li.style.transform='translateY('+dy+'px)';d.to=Math.max(0,Math.min(d.r.length-1,d.from+Math.round(dy/d.h)));
+ d.r.forEach((x,i)=>{if(x!==d.li)x.style.transform=i>d.from&&i<=d.to?'translateY('+-d.h+'px)':i<d.from&&i>=d.to?'translateY('+d.h+'px)':''});requestAnimationFrame(dragMove)}
+addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;d.cy=e.clientY;if(!d.live&&Math.abs(d.cy-d.y)>5){d.live=true;d.li.classList.add('drag');ul.classList.add('sorting');requestAnimationFrame(dragMove)}});
+function dragEnd(e){const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;if(!d.live)return;justDragged=Date.now();ul.classList.remove('sorting');if(e.type==='pointerup'&&d.to!==d.from){
+  // the queue may have advanced mid-drag, so place the song relative to the list as it is now
+  const s=ups[d.from];if(d.dirty){rows();const a=ups.indexOf(s);if(a>=0)move(a,Math.max(0,d.to-(d.from-a)))}else move(d.from,d.to)}else rows()}
+addEventListener('pointerup',dragEnd);addEventListener('pointercancel',dragEnd);
+ul.addEventListener('keydown',e=>{const g=e.target.closest('.grip');if(!g||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();const a=+g.closest('li').dataset.n,b=a+(e.key==='ArrowUp'?-1:1);if(b<0||b>=ups.length)return;move(a,b);ul.children[b].querySelector('.grip').focus()});
+$('ul').onclick=e=>{if(Date.now()-justDragged<300||e.target.closest('.grip'))return;
+ if(e.target.closest('.ask'))return dig(query());
+ const y=e.target.closest('li[data-y]');if(y){const s=adopt(yl[y.dataset.y]),k=queued.indexOf(s);if(e.target.closest('.up')){k>=0?queued.splice(k,1):queued.push(s);rows()}else if(e.target.closest('.go')){if(k>=0)queued.splice(k,1);load(s);rows();if(innerWidth<=900)scrollTo({top:0,behavior:'smooth'})}return}
+ if(e.target.closest('.rm')){const s=S[e.target.closest('li').dataset.i];return out.has(s.id)?bring(s):S.length-out.size>3&&away(s)}
+ const li=e.target.closest('li[data-i]');if(!li)return;const s=S[li.dataset.i];const drop=()=>{const n=+li.dataset.n;if(n<queued.length)queued.splice(n,1);else{order.splice(oix[n-queued.length],1);fill()}};if(live2()&&e.target.closest('.up')){drop();rows()}else if(live2()&&e.target.closest('.go')){drop();load(s);if(innerWidth<=900)scrollTo({top:0,behavior:'smooth'})}else if(e.target.closest('.up')){const k=queued.indexOf(s);k>=0?queued.splice(k,1):queued.push(s);rows()}else if(e.target.closest('.go')){dead.delete(s.id);const k=queued.indexOf(s);if(k>=0)queued.splice(k,1);load(s);if(innerWidth<=900)scrollTo({top:0,behavior:'smooth'})}};
+$('find').oninput=()=>{clearTimeout(ytm);const q=query();if(q!==yq)yn++;if(q&&LINK.test(q))dig(q);else{if(q!==yq&&yst==='busy')yq='';rows();if(q.length>3&&!hunt(q).length&&q!==yq)ytm=setTimeout(()=>dig(query()),900)}$('ul').scrollTop=0};$('find').onkeydown=e=>{if(e.key==='Escape'){$('find').value='';rows();$('find').blur()}else if(e.key==='Enter'){const s=query()&&hunt(query())[0];if(s){if(!queued.includes(s)){queued.push(s);rows()}}else if(query()!==yq||yst!=='ok')dig(query())}};$('next').onclick=next;$('nope').onclick=()=>{if(!cur||S.length-out.size<=3)return;const s=cur;away(s);next()};$('undo').lastElementChild.onclick=()=>{if(undoS)bring(undoS)};$('prev').onclick=prev;$('play').onclick=toggle;
+$('fix').onclick=()=>{{const h=Math.max(0,Math.floor(at));cur.x+=h-cur.h;cur.h=fixes[cur.id]=h}store.set('fix3',fixes);free=false;tapped=0;bars();eta()};
+cv.onclick=e=>{const t=cv._&&cv._(e.clientX-cv.getBoundingClientRect().left);if(t==null)next();else seek(Math.max(0,Math.min(cur.len-2,t)))};
+$('bar').onclick=e=>{const r=$('bar').getBoundingClientRect();seek(Math.max(0,Math.min(cur.len-2,(e.clientX-r.left)/r.width*cur.len)))};
+$('bar').onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();seek(Math.max(0,Math.min(cur.len-2,at+(e.key==='ArrowRight'?5:-5))))}};
+addEventListener('keydown',e=>{if(!started||e.target.tagName==='INPUT')return;if(e.key==='/'){e.preventDefault();if(document.body.classList.contains('shut'))panel(false);$('find').focus()}else if(e.key==='l'||e.key==='L')$('side').click();else if(e.key==='f'||e.key==='F')$('tv').click();else if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}});
+function panel(shut){document.body.classList.toggle('shut',shut);store.set('shut',shut);$('side').setAttribute('aria-label',shut?'Show song list':'Hide song list');$('side').setAttribute('aria-expanded',!shut)}
+$('side').onclick=()=>panel(!document.body.classList.contains('shut'));panel(store.get('shut',false));
+let idle;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('idle'),3000)};
+['mousemove','touchstart','keydown'].forEach(n=>addEventListener(n,wake,{passive:true}));
+function tv(on){document.body.classList.toggle('tv',on);wake();if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()}
+$('tv').onclick=()=>tv(!document.body.classList.contains('tv'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('tv')});
+let lock=null,back=false;async function awake(){if(lock&&!lock.released)return;try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
+addEventListener('pointerup',()=>{if(started)awake()});
+// phones pause the video when the app is left: pick up where it stopped on return
+const phone=touch||/Android/.test(navigator.userAgent);
+document.addEventListener('visibilitychange',()=>{if(!started)return;if(document.hidden){back=phone&&want;return}awake();if(!back)return;back=false;want=true;icon();
+ setTimeout(()=>{if(!ready||yt.getPlayerState()===1)return;settle();yt.playVideo();setTimeout(()=>{if(!moving&&yt.getPlayerState()!==1){want=false;icon()}},2500)},350)});
+// ---- New Year: everything follows this device's clock. ?ny=40 rehearses it with 40 seconds left, ?ny=demo skips the waiting
+const ny=(()=>{const el=$('ny'),B=el.querySelector('b'),P=el.querySelector('p'),chip=$('nyc'),fx=$('nyfx'),fy=$('nyfy'),g=fx.getContext('2d'),c2=fy.getContext('2d'),HITS=['Abhi Toh Party Shuru Hui Hai','Party All Night','Balam Pichkari'],SCORE={"s":[[0,0.5,0.36,"peony",0,1.25],[0.16,0.2,0.3,"peony",1,1.25],[0.3,0.8,0.3,"peony",2,1.25],[1.5,0.886,0.439,"crackle",0,0.78],[2.33,0.529,0.171,"palm",0,1.15],[2.84,0.488,0.151,"palm",1,0.83],[3.52,0.424,0.403,"willow",3,0.99],[4.27,0.312,0.306,"willow",1,0.77],[4.99,0.557,0.282,"peony",0,1.19],[5.74,0.814,0.466,"crackle",0,1.08],[6.58,0.678,0.204,"willow",1,0.85],[6.72,0.561,0.17,"ring",0,0.69],[7.44,0.699,0.348,"peony",3,0.84],[8.05,0.425,0.357,"crackle",1,0.87],[8.96,0.68,0.47,"peony",2,1.0],[9.9,0.771,0.158,"palm",0,0.8],[10.04,0.748,0.313,"peony",1,0.65],[10.67,0.597,0.225,"crackle",0,0.96],[11.23,0.121,0.16,"willow",0,1.19],[11.68,0.703,0.394,"palm",3,0.98],[11.82,0.84,0.393,"willow",0,0.61],[12.25,0.553,0.466,"palm",0,0.99],[13.1,0.117,0.219,"crackle",0,1.09],[14.01,0.466,0.156,"ring",2,1.14],[14.84,0.828,0.203,"palm",1,1.13],[14.98,0.633,0.344,"peony",2,0.77],[15.74,0.274,0.322,"ring",2,0.77],[16.57,0.779,0.444,"palm",0,0.9],[17.24,0.572,0.165,"peony",2,0.95],[17.78,0.295,0.233,"ring",2,0.9],[17.92,0.138,0.428,"ring",3,0.66],[18.6,0.217,0.209,"willow",3,1.1],[18.74,0.326,0.322,"peony",3,0.64],[20.03,0.08,0.215,"peony",0,0.81],[20.21,0.147,0.252,"crackle",1,1.07],[20.41,0.214,0.173,"willow",2,1.14],[20.62,0.282,0.401,"peony",3,1.11],[20.82,0.349,0.378,"palm",0,1.12],[21.06,0.416,0.166,"peony",1,0.87],[21.24,0.483,0.237,"crackle",2,1.02],[21.44,0.55,0.287,"willow",3,1.0],[21.62,0.618,0.15,"peony",0,1.12],[21.84,0.685,0.176,"palm",1,0.82],[22.02,0.752,0.176,"peony",2,0.97],[22.21,0.819,0.183,"crackle",3,1.14],[22.4,0.886,0.189,"willow",0,0.8],[22.66,0.886,0.32,"peony",1,0.98],[22.86,0.819,0.176,"palm",2,1.05],[23.0,0.752,0.186,"peony",3,0.89],[23.26,0.685,0.183,"crackle",0,1.09],[23.46,0.618,0.374,"willow",1,0.83],[23.61,0.55,0.351,"peony",2,0.86],[23.8,0.483,0.275,"palm",3,1.09],[24.02,0.416,0.402,"peony",0,0.98],[24.26,0.349,0.354,"crackle",1,0.87],[24.44,0.282,0.325,"willow",2,0.88],[24.64,0.214,0.305,"peony",3,1.09],[24.82,0.147,0.42,"palm",0,0.97],[25.05,0.08,0.347,"peony",1,0.83],[26.0,0.18,0.32,"willow",1,1.5],[26.12,0.5,0.32,"willow",1,1.5],[26.24,0.82,0.32,"willow",1,1.5]],"l":[[2.2,3.4,0.12],[6.4,3.8,0.88],[11.5,3.2,0.15],[15.5,3.6,0.85],[21,4.5,0.12],[21.4,4.5,0.88]]};
+ const G='#EBCB90',R='#DB8F76',I='#FFF4DF',D='#D8A24A',PAL=[G,R,I,D],HOT=['#FFC24D','#FF7F5C','#FFE7B8','#FF9A2E'],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const nyq=new URLSearchParams(location.search).get('ny'),demo=nyq==='demo',test=demo?605:+nyq||0,o={hold:false,get ac(){return ac&&ac.state==='running'&&!mode?ac:null}};
+ let shift=0,ac=null,mode='',shownN='',t0=0,fired=false,lined=false,seen=false,sparks=[],flashes=[],si=0,raf=0,lt=0,vol=100;
+ const now=()=>new Date(Date.now()+shift),target=d=>d.getMonth()===0&&d.getDate()===1?new Date(d.getFullYear(),0,1):new Date(d.getFullYear()+1,0,1),leftNow=()=>{const d=now();return (target(d)-d)/1000};
+ // sound: one baked track per moment, so the bangs always match the picture. Phones allow only the song's own sound
+ const buf={};let live=null;
+ const sound=(name,off)=>{if(!ac||touch)return;if(live&&live.name!==name){try{live.g.gain.setTargetAtTime(0,ac.currentTime,.25);live.s.stop(ac.currentTime+1.2)}catch(e){}live=null}if(!name||live||!buf[name]||off<0||ac.state!=='running'||off>buf[name].duration-1)return;
+  const s=ac.createBufferSource(),v=ac.createGain();s.buffer=buf[name];s.connect(v).connect(ac.destination);v.gain.value=1;if(name==='show'){const T=ac.currentTime-off;if(off<35){v.gain.setValueAtTime(1,Math.max(ac.currentTime,T+34));v.gain.linearRampToValueAtTime(.55,T+40)}else v.gain.value=.55}s.start(0,off);live={name,s,g:v,T:ac.currentTime-off};
+  if(name==='show'&&buf.bed){const b=ac.createBufferSource(),w=ac.createGain();b.buffer=buf.bed;b.connect(w).connect(ac.destination);w.gain.value=0;b.start(0,off);live.b=w}};
+ // the voice at the end is a real YouTube clip kept in step with the clock: [video, its own zero, heard from, heard until]. Without it the built in voice carries on
+ const VO={1:[['g1oKfCWttLE',10.65,10.9,.2],['DwCa2DPqksg',10.72,.12,-7]],2:[['DwCa2DPqksg',10.72,10.9,-7]]};{const v=+new URLSearchParams(location.search).get('voice');if(VO[v])store.set('voice',v)}
+ let vs=null,cd=false;
+ const cast=()=>{if(vs||cd||touch||!window.YT||!YT.Player||!ready)return;vs=(VO[store.get('voice',1)]||VO[1]).map(([id,z,a,b])=>{const box=document.createElement('div'),e=document.createElement('div'),q={z,a,b,st:0,o:[],hold:0,r:1,box,v:-1};box.className='deck';box.append(e);document.querySelector('.screen').prepend(box);
+   q.p=new YT.Player(e,{videoId:id,playerVars:{controls:0,playsinline:1,rel:0,mute:1,autoplay:1,origin:location.origin},events:{onReady(){q.p.mute();q.p.playVideo()},onError(){q.st=-1},onStateChange(ev){if(ev.data===1&&q.st===0){q.st=1;q.p.pauseVideo();q.p.seekTo(0,true)}else if(ev.data===2&&q.st===1)q.st=2}}});return q})};
+ const wrap=()=>{if(!vs)return;for(const q of vs){try{q.p.mute();q.p.destroy()}catch(e){}q.box.remove()}vs=null};
+ const real=on=>{if(!live||!live.b||!!live.r===on)return;live.r=on;const t=ac.currentTime;for(const g of [live.g,live.b])g.gain.cancelScheduledValues(t);live.g.gain.setTargetAtTime(on?0:1,t,.04);live.b.gain.setTargetAtTime(on?.42:0,t,.04);if(on){live.b.gain.setTargetAtTime(.3,live.T+29.9,.05);live.b.gain.setTargetAtTime(.55,live.T+36,.8)}};
+ const sync=left=>{if(!vs)return;const n=performance.now()/1000;
+  if(left<=11&&live&&!live.b){cd=true;return wrap()}
+  if(left<=11&&left>10.2&&!live?.r&&vs.every(q=>q.st>=2))real(true);
+  if(left<9.9&&left>0&&vs.some(q=>q.st!==3||q.p.getPlayerState()!==1&&q.p.getPlayerState()!==3)){real(false);cd=true;return wrap()}
+  for(const q of vs){if(q.st===2&&left<=q.z+.12&&left>q.z-1){q.st=3;q.p.playVideo();continue}if(q.st!==3)continue;
+   if(q.p.getPlayerState()===1&&left>-5){const t=q.p.getCurrentTime()||0,w=q.z-left;if(n>=q.hold){if(q.r!==1){q.r=1;q.p.setPlaybackRate(1);q.o=[];q.hold=n+.3}else{q.o.push(t-w);if(q.o.length>(q.n?14:5)){const e=q.o.slice().sort((x,y)=>x-y)[Math.floor(q.o.length*.75)],k=Math.abs(e);q.err=e;q.n=1;if(k>1.2){q.p.seekTo(w+.12,true);q.o=[];q.hold=n+.6}else if(k>.04&&(left>.4||q.a>5)){const v=k>.12?.25:.1;q.r=e>0?1-v:1+v;q.p.setPlaybackRate(q.r);q.hold=n+k/v}else q.o.shift()}}}}
+   const v=left<=q.a&&left>q.b?Math.round(100*Math.max(0,Math.min(1,(left-q.b)/2.6)))||1:0,u=q.b>-1&&v?100:v;if(u!==q.v){if(u&&q.v<=0)q.p.unMute();if(u)q.p.setVolume(u);else q.p.mute();q.v=u}}
+  if(left<-7.2){cd=true;wrap()}};
+ o.arm=()=>{if(test&&!shift){const d=now();shift=target(new Date(d.getTime()+864e5*(d.getMonth()===0&&d.getDate()===1?2:0)))-d.getTime()-test*1000}
+  if(touch||ac)return;try{ac=new (window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){return}
+  const get=()=>['alert10','alert2','show','bed'].forEach(n=>fetch('snd/'+n+'.mp3?v=3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(b=>buf[n]=b).catch(()=>setTimeout(get1,20000,n)));const get1=n=>{if(!buf[n])fetch('snd/'+n+'.mp3?v=3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>buf[n]=b).catch(()=>setTimeout(get1,20000,n))};get()};
+ addEventListener('pointerup',()=>{if(ac&&ac.state==='suspended')ac.resume()});
+ const set=(m,big,small='')=>{if(mode!==m){mode=m;t0=performance.now();el.className='ny'+(m?' on '+m:'');shownN='';if(m!=='year')sparks=[],flashes=[];si=0}if(!m)return;const k=big+small;if(k!==shownN){shownN=k;P.textContent=small;
+   if(m==='year'){const n=''+big,a=''+(big-1);B.innerHTML=[...n].map((c,i)=>c===a[i]?'<i>'+c+'</i>':'<i class="roll"><u>'+a[i]+'</u><u>'+c+'</u></i>').join('')}else B.textContent=big;
+   B.style.animation='none';B.offsetWidth;B.style.animation=''}
+  if(!raf){lt=performance.now();raf=requestAnimationFrame(paint)}};
+ const anthem=()=>HITS.map(t=>S.find(s=>s.t===t)).find(s=>s&&s!==cur&&!no(s));
+ const take=a=>{const k=queued.indexOf(a);if(k>=0)queued.splice(k,1)};
+ function line(){if(lined||!started||!cur)return;lined=true;if(cur.t===HITS[0])return;const a=anthem();if(!a)return;take(a);queued.unshift(a);rows()}
+ function strike(){fired=true;o.hold=false;if(!started||!cur||cur.t===HITS[0])return;const a=anthem(),go=()=>{if(cur===a)return;take(a);load(a);rows()};if(!a)return;if(touch||!live)return go();if(fade)settle();decks[on].p.mute();setTimeout(go,live.r?4300:2900)}
+ const music=v=>{if(touch||!ready||!started||fade||moving||!want){if(fade)vol=100;return}if(v===vol)return;vol=v>vol?Math.min(v,vol+7):Math.max(v,vol-16);yt.setVolume(vol)};
+ function tick(){const d=now(),T=target(d),left=(T-d)/1000,yr=left>0?T.getFullYear():d.getFullYear(),n=Math.ceil(left);
+  if(left>600.5||left<-30){if(mode)set('');sound('');music(100);chip.hidden=true;o.hold=false;if(left<-30){cd=false;wrap();lined=false;fired=false;seen=false}return}
+  if(!started&&test)return;
+  if(demo&&!fired){const to=left<585&&left>125?123:left<105&&left>37?35:0;if(to){shift+=(left-to)*1000;return}}
+  if(left<125&&left>12)cast();sync(left);
+  chip.hidden=!(left>30);if(left>30){const t=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');if(chip.dataset.t!==t){chip.dataset.t=t;chip.innerHTML=t+' <span>to '+yr+'</span>'}}
+  if((left>589&&left<=600)||(left>109&&left<=120)){const ten=left>300,e=(ten?600:120)-left;if(e<1.5||live)sound(ten?'alert10':'alert2',e);music(e<6.5?28:100);set('alert',ten?'10':'2','minutes to '+yr)}
+  else if(left>30){set('');sound('');music(100)}
+  else if(left>0){seen=true;o.hold=true;if(left<26)line();sound('show',30-left);const last=n<=10;music(touch?100:last?(live&&live.r?7:20):left>27.5?35:62);set(last?'last':'count',''+n)}
+  else{if(!fired&&seen)strike();sound('show',30-left);music(100);set('year',yr,'Happy New Year');el.classList.toggle('after',left<-11)}}
+ // ---- picture
+ const W=()=>innerWidth,H=()=>innerHeight,hash=i=>{const v=Math.sin(i*127.1+11.7)*43758.5453;return v-Math.floor(v)};
+ const glow=(x,x2,r,c,a)=>{const q=g.createRadialGradient(x,x2,0,x,x2,r);q.addColorStop(0,c);q.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=a;g.fillStyle=q;g.fillRect(x-r,x2-r,r*2,r*2);g.globalAlpha=1};
+ function beams(w,h,s,a){g.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const x=w*(.06+.176*i),an=-Math.PI/2+Math.sin(s*(.5+.09*i)+i*1.9)*.42,L=Math.hypot(w,h)*.95,q=g.createLinearGradient(x,h,x+Math.cos(an)*L,h+Math.sin(an)*L);q.addColorStop(0,i%2?G:R);q.addColorStop(.75,'rgba(0,0,0,0)');g.globalAlpha=a;g.fillStyle=q;g.beginPath();g.moveTo(x-5,h+4);g.lineTo(x+Math.cos(an-.05)*L,h+Math.sin(an-.05)*L);g.lineTo(x+Math.cos(an+.05)*L,h+Math.sin(an+.05)*L);g.lineTo(x+5,h+4);g.fill()}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+ function dust(w,h,s,n,a){for(let i=0;i<n;i++){const y=1.05-((s*(.03+.05*hash(i))+hash(i+99))%1.1),x=hash(i+7)+Math.sin(s*.6+i)*.012;c2.globalAlpha=a*(.35+.65*Math.abs(Math.sin(s*2+i*2.1)))*Math.min(1,y*3);c2.fillStyle=PAL[i%3];const r=(.8+1.7*hash(i+31))*h/900;c2.beginPath();c2.arc(x*w,y*h,r,0,7);c2.fill()}c2.globalAlpha=1}
+ function shock(x,y,r0,e,c){if(e<0||e>1)return;const k=1-Math.pow(1-e,3);g.globalAlpha=(1-e)*(1-e)*.85;g.strokeStyle=c;g.lineWidth=2+16*(1-e);g.beginPath();g.arc(x,y,r0+k*r0*1.9,0,7);g.stroke();g.globalAlpha=1}
+ function dial(w,h,left,yr,s){const x=w/2,y=h/2,RR=Math.min(w*.43,h*.44),last=left<=10,hit=Math.ceil(left)-left;g.lineCap='round';
+  if(last){glow(x,y,RR*2.4,R,.42*Math.pow(1-hit,2)+.05);beams(w,h,s,.1+.1*(1-left/10)+.16*(1-hit));shock(x,y,RR,hit*1.15,G)}
+  else{glow(x,y,RR*1.5,D,.1+.05*Math.pow(1-hit,2))}
+  const Q=RR*(1+(last?.05:.012)*Math.exp(-hit*7)),mix=f=>f<.5?G:R;
+  if(!last){for(let i=0;i<60;i++){const an=-Math.PI/2+i*Math.PI/30,onn=i/60<left/30,big=i%5===0,l=big?.105:.06;g.globalAlpha=onn?1:.17;g.strokeStyle=onn?(big?I:G):G;g.lineWidth=RR*(big?.016:.009);g.beginPath();g.moveTo(x+Math.cos(an)*Q,y+Math.sin(an)*Q);g.lineTo(x+Math.cos(an)*Q*(1-l),y+Math.sin(an)*Q*(1-l));g.stroke()}
+   const an=-Math.PI/2+left/30*Math.PI*2;g.globalAlpha=1;g.strokeStyle=R;g.lineWidth=RR*.014;g.beginPath();g.moveTo(x+Math.cos(an)*Q*1.035,y+Math.sin(an)*Q*1.035);g.lineTo(x+Math.cos(an)*Q*.8,y+Math.sin(an)*Q*.8);g.stroke();glow(x+Math.cos(an)*Q,y+Math.sin(an)*Q,RR*.16,R,.7)}
+  else for(let i=0;i<10;i++){const a0=-Math.PI/2+i*Math.PI/5+.045,a1=a0+Math.PI/5-.09,f=Math.max(0,Math.min(1,left-i));g.lineCap='butt';g.lineWidth=RR*.052;g.strokeStyle=G;g.globalAlpha=.16;g.beginPath();g.arc(x,y,Q*.97,a0,a1);g.stroke();if(f>0){g.globalAlpha=1;g.strokeStyle=f<1?R:G;g.beginPath();g.arc(x,y,Q*.97,a0,a0+(a1-a0)*f);g.stroke()}}
+  g.globalAlpha=1;const wide=w/h>1.45,fs=wide?Math.min(h*.13,(w/2-RR)*.34):Math.min(h*.06,w*.13),p=1-left/30;g.font='800 '+fs+'px "Anek Latin",sans-serif';g.textAlign='center';g.textBaseline='middle';const lx=wide?(w/2-RR)/2:w*.2,rx=w-lx,ly=wide?y:y-RR-fs*1.1;g.globalAlpha=1-.72*p;g.fillStyle=R;g.fillText(yr-1,lx,ly);g.globalAlpha=.22+.78*p;g.fillStyle=G;g.fillText(yr,rx,ly);g.globalAlpha=1}
+ function burst(w,h,[,fxx,fyy,k,c,z]){const x=fxx*w,y=fyy*h,U=Math.min(w,h)*z,n={peony:96,ring:64,willow:84,palm:15,crackle:84}[k],col=k==='willow'?'#FFB23E':HOT[c%4],c2_=HOT[(c+1)%4];
+  for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.12,ran=k==='ring'?1:k==='palm'?.8+Math.random()*.3:Math.sqrt(Math.random()),sp=U*(k==='willow'?.62:k==='palm'?.95:.88)*ran,tl=k==='ring'?.42:1;sparks.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*tl-(k==='palm'?U*.16:0),l:1,d:{peony:.72,ring:.75,willow:.4,palm:.58,crackle:.62}[k]*(.85+Math.random()*.4),c:i%9===0?I:ran>.6?col:c2_,s:(k==='palm'?4.2:k==='willow'?1.7:2.3)*(.7+Math.random()*.6),g:k==='willow'?.3:k==='palm'?.34:.17,k:k==='crackle'||k==='willow'&&i%3===0})}
+  flashes.push([x,y,U*.85,-leftNow()])}
+ function show(w,h,st,dt){g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,'+Math.min(1,dt*(st<11?9:12))+')';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';
+  if(st<.45){c2.globalAlpha=Math.pow(1-st/.45,2)*.7;c2.fillStyle='#FFDFA6';c2.fillRect(0,0,w,h);c2.globalAlpha=1}
+  flashes=flashes.filter(f=>st-f[3]<.3);c2.globalCompositeOperation='lighter';for(const [x,y,r,z] of flashes){const q=c2.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'#FFE3AE');q.addColorStop(1,'rgba(0,0,0,0)');c2.globalAlpha=.7*Math.pow(1-(st-z)/.3,2);c2.fillStyle=q;c2.fillRect(x-r,y-r,r*2,r*2)}c2.globalAlpha=1;c2.globalCompositeOperation='source-over';
+  for(const e of SCORE.s){const q=(st-e[0]+.9)/.9;if(e[0]>.9&&q>0&&q<1){const u=1-Math.pow(1-q,2.2),x=(e[1]+(.5-e[1])*.12*(1-u)+Math.sin(q*22)*.0016)*w,y=(1.03+(e[2]-1.03)*u)*h;g.fillStyle=I;g.globalAlpha=1-q*.5;g.beginPath();g.arc(x,y,2.4*h/900+.6,0,7);g.fill();if(Math.random()<.7)sparks.push({x,y,vx:(Math.random()-.5)*30,vy:h*.08,l:.5,d:1.4,c:D,s:1.3,g:.1})}}
+  while(si<SCORE.s.length&&SCORE.s[si][0]<=st){if(st-SCORE.s[si][0]<.5)burst(w,h,SCORE.s[si]);si++}
+  for(const [a,d,x] of SCORE.l)if(st>a&&st<a+d){for(let q=0;q<2;q++)if(Math.random()<dt*34){const X=(x+(Math.random()-.5)*.17)*w,Y=h*(.9+Math.random()*.09);flashes.push([X,Y,h*(.05+.07*Math.random()),st-.12]);for(let i=0;i<9;i++){const an=-Math.random()*Math.PI,v=h*(.12+Math.random()*.4);sparks.push({x:X,y:Y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,l:.6,d:1.5,c:HOT[i%4],s:1.5,g:.5})}}}
+  if(sparks.length>2600)sparks.splice(0,sparks.length-2600);sparks=sparks.filter(p=>p.l>0);const f=Math.exp(-dt*1.85),u=Math.max(1,h/900);g.lineCap='round';
+  for(const p of sparks){p.vx*=f;p.vy=p.vy*f+h*p.g*dt;const x=p.x,y=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*p.d;if(p.l<=0)continue;const tw=p.k&&p.l<.6;if(tw&&Math.random()<.55)continue;g.globalAlpha=Math.min(1,p.l*1.5);g.strokeStyle=tw?I:p.c;g.lineWidth=p.s*u*(tw?1.35:1);g.beginPath();g.moveTo(x,y);g.lineTo(p.x+.01,p.y);g.stroke()}
+  g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+ function foil(w,h,st){const a=Math.min(1,st*2)*Math.max(0,Math.min(1,(27-st)/4));if(a<=0)return;const n=Math.round(Math.min(130,w/9));for(let i=0;i<n;i++){const sp=.1+.12*hash(i),y=st*sp*1.25-.1-.9*hash(i+50)*(1-Math.min(1,st*.02)),yy=((y%1.25)+1.25)%1.25-.12;if(st*sp*1.25<.9*hash(i+50)*.6)continue;const x=(hash(i+3)+Math.sin(st*(.8+hash(i+9))+i)*.025)*w,r=st*(2+4*hash(i+21))+i,cs=Math.cos(r),z=(5+7*hash(i+41))*h/900;c2.save();c2.translate(x,yy*h);c2.rotate(st*(hash(i+77)-.5)*3+i);c2.scale(1,Math.max(.08,Math.abs(cs)));c2.globalAlpha=a*(.65+.35*Math.abs(cs));c2.fillStyle=cs>.75?I:PAL[i%4];c2.fillRect(-z,-z*.55,z*2,z*1.1);c2.restore()}c2.globalAlpha=1}
+ function paint(t){const dt=Math.min(.05,(t-lt)/1000);lt=t;if(!mode){raf=0;return}raf=requestAnimationFrame(paint);const q=Math.min(1.5,devicePixelRatio||1),w=W(),h=H();for(const c of [fx,fy])if(c.width!==Math.round(w*q)||c.height!==Math.round(h*q)){c.width=Math.round(w*q);c.height=Math.round(h*q)}g.setTransform(q,0,0,q,0,0);c2.setTransform(q,0,0,q,0,0);c2.clearRect(0,0,w,h);const L=leftNow(),s=t/1000,e=(t-t0)/1000;
+  if(mode==='year'){if(calm){g.clearRect(0,0,w,h);return}show(w,h,-L,dt);foil(w,h,-L);return}
+  g.clearRect(0,0,w,h);if(mode==='alert'){const f=Math.min(1,e*3)*Math.max(0,Math.min(1,(11-e)/1.5));if(!calm)beams(w,h,s,.2*f);glow(w/2,h*.45,Math.min(w,h)*.8,R,.28*f+.5*Math.exp(-e*3));for(const k of [0,.28,.56,1.35])shock(w/2,h*.45,Math.min(w,h)*.24,(e-k)/1.1,k===.28?R:G);dust(w,h,s,70,.8*f)}
+  else{dial(w,h,Math.max(0,L),target(now()).getFullYear(),s);if(!calm)dust(w,h,s,46,.6)}}
+ setInterval(tick,50);return o})();
+
+$('begin').onclick=()=>{ny.arm();started=true;want=true;$('start').classList.add('bye');setTimeout(()=>$('start').remove(),700);awake();still(true);moving=true;born=Date.now();icon();if(ready)yt.loadVideoById({videoId:cur.id,startSeconds:cueOf(cur)})};
+window.onYouTubeIframeAPIReady=()=>{for(const i of [0,1]){const d=decks[i];d.p=new YT.Player('yt'+i,{videoId:cur.id,playerVars:{controls:0,playsinline:1,rel:0,start:Math.floor(cueOf(cur)),origin:location.origin},events:{
+ onReady(){d.ready=true;d.p.getIframe?.().setAttribute('tabindex','-1');if(i===0){yt=d.p;ready=true;if(started)yt.loadVideoById({videoId:cur.id,startSeconds:cueOf(cur)})}},
+ onApiChange(){plain(d.p)},
+ onStateChange(e){if(e.data===1){plain(d.p);
+   if(i===on){if(!d.go)live();return}
+   if(d.prep){d.prep=false;d.p.pauseVideo();d.p.seekTo(d.at,true);d.ok=true}
+   else if(d.go){if(want)blend(d,d.go);else{d.go=0;d.p.pauseVideo();d.ok=true}}
+   else if(pre&&pre.d===d){if(!pre.t0){pre.t0=performance.now();reset(i)}}
+   else if(!(fade&&fade.from===d))d.p.pauseVideo();return}
+  if(i!==on||moving)return;
+  if(e.data===2&&started&&!fade){if(phone&&document.hidden)back=back||want;want=false;icon()}else if(e.data===0)advance()},
+ onError(){if(i!==on&&!d.go){if(d.song)dead.add(d.song.id);if(pre&&pre.d===d)drop(false);d.song=null;return}d.go=0;d.song=null;dead.add(cur.id);const t=token;setTimeout(()=>{if(t===token)advance()},400)}}})}};
+setInterval(()=>{if(ready&&started&&moving&&want){const a=Date.now()-born;if(touch&&dual&&a>6000&&decks[1-on].go)return single();if(a>20000)return advance();if(!decks[1-on].go&&a>4000&&a%4000<200&&[5,-1,2].includes(yt.getPlayerState()))yt.playVideo()}
+ {const d=decks[1-on];if(touch&&dual&&d.prep&&!fade&&!moving&&want&&!document.hidden&&Date.now()-d.since>10000){dual=false;d.prep=false;d.song=null}}
+ if(!ready||!started||moving||yt.getPlayerState()!==1)return;const t=yt.getCurrentTime();if(!t)return;at=t;bars();if(Date.now()-born>1500)prep();
+ if(fade||pre)return;const left=exitOf()-t;
+ if(t>=zOf()+(dual?.25:0)&&!(ny.hold&&t<cur.len-4))advance(SKIP);else if(!dual)yt.setVolume(left<2.5?Math.round(left/2.5*100):Math.min(100,Math.round((t-cueOf(cur))/2*100)+15))},200);
+if(!YTKEY)$('find').placeholder='Search or paste a link';ui();deal();cur=order[++pos];want=false;at=cueOf(cur);paint();requestAnimationFrame(draw);
+const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.append(sc);
+</script>
+</body>
+</html>
