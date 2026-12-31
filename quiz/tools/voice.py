@@ -89,6 +89,7 @@ for q in json.loads(unlock(H+'/bank.bin')):
 todo=[k for k in J if not os.path.exists(f'{V}/{k}.bin')];old=[f for f in os.listdir(V) if f!='names.bin' and f[:-4] not in J]
 for f in old:os.remove(V+'/'+f)
 print(len(todo),'to record,',len(old),'removed',flush=True)
+if len(todo)>300 and not os.environ.get('VOICE_ALL'):sys.exit('More than 300 missing: another session is recording them. Leave the voice alone.')
 if os.environ.get('VOICE_BACK'):todo.reverse()  # a second copy started with VOICE_BACK=1 works from the other end
 for n,k in enumerate(todo):
     if os.path.exists(f'{V}/{k}.bin'):continue
