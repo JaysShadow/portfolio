@@ -33,7 +33,7 @@ input{width:100%;min-height:62px;border:0;border-radius:14px;background:#20202c;
 .os .o{background:#23232f;color:#fff;box-shadow:inset 0 0 0 1px #ffffff1f}.os .o span{background:#ffffff17}
 .os .o.on{background:#fff;color:#08080d;box-shadow:none}.os .o.on span{background:#08080d;color:#fff}
 .o:active{transform:scale(.98)}.has .o:not(.on),.lock .o:not(.on){opacity:.3;filter:saturate(.5)}
-.os.hold .o{opacity:.5}#nx{position:fixed;inset:auto 0 0;z-index:5;background:#15151df2;color:#d6d6e2;padding:12px 20px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:baseline;gap:8px;font-size:16px}#nx[hidden]{display:none}#nx b{color:#fff;font-size:20px;min-width:1.5em;font-variant-numeric:tabular-nums}#nx u{position:absolute;inset:0 0 auto;height:4px;background:#ffffff22}#nx i{display:block;height:100%;background:#fff;transform-origin:left}.big.alt{background:#2a2a38}
+#nx{position:fixed;inset:auto 0 0;z-index:5;background:#15151df2;color:#d6d6e2;padding:12px 20px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:baseline;gap:8px;font-size:16px}#nx[hidden]{display:none}#nx b{color:#fff;font-size:20px;min-width:1.5em;font-variant-numeric:tabular-nums}#nx u{position:absolute;inset:0 0 auto;height:4px;background:#ffffff22}#nx i{display:block;height:100%;background:#fff;transform-origin:left}.big.alt{background:#2a2a38}
 .st{text-align:center;color:var(--soft);min-height:24px}.st.bad{color:#ff8b84;font-weight:600}
 .r1 body,body.r1{background:#007a55}body.r0{background:#b81d2a}body.r2{background:#2a2a38}
 .rx p{color:#fff}.rx .mk{width:104px;height:104px;border-radius:50%;background:#fff;display:grid;place-items:center;animation:pop .4s cubic-bezier(.2,1.7,.4,1)}.rx .mk svg{width:56px;height:56px;fill:none;stroke:#08080d;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
@@ -103,7 +103,7 @@ setInterval(()=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&joined&&!LOCAL&&Date.now()-last>2500){retry=Date.now();connect()}if(!document.hidden)awake()});
 let wl;const awake=async()=>{try{if(joined)wl=await navigator.wakeLock?.request('screen')}catch{}};
 const acked=()=>(s?.got?.[me.id]||0)>=mine.n;
-let guard=0;const pick=v=>{if(s?.ph!=='q'||s.hold||Date.now()<guard||v===mine.v||mineLeft())return;mine={r:s.run,q:s.qi,v,n:Math.max(mine.n||0,s.got?.[me.id]||0)+1,t:Date.now()};put('tq-a',mine);const A={id:me.id,r:mine.r,q:mine.q,v,n:mine.n};send('ans',A);[350,900].forEach(t=>setTimeout(()=>mine.n===A.n&&mine.q===A.q&&!acked()&&send('ans',A),t));navigator.vibrate?.(12);patch()};
+let guard=0;const pick=v=>{if(s?.ph!=='q'||Date.now()<guard||v===mine.v||mineLeft())return;mine={r:s.run,q:s.qi,v,n:Math.max(mine.n||0,s.got?.[me.id]||0)+1,t:Date.now()};put('tq-a',mine);const A={id:me.id,r:mine.r,q:mine.q,v,n:mine.n};send('ans',A);[350,900].forEach(t=>setTimeout(()=>mine.n===A.n&&mine.q===A.q&&!acked()&&send('ans',A),t));navigator.vibrate?.(12);patch()};
 
 /* timer */
 const clock=()=>{const n=$('#sec');if(!n||!s)return;const D=(s.dur||20)*1000,on=s.ph==='q'&&!s.hold,l=s.ph!=='q'?0:s.hold?D:Math.max(0,end-Date.now()),t=Math.ceil(l/1000),x=on?String(t):'';if(n.textContent!==x)n.textContent=x;$('#arc').style.transform=`scaleX(${Math.min(1,l/D)})`;app.classList.toggle('hot',on&&t<=5)};
@@ -139,10 +139,10 @@ podium(){const r=s.sc[me.id]||[0,0];return top()+`<div class="mid"><div class="a
 V.lock=V.q;V.board=()=>{const r=s.sc?.[me.id],a=s.ra?.[me.id];return r?top()+`<div class="pls"><h1>${ord(r[1])} place</h1><p>${r[0]} ${r[0]===1?'point':'points'} so far</p></div>`+(a?list(s.rq,a):''):mid('Leaderboard')};V.results=()=>{const r=s.sc?.[me.id]||[0,0];return V.recap().replace(/<h2>.*?<\/h2>/,()=>`<h2>${r[1]===1?'You won':ord(r[1])+' place'}, ${r[0]} of ${s.n} points</h2>`)};
 /* updates the open question without rebuilding it */
 function patch(){
-  if(!s||!joined||!['q','lock'].includes(s.ph)||!$('#st'))return;const X=mineLeft(),H=s.ph==='q'&&!!s.hold,L=s.ph==='lock'||!!X,v=mine.v,w=$('.os')||$('.ss');
-  if(w){w.classList.toggle('lock',L);w.classList.toggle('hold',H&&!L);w.classList.toggle('has',v!==null);w.querySelectorAll('[data-a=p]').forEach((b,i)=>{b.classList.toggle('on',v===i);b.disabled=L||H;b.setAttribute('aria-pressed',v===i)})}
-  const f=$('#txt')||$('#num');if(f){f.disabled=L||H;const b=$('.big');b.hidden=L||H;b.textContent=v===null?'Send answer':'Change answer'}
-  const t=X===1?'You left the quiz, so you cannot answer this question':L?(v===null?'No answer sent':'Answer locked'):H?'Get ready':v===null?(f?'Closest number wins':'Pick your answer'):!acked()?'Sending':'Answer saved';if($('#st').textContent!==t)$('#st').textContent=t;$('#st').classList.toggle('bad',X===1);clock();
+  if(!s||!joined||!['q','lock'].includes(s.ph)||!$('#st'))return;const X=mineLeft(),L=s.ph==='lock'||!!X,v=mine.v,w=$('.os')||$('.ss');
+  if(w){w.classList.toggle('lock',L);w.classList.toggle('has',v!==null);w.querySelectorAll('[data-a=p]').forEach((b,i)=>{b.classList.toggle('on',v===i);b.disabled=L;b.setAttribute('aria-pressed',v===i)})}
+  const f=$('#txt')||$('#num');if(f){f.disabled=L;const b=$('.big');b.hidden=L;b.textContent=v===null?'Send answer':'Change answer'}
+  const t=X===1?'You left the quiz, so you cannot answer this question':L?(v===null?'No answer sent':'Answer locked'):v===null?(f?'Closest number wins':'Pick your answer'):!acked()?'Sending':'Answer saved';if($('#st').textContent!==t)$('#st').textContent=t;$('#st').classList.toggle('bad',X===1);clock();
 }
 let lastTy='',tint='';
 function draw(force){tint='';draw_(force);if(document.body.className!==tint)document.body.className=tint}
