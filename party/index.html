@@ -794,10 +794,25 @@ const ny=(()=>{const el=$('ny'),B=el.querySelector('b'),P=el.querySelector('p'),
  // sound: one baked track per moment, so the bangs always match the picture. Phones allow only the song's own sound
  const buf={};let live=null;
  const sound=(name,off)=>{if(!ac||touch)return;if(live&&live.name!==name){try{live.g.gain.setTargetAtTime(0,ac.currentTime,.25);live.s.stop(ac.currentTime+1.2)}catch(e){}live=null}if(!name||live||!buf[name]||off<0||ac.state!=='running'||off>buf[name].duration-1)return;
-  const s=ac.createBufferSource(),v=ac.createGain();s.buffer=buf[name];s.connect(v).connect(ac.destination);v.gain.value=1;if(name==='show'){const T=ac.currentTime-off;if(off<35){v.gain.setValueAtTime(1,Math.max(ac.currentTime,T+34));v.gain.linearRampToValueAtTime(.55,T+40)}else v.gain.value=.55}s.start(0,off);live={name,s,g:v}};
+  const s=ac.createBufferSource(),v=ac.createGain();s.buffer=buf[name];s.connect(v).connect(ac.destination);v.gain.value=1;if(name==='show'){const T=ac.currentTime-off;if(off<35){v.gain.setValueAtTime(1,Math.max(ac.currentTime,T+34));v.gain.linearRampToValueAtTime(.55,T+40)}else v.gain.value=.55}s.start(0,off);live={name,s,g:v,T:ac.currentTime-off};
+  if(name==='show'&&buf.bed){const b=ac.createBufferSource(),w=ac.createGain();b.buffer=buf.bed;b.connect(w).connect(ac.destination);w.gain.value=0;b.start(0,off);live.b=w}};
+ // the voice at the end is a real YouTube clip kept in step with the clock: [video, its own zero, heard from, heard until]. Without it the built in voice carries on
+ const VO={1:[['g1oKfCWttLE',10.65,10.9,.2],['DwCa2DPqksg',10.72,.12,-7]],2:[['DwCa2DPqksg',10.72,10.9,-7]],3:[['GeqMVfPamxk',10.8,10.9,-6]]};{const v=+new URLSearchParams(location.search).get('voice');if(VO[v])store.set('voice',v)}
+ let vs=null,cd=false;
+ const cast=()=>{if(vs||cd||touch||!window.YT||!YT.Player||!ready)return;vs=(VO[store.get('voice',1)]||VO[1]).map(([id,z,a,b])=>{const box=document.createElement('div'),e=document.createElement('div'),q={z,a,b,st:0,o:[],hold:0,r:1,box,v:-1};box.className='deck';box.append(e);document.querySelector('.screen').prepend(box);
+   q.p=new YT.Player(e,{videoId:id,playerVars:{controls:0,playsinline:1,rel:0,mute:1,autoplay:1,origin:location.origin},events:{onReady(){q.p.mute();q.p.playVideo()},onError(){q.st=-1},onStateChange(ev){if(ev.data===1&&q.st===0){q.st=1;q.p.pauseVideo();q.p.seekTo(0,true)}else if(ev.data===2&&q.st===1)q.st=2}}});return q})};
+ const wrap=()=>{if(!vs)return;for(const q of vs){try{q.p.mute();q.p.destroy()}catch(e){}q.box.remove()}vs=null};
+ const real=on=>{if(!live||!live.b||!!live.r===on)return;live.r=on;const t=ac.currentTime;for(const g of [live.g,live.b])g.gain.cancelScheduledValues(t);live.g.gain.setTargetAtTime(on?0:1,t,.04);live.b.gain.setTargetAtTime(on?.42:0,t,.04);if(on){live.b.gain.setTargetAtTime(.3,live.T+29.9,.05);live.b.gain.setTargetAtTime(.55,live.T+36,.8)}};
+ const sync=left=>{if(!vs)return;const n=performance.now()/1000;
+  if(left<=11&&left>10.2&&!live?.r&&vs.every(q=>q.st>=2))real(true);
+  if(left<9.9&&left>0&&vs.some(q=>q.st!==3||q.p.getPlayerState()!==1&&q.p.getPlayerState()!==3)){real(false);cd=true;return wrap()}
+  for(const q of vs){if(q.st===2&&left<=q.z+.12&&left>q.z-1){q.st=3;q.p.playVideo();continue}if(q.st!==3)continue;
+   if(q.p.getPlayerState()===1&&left>-5){const t=q.p.getCurrentTime()||0,w=q.z-left;if(n>=q.hold){if(q.r!==1){q.r=1;q.p.setPlaybackRate(1);q.o=[];q.hold=n+.3}else{q.o.push(t-w);if(q.o.length>(q.n?14:5)){const e=q.o.slice().sort((x,y)=>x-y)[Math.floor(q.o.length*.75)],k=Math.abs(e);q.err=e;q.n=1;if(k>1.2){q.p.seekTo(w+.12,true);q.o=[];q.hold=n+.6}else if(k>.04&&(left>.4||q.a>5)){const v=k>.12?.25:.1;q.r=e>0?1-v:1+v;q.p.setPlaybackRate(q.r);q.hold=n+k/v}else q.o.shift()}}}}
+   const v=left<=q.a&&left>q.b?Math.round(100*Math.max(0,Math.min(1,(left-q.b)/2.6)))||1:0,u=q.b>-1&&v?100:v;if(u!==q.v){if(u&&q.v<=0)q.p.unMute();if(u)q.p.setVolume(u);else q.p.mute();q.v=u}}
+  if(left<-7.2){cd=true;wrap()}};
  o.arm=()=>{if(test&&!shift){const d=now();shift=target(new Date(d.getTime()+864e5*(d.getMonth()===0&&d.getDate()===1?2:0)))-d.getTime()-test*1000}
   if(touch||ac)return;try{ac=new (window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){return}
-  const get=()=>['alert10','alert2','show'].forEach(n=>fetch('snd/'+n+'.mp3?v=3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(b=>buf[n]=b).catch(()=>setTimeout(get1,20000,n)));const get1=n=>{if(!buf[n])fetch('snd/'+n+'.mp3?v=3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>buf[n]=b).catch(()=>setTimeout(get1,20000,n))};get()};
+  const get=()=>['alert10','alert2','show','bed'].forEach(n=>fetch('snd/'+n+'.mp3?v=3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(b=>buf[n]=b).catch(()=>setTimeout(get1,20000,n)));const get1=n=>{if(!buf[n])fetch('snd/'+n+'.mp3?v=3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>buf[n]=b).catch(()=>setTimeout(get1,20000,n))};get()};
  addEventListener('pointerup',()=>{if(ac&&ac.state==='suspended')ac.resume()});
  const set=(m,big,small='')=>{if(mode!==m){mode=m;t0=performance.now();el.className='ny'+(m?' on '+m:'');shownN='';if(m!=='year')sparks=[],flashes=[];si=0}if(!m)return;const k=big+small;if(k!==shownN){shownN=k;P.textContent=small;
    if(m==='year'){const n=''+big,a=''+(big-1);B.innerHTML=[...n].map((c,i)=>c===a[i]?'<i>'+c+'</i>':'<i class="roll"><u>'+a[i]+'</u><u>'+c+'</u></i>').join('')}else B.textContent=big;
@@ -806,16 +821,17 @@ const ny=(()=>{const el=$('ny'),B=el.querySelector('b'),P=el.querySelector('p'),
  const anthem=()=>HITS.map(t=>S.find(s=>s.t===t)).find(s=>s&&s!==cur&&!no(s));
  const take=a=>{const k=queued.indexOf(a);if(k>=0)queued.splice(k,1)};
  function line(){if(lined||!started||!cur)return;lined=true;if(cur.t===HITS[0])return;const a=anthem();if(!a)return;take(a);queued.unshift(a);rows()}
- function strike(){fired=true;o.hold=false;if(!started||!cur||cur.t===HITS[0])return;const a=anthem(),go=()=>{if(cur===a)return;take(a);load(a);rows()};if(!a)return;if(touch||!live)return go();if(fade)settle();decks[on].p.mute();setTimeout(go,2900)}
+ function strike(){fired=true;o.hold=false;if(!started||!cur||cur.t===HITS[0])return;const a=anthem(),go=()=>{if(cur===a)return;take(a);load(a);rows()};if(!a)return;if(touch||!live)return go();if(fade)settle();decks[on].p.mute();setTimeout(go,live.r?4300:2900)}
  const music=v=>{if(touch||!ready||!started||fade||moving||!want){if(fade)vol=100;return}if(v===vol)return;vol=v>vol?Math.min(v,vol+7):Math.max(v,vol-16);yt.setVolume(vol)};
  function tick(){const d=now(),T=target(d),left=(T-d)/1000,yr=left>0?T.getFullYear():d.getFullYear(),n=Math.ceil(left);
-  if(left>600.5||left<-30){if(mode)set('');sound('');music(100);chip.hidden=true;o.hold=false;if(left<-30){lined=false;fired=false;seen=false}return}
+  if(left>600.5||left<-30){if(mode)set('');sound('');music(100);chip.hidden=true;o.hold=false;if(left<-30){cd=false;wrap();lined=false;fired=false;seen=false}return}
   if(!started&&test)return;
   if(demo&&!fired){const to=left<585&&left>125?123:left<105&&left>37?35:0;if(to){shift+=(left-to)*1000;return}}
+  if(left<125&&left>12)cast();sync(left);
   chip.hidden=!(left>30);if(left>30){const t=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');if(chip.dataset.t!==t){chip.dataset.t=t;chip.innerHTML=t+' <span>to '+yr+'</span>'}}
   if((left>589&&left<=600)||(left>109&&left<=120)){const ten=left>300,e=(ten?600:120)-left;if(e<1.5||live)sound(ten?'alert10':'alert2',e);music(e<6.5?28:100);set('alert',ten?'10':'2','minutes to '+yr)}
   else if(left>30){set('');sound('');music(100)}
-  else if(left>0){seen=true;o.hold=true;if(left<26)line();sound('show',30-left);const last=n<=10;music(touch?100:last?20:left>27.5?35:62);set(last?'last':'count',''+n)}
+  else if(left>0){seen=true;o.hold=true;if(left<26)line();sound('show',30-left);const last=n<=10;music(touch?100:last?(live&&live.r?7:20):left>27.5?35:62);set(last?'last':'count',''+n)}
   else{if(!fired&&seen)strike();sound('show',30-left);music(100);set('year',yr,'Happy New Year');el.classList.toggle('after',left<-11)}}
  // ---- picture
  const W=()=>innerWidth,H=()=>innerHeight,hash=i=>{const v=Math.sin(i*127.1+11.7)*43758.5453;return v-Math.floor(v)};
