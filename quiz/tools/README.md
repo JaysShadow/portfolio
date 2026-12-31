@@ -22,3 +22,7 @@ Commands are at the top of `bank.mjs`.
 ## Host voice
 
 `../host/v/` holds the recorded host voice, one encrypted file per line. After adding questions run `voice.py` (instructions at the top of the file). It records only what is missing and deletes what is no longer used. If a recording is missing, the browser voice reads that line instead.
+
+## After a game
+
+The big screen adds a row to `quiz_used` in Supabase with the ids of the questions a game used. A scheduled task then runs `bank.mjs retire` on them, writes as many new ones, and sets `done_at` on the row. Only the host's key can add rows, and nobody can read them through the API.

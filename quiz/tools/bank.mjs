@@ -3,6 +3,7 @@
 //   QUIZ_CODE=xxxx node bank.mjs list [category]  every question and answer, to avoid repeats
 //   QUIZ_CODE=xxxx node bank.mjs check file.txt   test new lines without saving
 //   QUIZ_CODE=xxxx node bank.mjs add file.txt     add new lines, and drop expired ones
+//   QUIZ_CODE=xxxx node bank.mjs retire ids.txt  take used questions out of play (they stay listed, so they are never written again)
 //   QUIZ_CODE=xxxx node bank.mjs drop file.txt    remove questions, one id per line
 // Line format, see README.md:  category|type|question|correct|wrong;wrong;wrong|short fact|expiry|media
 import fs from 'fs';import path from 'path';import zlib from 'zlib';import crypto from 'crypto';import {fileURLToPath} from 'url';
@@ -29,10 +30,11 @@ const parse=(file,have)=>{const out=[],bad=[],seen=new Set(have.map(q=>q.id));
     else{const w=wrong.split(';').map(t=>t.trim()).filter(Boolean);if(w.length!==3)return E('needs exactly 3 wrong options');o=[right,...w];if(new Set(o.map(norm)).size!==4)return E('options repeat');if(o.some(t=>t.length>34))return E('option over 34 characters');
       for(let i=3;i>0;i--){const j=crypto.randomInt(i+1);[o[i],o[j]]=[o[j],o[i]]}c=o.indexOf(right)}
     const it={cat,ty,q,o,c,ds};if(x)it.x=x;if(m[0]==='@'){it.img=fs.readFileSync(m.slice(1),'utf8').replace(/<!--.*?-->/gs,'').replace(/>\s+</g,'><').trim();it.m='@'}else if(m)it.m=m;it.id=idOf(it);if(seen.has(it.id))return E('already in the bank');if(!x)it.d=today;else it.d=today;const nr=near(it);if(nr)return E('too close to: '+nr.q);seen.add(it.id);out.push(it)});return[out,bad]};
-const stats=a=>{for(const c of CATS)console.log(c.padEnd(9),String(a.filter(q=>q.cat===c).length).padStart(4));console.log('total    ',String(a.length).padStart(4))};
+const stats=a=>{const all=a;a=a.filter(q=>!q.u);for(const c of CATS)console.log(c.padEnd(9),String(a.filter(q=>q.cat===c).length).padStart(4));console.log('total    ',String(a.length).padStart(4));console.log('retired  ',String(all.length-a.length).padStart(4))};
 const [cmd,arg]=process.argv.slice(2),all=load();
 if(cmd==='stats')stats(all);
-else if(cmd==='list')all.filter(q=>!arg||q.cat===arg).forEach(q=>console.log([q.cat,q.ty,q.q,q.ty==='num'?q.c:q.o[q.c],q.ty==='odd'?q.o.join(', '):'',q.x||''].join(' | ')));
+else if(cmd==='list')all.filter(q=>!arg||q.cat===arg).forEach(q=>console.log([q.cat,q.ty,q.q,q.ty==='num'?q.c:q.o[q.c],q.ty==='odd'?q.o.join(', '):'',q.x||'',q.u?'retired':''].join(' | ')));
 else if(cmd==='check'||cmd==='add'){const[n,bad]=parse(arg,all);bad.forEach(b=>console.log(b));console.log(n.length,'good,',bad.length,'rejected');if(cmd==='add'&&n.length){const keep=all.filter(q=>!q.x||q.x>today);console.log('expired and removed:',all.length-keep.length);save([...keep,...n]);stats([...keep,...n])}if(bad.length)process.exitCode=2}
+else if(cmd==='retire'){const d=new Set(fs.readFileSync(arg,'utf8').split(/[\s,]+/));let n=0;all.forEach(q=>{if(d.has(q.id)&&!q.u){q.u=today;delete q.img;n++}});if(n)save(all);console.log('retired now',n);stats(all)}
 else if(cmd==='drop'){const d=new Set(fs.readFileSync(arg,'utf8').split(/\s+/)),k=all.filter(q=>!d.has(q.id));console.log('removed',all.length-k.length);save(k);stats(k)}
 else console.log('Use: stats, list, check or add');

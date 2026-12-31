@@ -86,6 +86,7 @@ for i,r in enumerate(['one','two','three','four','five','six']):G[f'k{i+1}']=one
 for i in range(2,30):G[f'n{i}']=one(f'Question number {i}.')
 J={'_'+k:v for k,v in G.items()}
 for q in json.loads(unlock(H+'/bank.bin')):
+    if q.get('u'):continue
     a,b=lines(q)
     if a:J[q['id']+'q']=a
     if b:J[q['id']+'a']=b
