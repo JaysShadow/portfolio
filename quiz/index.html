@@ -72,7 +72,7 @@ let room=(location.hash.slice(1)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').sli
 let newest=0,full=null,s=null,mine={q:-1,v:null,n:0},end=0,last=0,shown='',ch,retry;
 
 /* ---------- connection ---------- */
-let sb,hb=0;
+let sb,hb=0,sentS;
 const send=(event,payload)=>{try{ch?.send({type:'broadcast',event,payload})}catch{}};
 const connect=()=>{
   if(LOCAL){const b=new BroadcastChannel('tq-'+room);b.onmessage=e=>e.data.event==='s'&&on(e.data.payload);ch={send:m=>b.postMessage(m)};hello();return}
@@ -87,6 +87,8 @@ const on=p=>{
   last=Date.now();$('#net').hidden=true;
   if(p.out?.includes(me.id)){joined=false;put('tq-in','');s=null;draw();return}
   if(p.pa)full={run:p.run,key:p.key,qs:p.qs,ds:p.ds,pa:p.pa};else if(['recap','podium','results'].includes(p.ph)){if(full?.run===p.run)Object.assign(p,{key:full.key,qs:full.qs,ds:full.ds,pa:full.pa});if(joined&&!p.pa?.[me.id])send('need',{id:me.id})}
+  if(p.us){const o=get('tq-seen',[]),n=[...new Set([...o,...p.us])].slice(-3000);if(n.length>o.length)put('tq-seen',n)}
+  if(joined&&p.ph==='lobby'&&p.pl.includes(me.id)&&sentS!==p.run){sentS=p.run;const l=get('tq-seen',[]);if(l.length)send('seen',{id:me.id,l:l.slice(-2000)})}
   s=p;end=Date.now()+(p.left||0);if(p.nx!=null)nxe=Date.now()+p.nx;hop();
   if(joined&&(!p.pl.includes(me.id)||(p.nm&&p.nm[me.id]!==me.n&&Date.now()-(hello.t||0)>1500))){hello.t=Date.now();hello()}
   if(p.qi!==mine.q||p.run!==mine.r){const k=get('tq-a',{});mine=k.r===p.run&&k.q===p.qi?k:{r:p.run,q:p.qi,v:null,n:0}}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Records the quiz host's voice (Indian accent) for every question that has no recording yet.
+"""Records the quiz host's voice (lively, neutral English; Indian names are said properly) for every question that has no recording yet.
    pip install --break-system-packages kokoro-onnx soundfile librosa pyworld cryptography   (ffmpeg is needed too)
    QUIZ_CODE=xxxx python3 voice.py                      record what is missing, delete what is no longer needed
    QUIZ_CODE=xxxx python3 voice.py lex names.txt        first add Indian names, one per line: Name=देवनागरी
@@ -26,12 +26,8 @@ for f in('kokoro-v1.0.onnx','voices-v1.0.bin'):
 import librosa
 from kokoro_onnx import Kokoro
 from kokoro_onnx.tokenizer import Tokenizer
-K=Kokoro(C+'/kokoro-v1.0.onnx',C+'/voices-v1.0.bin');T=Tokenizer();VO=(K.voices['hm_psi']*.5+K.voices['hm_omega']*.5).astype(np.float32)
-MAP=[('ɾ','ʈ'),('tʃ','ʧ'),('dʒ','ʤ'),('t','ʈ'),('d','ɖ'),('θ','tʰ'),('ð','d'),('w','ʋ'),('v','ʋ'),('ɹ','r'),('eɪ','eː'),('oʊ','oː'),('ɚ','ər'),('ɝ','ɜr'),('ɜː','ɜr'),('ɐ','ə'),('ᵻ','ɪ'),('ɫ','l'),('ʔ','ʈ')]
-def en(t):
-    p=T.phonemize(t,'en-us')
-    for a,b in MAP:p=p.replace(a,b)
-    return re.sub('r+ː?','r',p)
+K=Kokoro(C+'/kokoro-v1.0.onnx',C+'/voices-v1.0.bin');T=Tokenizer();VO=(K.voices['am_michael']*.8+K.voices['am_puck']*.2).astype(np.float32)
+en=lambda t:T.phonemize(t,'en-us')
 low={k.lower():v for k,v in LEX.items()};RX=re.compile(r"(?<![A-Za-z])("+'|'.join(map(re.escape,sorted(LEX,key=len,reverse=True)))+r")('s)?(?![A-Za-z])") if LEX else None
 def clean(t):
     t=re.sub(r'\b([A-Z])\. (?=[A-Z])',r'\1 ',t.replace('M.S.','MS').replace('Dr.','Doctor').replace('St.','Saint').replace('"','').replace('&','and').replace('’',"'"))
@@ -58,13 +54,13 @@ def ask(x,sr):
     y=pw.synthesize(g,pw.cheaptrick(x,f,t,sr),pw.d4c(x,f,t,sr),sr)[:len(x)]
     k=max(0,int(t[a]*sr));y=np.pad(y,(0,len(x)-len(y)));r=min(int(.02*sr),len(x)-k);m=np.zeros(len(x));m[k:k+r]=np.linspace(0,1,r);m[k+r:]=1
     return (x*(1-m)+y*m).astype(np.float32)
-LET=dict(A='ˈeː',B='bˈiː',C='sˈiː',D='ɖˈiː')
+LET=dict(A='ˈeɪ',B='bˈiː',C='sˈiː',D='dˈiː')
 def speak(parts,out):
     a=[]
     for t,gap,sp in parts:
         p=(LET[t[1]]+', '+ph(t[3:]) if t[0]=='#' else ph(t));p=p[:500]
         if t.startswith('#D'):p='ɔːr, '+p
-        x,sr=K.create(p,voice=VO,speed=sp,is_phonemes=True);x,_=librosa.effects.trim(x,top_db=40)
+        x,sr=K.create(p,voice=VO,speed=sp*1.1,is_phonemes=True);x,_=librosa.effects.trim(x,top_db=40)
         if t.endswith('?'):x=ask(x,sr)
         a+=[x,np.zeros(int(gap*sr),np.float32)]
     x=np.concatenate(a);x=x/max(np.abs(x).max(),.01)*.9
@@ -78,7 +74,7 @@ def lines(q):
     A=None if t=='tune' else [('It is '+r.lower()+'.',.3,.95),(dot(q['ds']),.1,1.)] if t=='tf' and q['ds'] else [('It is '+r.lower()+'.',.1,.95)] if t=='tf' else [('The odd one out is, '+r+'.',.3,.95),(dot(q['ds']),.1,1.)] if t=='odd' else [('The correct answer is, '+r+'.',.1,.95)]
     return Q,A
 one=lambda *t:[(x,.35,.95) for x in t]
-G={'hello':one('Namaskar! Welcome to the Thook Group Quiz Night.','I will ask the questions. You will answer on your phone.','Please stay on the quiz. If you leave it during a question, you cannot answer that question.','So, shall we begin?'),
+G={'hello':one('Hello hello! Welcome to the Thook Group Quiz Night.','I will ask the questions. You will answer on your phone.','Please stay on the quiz. If you leave it during a question, you cannot answer that question.','So, shall we begin?'),
  'tie':one('And now, the tie-breaker!','Everybody gives me one number. The closest guess wins.','If scores are level, this will decide it. Are you ready?'),'board':one("Let us look at the scores."),'lead':one('So, who is in the lead? Here it is.'),'level':one('Oh! It is level at the top!'),'drum':one('And the winner is'),'win':one('Congratulations! Very well played.'),
  'tune':one('Listen carefully.','Which song is this?'),'back':one('This one is playing backwards.','Which song is it?'),'vid':one('Watch carefully.','Which film is this?'),
  'go':one('Your time starts now.'),'ans':one('What is your answer?'),'think':one('Think carefully.'),'n1':one('Here is your first question.'),'n30':one('And now, the last question.')}
