@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Records the quiz host's voice (lively, neutral English; Indian names are said properly) for every question that has no recording yet.
+"""Records the quiz host's voice (American only: Indian names are also said with American sounds) for every question that has no recording yet.
    pip install --break-system-packages kokoro-onnx soundfile librosa pyworld cryptography   (ffmpeg is needed too)
    QUIZ_CODE=xxxx python3 voice.py                      record what is missing, delete what is no longer needed
    QUIZ_CODE=xxxx python3 voice.py lex names.txt        first add Indian names, one per line: Name=देवनागरी
@@ -32,10 +32,14 @@ low={k.lower():v for k,v in LEX.items()};RX=re.compile(r"(?<![A-Za-z])("+'|'.joi
 def clean(t):
     t=re.sub(r'\b([A-Z])\. (?=[A-Z])',r'\1 ',t.replace('M.S.','MS').replace('Dr.','Doctor').replace('St.','Saint').replace('"','').replace('&','and').replace('’',"'"))
     t=re.sub(r'\b([A-Z]{2,5})(?=\b|s\b)',lambda m:m[1] if m[1] in('BAFTA','NOTA','FIFA','RAM','RRR') else ' '.join(m[1]),t);return t.replace('RRR','R R R')
+US=[('pʰ','f'),('ʰ',''),('\u0303h','ŋ'),('\u0303','n'),('aː','ɑː'),('eː','eɪ'),('oː','oʊ'),('ɛː','æ'),('e','eɪ'),('eɪɪ','eɪ'),('oʊ','O'),('o','oʊ'),('O','oʊ'),('a','ɑ'),('ʈ','t'),('ɖ','d'),('ɳ','n'),('ɲ','n'),('ɽ','ɹ'),('ɾ','ɹ'),('r','ɹ'),('ɟ','dʒ'),('c','tʃ'),('ʂ','ʃ'),('ʋ','v'),('q','k'),('x','k'),('ɣ','ɡ'),('.','')]
+def us(p):
+    for a,b in US:p=p.replace(a,b)
+    return re.sub(r'(ɹ)\1+',r'\1',p)
 def ph(t):
     o='';t=clean(t);i=0
     for m in RX.finditer(t) if RX else []:
-        o+=seg(t[i:m.start()])+' '+T.phonemize(low[m[1].lower()],'hi').strip()+('z' if m[2] else '');i=m.end()
+        o+=seg(t[i:m.start()])+' '+us(T.phonemize(low[m[1].lower()],'hi').strip())+('z' if m[2] else '');i=m.end()
     o+=seg(t[i:]);return re.sub(r'\s+([?.!,;:])',r'\1',re.sub(r'\s+',' ',o)).strip()
 def seg(s):
     if not re.search(r'\w',s):return s
