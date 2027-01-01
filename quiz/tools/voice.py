@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Records the quiz host's voice (American only: Indian names are also said with American sounds) for every question that has no recording yet.
+"""Records the quiz host's voice (polished big city Indian English, as in Mumbai or Delhi; no regional accent; an original voice, not a copy of a real person) for every question that has no recording yet.
    pip install --break-system-packages kokoro-onnx soundfile librosa pyworld cryptography   (ffmpeg is needed too)
    QUIZ_CODE=xxxx python3 voice.py                      record what is missing, delete what is no longer needed
    QUIZ_CODE=xxxx python3 voice.py lex names.txt        first add Indian names, one per line: Name=देवनागरी
@@ -26,20 +26,20 @@ for f in('kokoro-v1.0.onnx','voices-v1.0.bin'):
 import librosa
 from kokoro_onnx import Kokoro
 from kokoro_onnx.tokenizer import Tokenizer
-K=Kokoro(C+'/kokoro-v1.0.onnx',C+'/voices-v1.0.bin');T=Tokenizer();VO=(K.voices['am_michael']*.8+K.voices['am_puck']*.2).astype(np.float32)
-en=lambda t:T.phonemize(t,'en-us')
+K=Kokoro(C+'/kokoro-v1.0.onnx',C+'/voices-v1.0.bin');T=Tokenizer();VO=(K.voices['hm_omega']*.5+K.voices['hm_psi']*.25+K.voices['am_michael']*.25).astype(np.float32)
+def en(t):
+    # educated city Indian English: British base, pure long vowels, clear r, ordinary t and d
+    p=T.phonemize(t,'en-gb')
+    for a,b in(('eɪ','eː'),('əʊ','oː'),('ɜː','əɹ'),('ɹɹ','ɹ')):p=p.replace(a,b)
+    return p
 low={k.lower():v for k,v in LEX.items()};RX=re.compile(r"(?<![A-Za-z])("+'|'.join(map(re.escape,sorted(LEX,key=len,reverse=True)))+r")('s)?(?![A-Za-z])") if LEX else None
 def clean(t):
     t=re.sub(r'\b([A-Z])\. (?=[A-Z])',r'\1 ',t.replace('M.S.','MS').replace('Dr.','Doctor').replace('St.','Saint').replace('"','').replace('&','and').replace('’',"'"))
     t=re.sub(r'\b([A-Z]{2,5})(?=\b|s\b)',lambda m:m[1] if m[1] in('BAFTA','NOTA','FIFA','RAM','RRR') else ' '.join(m[1]),t);return t.replace('RRR','R R R')
-US=[('pʰ','f'),('ʰ',''),('\u0303h','ŋ'),('\u0303','n'),('aː','ɑː'),('eː','eɪ'),('oː','oʊ'),('ɛː','æ'),('e','eɪ'),('eɪɪ','eɪ'),('oʊ','O'),('o','oʊ'),('O','oʊ'),('a','ɑ'),('ʈ','t'),('ɖ','d'),('ɳ','n'),('ɲ','n'),('ɽ','ɹ'),('ɾ','ɹ'),('r','ɹ'),('ɟ','dʒ'),('c','tʃ'),('ʂ','ʃ'),('ʋ','v'),('q','k'),('x','k'),('ɣ','ɡ'),('.','')]
-def us(p):
-    for a,b in US:p=p.replace(a,b)
-    return re.sub(r'(ɹ)\1+',r'\1',p)
 def ph(t):
     o='';t=clean(t);i=0
     for m in RX.finditer(t) if RX else []:
-        o+=seg(t[i:m.start()])+' '+us(T.phonemize(low[m[1].lower()],'hi').strip())+('z' if m[2] else '');i=m.end()
+        o+=seg(t[i:m.start()])+' '+T.phonemize(low[m[1].lower()],'hi').strip()+('z' if m[2] else '');i=m.end()
     o+=seg(t[i:]);return re.sub(r'\s+([?.!,;:])',r'\1',re.sub(r'\s+',' ',o)).strip()
 def seg(s):
     if not re.search(r'\w',s):return s
@@ -58,7 +58,7 @@ def ask(x,sr):
     y=pw.synthesize(g,pw.cheaptrick(x,f,t,sr),pw.d4c(x,f,t,sr),sr)[:len(x)]
     k=max(0,int(t[a]*sr));y=np.pad(y,(0,len(x)-len(y)));r=min(int(.02*sr),len(x)-k);m=np.zeros(len(x));m[k:k+r]=np.linspace(0,1,r);m[k+r:]=1
     return (x*(1-m)+y*m).astype(np.float32)
-LET=dict(A='ˈeɪ',B='bˈiː',C='sˈiː',D='dˈiː')
+LET=dict(A='ˈeː',B='bˈiː',C='sˈiː',D='dˈiː')
 def speak(parts,out):
     a=[]
     for t,gap,sp in parts:
