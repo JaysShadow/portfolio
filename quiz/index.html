@@ -34,6 +34,11 @@ input{width:100%;min-height:62px;border:0;border-radius:14px;background:#20202c;
 .os .o.on{background:#fff;color:#08080d;box-shadow:none}.os .o.on span{background:#08080d;color:#fff}
 .o:active{transform:scale(.98)}.has .o:not(.on),.lock .o:not(.on){opacity:.3;filter:saturate(.5)}
 #nx{position:fixed;inset:auto 0 0;z-index:5;background:#15151df2;color:#d6d6e2;padding:12px 20px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:baseline;gap:8px;font-size:16px}#nx[hidden]{display:none}#nx b{color:#fff;font-size:20px;min-width:1.5em;font-variant-numeric:tabular-nums}#nx u{position:absolute;inset:0 0 auto;height:4px;background:#ffffff22}#nx i{display:block;height:100%;background:#fff;transform-origin:left}.big.alt{background:#2a2a38}
+.t0{background:#d92637;color:#fff}.t1{background:#1c66f2;color:#fff}.t2{background:#ffc21a;color:#1a1200}.t3{background:#008f63;color:#fff}.t4{background:#7c3aed;color:#fff}.t5{background:#f07300;color:#1a0b00}
+.tt{border-radius:8px;padding:2px 10px;font-size:15px;font-weight:600;margin-left:8px}.tp{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.tp button{min-height:58px;border-radius:14px;font-weight:600;font-size:18px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;opacity:.45}.tp small{font:400 22px/1 var(--disp)}.tp [aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px #08080d,0 0 0 6px #fff}
+.mid p.tl{border-radius:10px;padding:6px 16px;font-weight:600;justify-self:center}.mid p.tl,.pls p.tl{color:#fff}p.tl.t2,p.tl.t5{color:#1a1200!important}.pls p.tl{border-radius:10px;padding:5px 16px;font-weight:600;justify-self:center;margin-top:6px}
+.pw{display:flex;gap:10px}.pw button{flex:1;min-height:48px;border-radius:12px;background:none;box-shadow:inset 0 0 0 2px #ffc21a;color:#ffc21a;font-weight:600;font-size:16px}.pw button:disabled{opacity:.4}.pw button.on{background:#ffc21a;color:#1a1200;opacity:1}
+.os .o.cut{opacity:.14!important;text-decoration:line-through}.db{background:#ffc21a;color:#1a1200;border-radius:9px;padding:4px 14px;font-weight:600}
 .st{text-align:center;color:var(--soft);min-height:24px}.st.bad{color:#ff8b84;font-weight:600}
 .r1 body,body.r1{background:#007a55}body.r0{background:#b81d2a}body.r2{background:#2a2a38}
 .rx p{color:#fff}.rx .mk{width:104px;height:104px;border-radius:50%;background:#fff;display:grid;place-items:center;animation:pop .4s cubic-bezier(.2,1.7,.4,1)}.rx .mk svg{width:56px;height:56px;fill:none;stroke:#08080d;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
@@ -86,17 +91,19 @@ const on=p=>{
   if(+p.run<newest)return;newest=+p.run||0;
   last=Date.now();$('#net').hidden=true;
   if(p.out?.includes(me.id)){joined=false;put('tq-in','');s=null;draw();return}
-  if(p.pa)full={run:p.run,key:p.key,qs:p.qs,ds:p.ds,pa:p.pa};else if(['recap','podium','results'].includes(p.ph)){if(full?.run===p.run)Object.assign(p,{key:full.key,qs:full.qs,ds:full.ds,pa:full.pa});if(joined&&!p.pa?.[me.id])send('need',{id:me.id})}
+  if(p.pa)full={run:p.run,key:p.key,qs:p.qs,ds:p.ds,pa:p.pa};else if(['recap','podium','season','results'].includes(p.ph)){if(full?.run===p.run)Object.assign(p,{key:full.key,qs:full.qs,ds:full.ds,pa:full.pa});if(joined&&!p.pa?.[me.id])send('need',{id:me.id})}
   if(p.us){const o=get('tq-seen',[]),n=[...new Set([...o,...p.us])].slice(-3000);if(n.length>o.length)put('tq-seen',n)}
   if(joined&&p.ph==='lobby'&&p.pl.includes(me.id)&&sentS!==p.run){sentS=p.run;const l=get('tq-seen',[]);if(l.length)send('seen',{id:me.id,l:l.slice(-2000)})}
   s=p;end=Date.now()+(p.left||0);if(p.nx!=null)nxe=Date.now()+p.nx;hop();
   if(joined&&(!p.pl.includes(me.id)||(p.nm&&p.nm[me.id]!==me.n&&Date.now()-(hello.t||0)>1500))){hello.t=Date.now();hello()}
   if(p.qi!==mine.q||p.run!==mine.r){const k=get('tq-a',{});mine=k.r===p.run&&k.q===p.qi?k:{r:p.run,q:p.qi,v:null,n:0}}
+  if(wantP&&(p.run!==wantP.r||p.qi!==wantP.q||p.pw?.[me.id]?.[wantP.t]!==undefined||p.ph!=='q'))wantP=null;if(wantT!=null&&(p.te?.[me.id]===wantT||p.ph!=='lobby'))wantT=null;
   judge();draw();
 };
+let wantP=null,wantT=null;
 setInterval(()=>{
   if(!joined)return;
-  if(s?.ph==='q'&&mine.v!==null&&!acked())send('ans',{id:me.id,r:mine.r,q:mine.q,v:mine.v,n:mine.n});sure();patch();
+  if(s?.ph==='q'&&mine.v!==null&&!acked())send('ans',{id:me.id,r:mine.r,q:mine.q,v:mine.v,n:mine.n});if(wantP)send('pw',{id:me.id,...wantP});if(wantT!=null)send('team',{id:me.id,t:wantT});sure();patch();
   if(++hb%5===0)send('hb',{id:me.id});
   const gap=Date.now()-last;
   if(last&&gap>6500)$('#net').hidden=false;
@@ -123,28 +130,33 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){awT=now();
 
 /* ---------- screens ---------- */
 const tick='<svg viewBox="0 0 60 60"><path d="M12 32L25 45L49 17"/></svg>',cross='<svg viewBox="0 0 60 60"><path d="M15 15L45 45M45 15L15 45"/></svg>';
-const top=()=>`<div class="bar"><div class="av">${esc(me.a)}</div><button class="me" data-a="ren" aria-label="Change your name, ${esc(me.n)}">${esc(me.n)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></button>${s.sc?.[me.id]?`<b>${s.sc[me.id][0]} ${s.sc[me.id][0]===1?'point':'points'}</b>`:['q','lock'].includes(s.ph)?'<b id="sec"></b>':''}</div>${['q','lock'].includes(s.ph)?'<u class="tb"><i id="arc"></i></u>':''}`;
+const top=()=>`<div class="bar"><div class="av">${esc(me.a)}</div><button class="me" data-a="ren" aria-label="Change your name, ${esc(me.n)}">${esc(me.n)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></button>${team()>=0?`<span class="tt t${team()}">${TN[team()]}</span>`:''}${s.sc?.[me.id]?`<b>${s.sc[me.id][0]} ${s.sc[me.id][0]===1?'point':'points'}</b>`:['q','lock'].includes(s.ph)?'<b id="sec"></b>':''}</div>${['q','lock'].includes(s.ph)?'<u class="tb"><i id="arc"></i></u>':''}`;
+const TN=['Red','Blue','Yellow','Green','Purple','Orange'],team=()=>s?.tm?s.te?.[me.id]:undefined;
+const PW={ff:'50:50',x2:'Double points'},pwOn=t=>s.pw?.[me.id]?.[t];
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const mid=(h,p='',x='')=>top()+`<div class="mid">${x}<h1>${h}</h1>${p?`<p>${p}</p>`:''}</div>`;
 const eq=`<div class="eq">${'<i></i>'.repeat(9)}</div>`;
+const tline=()=>{const x=s.ts?.find(x=>x[0]===team());return x?`<p class="tl t${x[0]}">${TN[x[0]]} team: ${ord(x[2])} place</p>`:''};
+const pickT=()=>s.tm?`<div class="tp" role="group" aria-label="Your team">${Array.from({length:s.tm},(_,t)=>`<button class="t${t}" data-a="team" data-v="${t}" aria-pressed="${(wantT??team())===t}">${TN[t]}<small>${Object.values(s.te||{}).filter(x=>x===t).length}</small></button>`).join('')}</div>`:'';
 let wr=false;
 const list=(q,a)=>{const w=q.filter((x,i)=>!a[i]?.[1]).length;return `<div class="tg" role="group"><button data-a="wr" data-v="0" aria-pressed="${!wr}">All answers</button><button data-a="wr" data-v="1" aria-pressed="${wr}">My wrong answers (${w})</button></div>`+(wr&&!w?'<p class="nw">Nothing wrong so far</p>':'')+`<div class="rc">${q.map(([n,t,c,d],i)=>{const v=a[i],ok=v?.[1];if(wr&&ok)return '';const same=v&&String(v[0]).toLowerCase()===c.toLowerCase();return `<div><em>${n}</em><span>${t?`<small class="qq">${esc(t)}</small>`:''}${esc(c)}${ok&&same?'':`<small>${v?'You said '+esc(v[0]):'No answer'}</small>`}${wr&&d?`<small class="ds">${esc(d)}</small>`:''}</span><svg viewBox="0 0 60 60" stroke="${ok?'#5fd6a5':'#ff8b8b'}" style="stroke-width:9"><path d="${ok?'M12 32L25 45L49 17':'M15 15L45 45M45 15L15 45'}"/></svg></div>`}).join('')}</div>`};
 const V={
 q(){
   const h=top()+`<h2>${esc(s.q)}</h2>`,st='<div class="st" id="st"></div>';
-    if(s.ty==='num')return h+'<input id="num" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="Your number" aria-label="Your number"><button class="big" data-a="num">Send answer</button>'+st;return h+(`<div class="os">${s.o.map((o,i)=>`<button class="o o${s.ty==='tf'?i+4:i}" data-a="p" data-i="${i}"><span>${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>`)+st;
+    if(s.ty==='num')return h+'<input id="num" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="Your number" aria-label="Your number"><button class="big" data-a="num">Send answer</button>'+st;return h+(`<div class="os">${s.o.map((o,i)=>`<button class="o o${s.ty==='tf'?i+4:i}" data-a="p" data-i="${i}"><span>${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>`)+`<div class="pw">${Object.keys(PW).filter(t=>t==='x2'||s.o.length===4).map(t=>`<button data-a="pw" data-v="${t}">${PW[t]}</button>`).join('')}</div>`+st;
 },
-rev(){const a=s.ra?.[me.id],k=s.rk||0,q=s.rq?.[k];if(s.rd&&a&&s.rq?.length===s.rn)return top()+`<h2>You got ${a.filter(x=>x?.[1]).length} of ${s.rn} right</h2>`+list(s.rq,a);if(!a||!q)return top()+`<div class="mid"><h1>Answer ${k+1}</h1><p>Look at the big screen</p></div>`;const v=a[k],ok=v?.[1];tint=ok?'r1':v?'r0':'r2';return top()+`<div class="mid rx"><div class="mk">${ok?tick:cross}</div><h1>${ok?'Correct':v?'Wrong':'No answer'}</h1>${ok?`<b>${esc(q[2])}</b>`:`<b>It was ${esc(q[2])}</b>${v?`<p>You said ${esc(v[0])}</p>`:''}`}<p>${esc(q[3])}</p></div>`},
+rev(){const a=s.ra?.[me.id],k=s.rk||0,q=s.rq?.[k];if(s.rd&&a&&s.rq?.length===s.rn)return top()+`<h2>You got ${a.filter(x=>x?.[1]).length} of ${s.rn} right</h2>`+list(s.rq,a);if(!a||!q)return top()+`<div class="mid"><h1>Answer ${k+1}</h1><p>Look at the big screen</p></div>`;const v=a[k],ok=v?.[1];tint=ok?'r1':v?'r0':'r2';return top()+`<div class="mid rx"><div class="mk">${ok?tick:cross}</div><h1>${ok?'Correct':v?'Wrong':'No answer'}</h1>${ok&&v[2]?'<span class="db">Double points</span>':''}${ok?`<b>${esc(q[2])}</b>`:`<b>It was ${esc(q[2])}</b>${v?`<p>You said ${esc(v[0])}</p>`:''}`}<p>${esc(q[3])}</p></div>`},
 recap(){const a=s.pa?.[me.id];if(!a)return top()+'<div class="mid"><h1>Your answers</h1></div>';return top()+`<h2>You got ${a.filter(x=>x?.[1]).length} of ${s.n} right</h2>`+list(s.key.map((c,i)=>[i+1,s.qs?.[i]||'',c,s.ds?.[i]]),a)},
-podium(){const r=s.sc[me.id]||[0,0];return top()+`<div class="mid"><div class="av xl">${esc(me.a)}</div><h1>${r[1]===1?'You won!':ord(r[1])+' place'}</h1><p>${r[0]} of ${s.n} points</p></div>`}
+podium(){const r=s.sc[me.id]||[0,0];return top()+`<div class="mid"><div class="av xl">${esc(me.a)}</div><h1>${r[1]===1?'You won!':ord(r[1])+' place'}</h1><p>${r[0]} ${r[0]===1?'point':'points'}</p>${tline()}</div>`}
 };
-V.lock=V.q;V.board=()=>{const r=s.sc?.[me.id],a=s.ra?.[me.id];return r?top()+`<div class="pls"><h1>${ord(r[1])} place</h1><p>${r[0]} ${r[0]===1?'point':'points'} so far</p></div>`+(a?list(s.rq,a):''):mid('Leaderboard')};V.results=()=>{const r=s.sc?.[me.id]||[0,0];return V.recap().replace(/<h2>.*?<\/h2>/,()=>`<h2>${r[1]===1?'You won':ord(r[1])+' place'}, ${r[0]} of ${s.n} points</h2>`)};
+V.lock=V.q;V.board=()=>{const r=s.sc?.[me.id],a=s.ra?.[me.id];return r?top()+`<div class="pls"><h1>${ord(r[1])} place</h1><p>${r[0]} ${r[0]===1?'point':'points'} so far</p>${tline()}</div>`+(a?list(s.rq,a):''):mid('Leaderboard')};V.results=()=>{const r=s.sc?.[me.id]||[0,0];return V.recap().replace(/<h2>.*?<\/h2>/,()=>`<h2>${r[1]===1?'You won':ord(r[1])+' place'}, ${r[0]} ${r[0]===1?'point':'points'}</h2>`)};V.season=()=>{const e=s.se?.[me.id];return e?top()+`<div class="mid"><p>Season</p><h1>${ord(e[0])} place</h1><p>${e[1]} ${e[1]===1?'point':'points'} in ${e[2]} ${e[2]===1?'game':'games'}</p></div>`:mid('Season','Look at the big screen')};
 /* updates the open question without rebuilding it */
 function patch(){
   if(!s||!joined||!['q','lock'].includes(s.ph)||!$('#st'))return;const X=mineLeft(),L=s.ph==='lock'||!!X,v=mine.v,w=$('.os')||$('.ss');
-  if(w){w.classList.toggle('lock',L);w.classList.toggle('has',v!==null);w.querySelectorAll('[data-a=p]').forEach((b,i)=>{b.classList.toggle('on',v===i);b.disabled=L;b.setAttribute('aria-pressed',v===i)})}
+  if(w){w.classList.toggle('lock',L);w.classList.toggle('has',v!==null);w.querySelectorAll('[data-a=p]').forEach((b,i)=>{b.classList.toggle('on',v===i);const cut=(s.ff?.[me.id]||[]).includes(i);b.classList.toggle('cut',cut);b.disabled=L||cut;b.setAttribute('aria-pressed',v===i)})}
+  document.querySelectorAll('[data-a=pw]').forEach(b=>{const t=b.dataset.v,u=pwOn(t),now=u===s.qi,w=wantP?.t===t;b.hidden=u!==undefined&&!now;b.disabled=L||u!==undefined||w;b.classList.toggle('on',now||w)});const pr=$('.pw');if(pr)pr.hidden=![...pr.children].some(b=>!b.hidden);
   const f=$('#txt')||$('#num');if(f){f.disabled=L;const b=$('.big');b.hidden=L;b.textContent=v===null?'Send answer':'Change answer'}
-  const t=X===1?'You left the quiz, so you cannot answer this question':L?(v===null?'No answer sent':'Answer locked'):v===null?(f?'Closest number wins':'Pick your answer'):!acked()?'Sending':'Answer saved';if($('#st').textContent!==t)$('#st').textContent=t;$('#st').classList.toggle('bad',X===1);clock();
+  const K=Object.keys(s.got||{}).length,G=s.pl.length;const t=X===1?'You left the quiz, so you cannot answer this question':L?(v===null?'No answer sent':'Answer locked'):v===null?(f?'Closest number wins':'Pick your answer'+(K?`. ${K} of ${G} locked in`:'')):!acked()?'Sending':'Answer saved'+(G>1?`. ${K} of ${G} locked in`:'');if($('#st').textContent!==t)$('#st').textContent=t;$('#st').classList.toggle('bad',X===1);clock();
 }
 let lastTy='',tint='';
 function draw(force){tint='';draw_(force);if(document.body.className!==tint)document.body.className=tint}
@@ -156,7 +168,7 @@ function draw_(force){
 ${room?'':'<input id="rm" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Room code" aria-label="Room code">'}
 <input id="nm" maxlength="14" autocomplete="off" placeholder="Your name" aria-label="Your name" value="${esc(me.n)}"><div class="avs">${AV.map(a=>`<button class="${a===me.a?'on':''}" data-a="av" data-v="${a}" aria-label="Choose ${a}">${a}</button>`).join('')}</div><button class="big" data-a="join">Join the game</button></div>`;k='join'}
   else if(!s){k='wait';h=`<div class="mid"><div class="av xl">${esc(me.a)}</div><h1>Joining</h1></div>`}
-  else{h=s.ph==='lobby'?mid("You're in",'Stay on this page. If you leave during a question, you cannot answer it.',`<div class="av xl">${esc(me.a)}</div>`).replace(/<\/div>$/,()=>`<button class="big${s.nx!=null?' alt':''}" data-a="${s.nx!=null?'hold':'start'}">${s.nx!=null?'Wait for others':'Start the game'}</button></div>`):s.ph==='intro'?mid(esc(s.r),esc(s.sub)):out||(s.ph==='recap'&&s.tb&&!s.pa?.[me.id])?mid('Tie-breaker','Look at the big screen'):s.ph==='drum'?mid('And the winner is',''):(V[s.ph]||(()=>mid('Look at the big screen')))();k=s.ph+s.qi}
+  else{h=s.ph==='lobby'?mid("You're in",'Stay on this page. If you leave during a question, you cannot answer it.',`<div class="av xl">${esc(me.a)}</div>`).replace(/<\/div>$/,()=>pickT()+'</div>'):s.ph==='intro'?mid(esc(s.r),esc(s.sub)):out||(s.ph==='recap'&&s.tb&&!s.pa?.[me.id])?mid('Tie-breaker','Look at the big screen'):s.ph==='drum'?mid('And the winner is',''):(V[s.ph]||(()=>mid('Look at the big screen')))();k=s.ph+s.qi}
   if(k==='join'&&shown===k&&!force)return;
   if(h===draw_.h)return;
   const y=scrollY;
@@ -168,11 +180,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='av'){me.a=b.dataset.v;$('#pv').textContent=me.a;document.querySelectorAll('.avs button').forEach(x=>x.classList.toggle('on',x===b))}
   if(a==='join'){const n=$('#nm').value.trim();if($('#rm'))room=$('#rm').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!n||!room){(n?$('#rm'):$('#nm')).focus();return}
     me.n=n;put('tq-me',me);joined=true;put('tq-in',room);history.replaceState(null,'','#'+room);awake();draw(true);ch&&!LOCAL?hello():connect()}
-  if(a==='start')send('start',{id:me.id});if(a==='hold')send('wait',{id:me.id});
+  
   if(a==='ren'){$('#rn').value=me.n;$('#ren').hidden=false;$('#rn').focus();$('#rn').select()}
   if(a==='rx')$('#ren').hidden=true;
   if(a==='wr'){wr=b.dataset.v==='1';draw()}
   if(a==='p')pick(+b.dataset.i);
+  if(a==='pw'&&s?.ph==='q'&&!mineLeft()&&Date.now()>=guard){wantP={t:b.dataset.v,q:s.qi,r:s.run};send('pw',{id:me.id,...wantP});navigator.vibrate?.(20);patch()}
+  if(a==='team'){wantT=+b.dataset.v;send('team',{id:me.id,t:wantT});navigator.vibrate?.(12);draw()}
   if(a==='txt'){const v=$('#txt').value.trim();if(v){$('#txt').blur();pick(v)}}
   if(a==='num'){const v=$('#num').value;if(v!==''){$('#num').blur();pick(Math.max(0,Math.min(999,Math.round(+v))))}}
 });
