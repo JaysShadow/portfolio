@@ -34,6 +34,7 @@ def en(t):
     return p
 low={k.lower():v for k,v in LEX.items()};RX=re.compile(r"(?<![A-Za-z])("+'|'.join(map(re.escape,sorted(LEX,key=len,reverse=True)))+r")('s)?(?![A-Za-z])") if LEX else None
 def clean(t):
+    t=re.sub(r'₹([\d.,]+)( lakh| crore)?',r'\1\2 rupees',t);t=re.sub(r'(?<=\d) m\b',' metres',t)
     t=re.sub(r'\b([A-Z])\. (?=[A-Z])',r'\1 ',t.replace('M.S.','MS').replace('Dr.','Doctor').replace('St.','Saint').replace('"','').replace('&','and').replace('’',"'"))
     t=re.sub(r'\b([A-Z]{2,5})(?=\b|s\b)',lambda m:m[1] if m[1] in('BAFTA','NOTA','FIFA','RAM','RRR') else ' '.join(m[1]),t);return t.replace('RRR','R R R')
 def ph(t):

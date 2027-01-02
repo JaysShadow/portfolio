@@ -24,7 +24,7 @@ p{margin:0;color:var(--soft)}
 .bar{display:flex;align-items:center;font-size:17px;font-weight:600;min-height:40px}.bar b{margin-left:auto;font-weight:600}
 #sec{font:400 34px/1 var(--disp)!important;font-variant-numeric:tabular-nums}.hot #sec{color:#ff5a4f}
 .tb{display:block;height:7px;border-radius:99px;background:#ffffff1c;overflow:hidden}.tb i{display:block;height:100%;border-radius:99px;background:#fff;transform-origin:0 50%;transition:transform .16s linear}.hot .tb i{background:#ff2a2a}
-input{width:100%;min-height:62px;border:0;border-radius:14px;background:#20202c;padding:0 18px;font-size:20px;text-align:center}input::placeholder{color:#b4b4c4}
+input{width:100%;min-height:62px;border:0;border-radius:14px;background:#20202c;padding:0 18px;font-size:20px;text-align:center}input[type=date]{appearance:none;-webkit-appearance:none;display:block;min-height:62px}input::-webkit-date-and-time-value{text-align:center}input::placeholder{color:#b4b4c4}
 .big{width:100%;min-height:62px;border-radius:14px;background:#e02f3c;font-weight:600;font-size:19px}.big:active{transform:scale(.98)}
 .os{flex:1;display:grid;gap:10px;grid-auto-rows:minmax(74px,1fr);max-height:560px}
 .o{border-radius:16px;font-weight:600;font-size:21px;line-height:1.15;letter-spacing:-.015em;text-align:left;display:flex;align-items:center;gap:14px;padding:10px 18px 10px 12px;overflow-wrap:anywhere;transition:opacity .12s,filter .12s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -143,7 +143,7 @@ const list=(q,a)=>{const w=q.filter((x,i)=>!a[i]?.[1]).length;return `<div class
 const V={
 q(){
   const h=top()+`<h2>${esc(s.q)}</h2>`,st='<div class="st" id="st"></div>';
-    if(s.ty==='num')return h+'<input id="num" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="Your number" aria-label="Your number"><button class="big" data-a="num">Send answer</button>'+st;return h+(`<div class="os">${s.o.map((o,i)=>`<button class="o o${s.ty==='tf'?i+4:i}" data-a="p" data-i="${i}"><span>${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>`)+`<div class="pw">${Object.keys(PW).filter(t=>t==='x2'||s.o.length===4).map(t=>`<button data-a="pw" data-v="${t}">${PW[t]}</button>`).join('')}</div>`+st;
+    if(s.ty==='num')return h+(s.dt?'<input id="num" type="date" min="1600-01-01" max="2100-12-31" aria-label="Your date">':'<input id="num" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Your number" aria-label="Your number">')+'<button class="big" data-a="num">Send answer</button>'+st;return h+(`<div class="os">${s.o.map((o,i)=>`<button class="o o${s.ty==='tf'?i+4:i}" data-a="p" data-i="${i}"><span>${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>`)+`<div class="pw">${Object.keys(PW).filter(t=>t==='x2'||s.o.length===4).map(t=>`<button data-a="pw" data-v="${t}">${PW[t]}</button>`).join('')}</div>`+st;
 },
 rev(){const a=s.ra?.[me.id],k=s.rk||0,q=s.rq?.[k];if(s.rd&&a&&s.rq?.length===s.rn)return top()+`<h2>You got ${a.filter(x=>x?.[1]).length} of ${s.rn} right</h2>`+list(s.rq,a);if(!a||!q)return top()+`<div class="mid"><h1>Answer ${k+1}</h1><p>Look at the big screen</p></div>`;const v=a[k],ok=v?.[1];tint=ok?'r1':v?'r0':'r2';return top()+`<div class="mid rx"><div class="mk">${ok?tick:cross}</div><h1>${ok?'Correct':v?'Wrong':'No answer'}</h1>${ok&&v[2]?'<span class="db">Double points</span>':''}${ok?`<b>${esc(q[2])}</b>`:`<b>It was ${esc(q[2])}</b>${v?`<p>You said ${esc(v[0])}</p>`:''}`}<p>${esc(q[3])}</p></div>`},
 recap(){const a=s.pa?.[me.id];if(!a)return top()+'<div class="mid"><h1>Your answers</h1></div>';return top()+`<h2>You got ${a.filter(x=>x?.[1]).length} of ${s.n} right</h2>`+list(s.key.map((c,i)=>[i+1,s.qs?.[i]||'',c,s.ds?.[i]]),a)},
@@ -156,7 +156,7 @@ function patch(){
   if(w){w.classList.toggle('lock',L);w.classList.toggle('has',v!==null);w.querySelectorAll('[data-a=p]').forEach((b,i)=>{b.classList.toggle('on',v===i);const cut=(s.ff?.[me.id]||[]).includes(i);b.classList.toggle('cut',cut);b.disabled=L||cut;b.setAttribute('aria-pressed',v===i)})}
   document.querySelectorAll('[data-a=pw]').forEach(b=>{const t=b.dataset.v,u=pwOn(t),now=u===s.qi,w=wantP?.t===t;b.hidden=u!==undefined&&!now;b.disabled=L||u!==undefined||w;b.classList.toggle('on',now||w)});const pr=$('.pw');if(pr)pr.hidden=![...pr.children].some(b=>!b.hidden);
   const f=$('#txt')||$('#num');if(f){f.disabled=L;const b=$('.big');b.hidden=L;b.textContent=v===null?'Send answer':'Change answer'}
-  const K=Object.keys(s.got||{}).length,G=s.pl.length;const t=X===1?'You left the quiz, so you cannot answer this question':L?(v===null?'No answer sent':'Answer locked'):v===null?(f?'Closest number wins':'Pick your answer'+(K?`. ${K} of ${G} locked in`:'')):!acked()?'Sending':'Answer saved'+(G>1?`. ${K} of ${G} locked in`:'');if($('#st').textContent!==t)$('#st').textContent=t;$('#st').classList.toggle('bad',X===1);clock();
+  const K=Object.keys(s.got||{}).length,G=s.pl.length;const t=X===1?'You left the quiz, so you cannot answer this question':L?(v===null?'No answer sent':'Answer locked'):v===null?(f?`Closest ${s.dt?'date':'number'} wins`:'Pick your answer'+(K?`. ${K} of ${G} locked in`:'')):!acked()?'Sending':'Answer saved'+(G>1?`. ${K} of ${G} locked in`:'');if($('#st').textContent!==t)$('#st').textContent=t;$('#st').classList.toggle('bad',X===1);clock();
 }
 let lastTy='',tint='';
 function draw(force){tint='';draw_(force);if(document.body.className!==tint)document.body.className=tint}
@@ -188,8 +188,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='pw'&&s?.ph==='q'&&!mineLeft()&&Date.now()>=guard){wantP={t:b.dataset.v,q:s.qi,r:s.run};send('pw',{id:me.id,...wantP});navigator.vibrate?.(20);patch()}
   if(a==='team'){wantT=+b.dataset.v;send('team',{id:me.id,t:wantT});navigator.vibrate?.(12);draw()}
   if(a==='txt'){const v=$('#txt').value.trim();if(v){$('#txt').blur();pick(v)}}
-  if(a==='num'){const v=$('#num').value;if(v!==''){$('#num').blur();pick(Math.max(0,Math.min(999,Math.round(+v))))}}
+  if(a==='num'){const v=$('#num').value,n=s.dt?Date.parse(v)/864e5:+v.replace(/\D/g,'');if(v!==''&&Number.isInteger(n)&&/\d/.test(v)){$('#num').blur();pick(s.dt?n:Math.min(999999999,n))}else $('#num').focus()}
 });
+document.addEventListener('input',e=>{const f=e.target;if(f.id!=='num'||f.type==='date')return;const d=f.value.replace(/\D/g,'').slice(0,9);f.value=d?Number(d).toLocaleString('en-IN'):''});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='nm')$('[data-a=join]').click();if(e.target.id==='num')$('[data-a=num]').click();if(e.target.id==='txt')$('[data-a=txt]').click()}});
 $('#ren form').addEventListener('submit',e=>{e.preventDefault();const n=$('#rn').value.trim();if(!n){$('#rn').focus();return}me.n=n;put('tq-me',me);hello.t=Date.now();hello();$('#ren').hidden=true;document.querySelectorAll('.me').forEach(b=>{b.firstChild.data=n;b.setAttribute('aria-label','Change your name, '+n)});draw_.h=''});
 draw();if(room)connect();
