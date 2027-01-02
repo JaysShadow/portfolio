@@ -70,16 +70,26 @@ def speak(parts,out):
     x=np.concatenate(a);x=x/max(np.abs(x).max(),.01)*.9
     r=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar','24000','-ac','1','-i','-','-af','loudnorm=I=-15:TP=-1.5:LRA=9','-ar','48000','-c:a','libopus','-b:a','28k','-f','ogg','-'],input=x.astype('<f4').tobytes(),capture_output=True,check=True).stdout;put(out,r)
 dot=lambda t:t if t[-1] in '.?!' else t+'.'
+W1='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split();W10='x x twenty thirty forty fifty sixty seventy eighty ninety'.split()
+def words(n):  # Indian style: one lakh, fifty two thousand, five hundred and thirteen
+    if n<20:return W1[n]
+    if n<100:return W10[n//10]+(' '+W1[n%10] if n%10 else '')
+    for d,w in((10**7,'crore'),(10**5,'lakh'),(1000,'thousand'),(100,'hundred')):
+        if n>=d:return words(n//d)+' '+w+((' and ' if n%d<100 else ' ')+words(n%d) if n%d else '')
+MON='January February March April May June July August September October November December'.split()
+def spoken(q):
+    if q['ty']=='date':y,m,d=map(int,q['c'].split('-'));return f'{d} {MON[m-1]} {y}'
+    return words(q['c']) if q['c']>999 else str(q['c'])
 def lines(q):
-    r=q['o'][q['c']] if q['o'] else str(q['c']);t=q['ty'];Q=None
+    r=q['o'][q['c']] if q['o'] else spoken(q);t=q['ty'];Q=None
     if t=='tf':Q=[(dot(q['q']),.45,.95),('True, or false?',.1,.95)]
-    elif t=='num':Q=[(q['q'],.4,.95),('Give me your closest number.',.1,.95)]
+    elif t in('num','date'):Q=[(q['q'],.4,.95),(f"Give me your closest {'date' if t=='date' else 'number'}.",.1,.95)]
     elif t not in('tune','vid'):Q=[('Which film do these emojis show?' if t=='emo' else dot(q['q']),.5,.95)]+[('#%s %s%s'%('ABCD'[i],o,'?' if i==3 else ','),.24,1.) for i,o in enumerate(q['o'])]
     A=None if t=='tune' else [('It is '+r.lower()+'.',.3,.95),(dot(q['ds']),.1,1.)] if t=='tf' and q['ds'] else [('It is '+r.lower()+'.',.1,.95)] if t=='tf' else [('The odd one out is, '+r+'.',.3,.95),(dot(q['ds']),.1,1.)] if t=='odd' else [('The correct answer is, '+r+'.',.1,.95)]
     return Q,A
 one=lambda *t:[(x,.35,.95) for x in t]
 G={'hello':one('Hello hello! Welcome to the Thook Group Quiz Night.','I will ask the questions. You will answer on your phone.','Please stay on the quiz. If you leave it during a question, you cannot answer that question.','So, shall we begin?'),
- 'tie':one('And now, the tie-breaker!','Everybody gives me one number. The closest guess wins.','If scores are level, this will decide it. Are you ready?'),'board':one("Let us look at the scores."),'lead':one('So, who is in the lead? Here it is.'),'level':one('Oh! It is level at the top!'),'drum':one('And the winner is'),'win':one('Congratulations! Very well played.'),
+ 'tie':one('And now, the tie-breaker!','Everybody gives me one guess. The closest one wins.','If scores are level, this will decide it. Are you ready?'),'board':one("Let us look at the scores."),'lead':one('So, who is in the lead? Here it is.'),'level':one('Oh! It is level at the top!'),'drum':one('And the winner is'),'win':one('Congratulations! Very well played.'),
  'tune':one('Listen carefully.','Which song is this?'),'back':one('This one is playing backwards.','Which song is it?'),'vid':one('Watch carefully.','Which film is this?'),
  'go':one('Your time starts now.'),'ans':one('What is your answer?'),'think':one('Think carefully.'),'n1':one('Here is your first question.'),'n30':one('And now, the last question.')}
 for i,r in enumerate(['one','two','three','four','five','six']):G[f'k{i+1}']=one(f'Round {r}.' if i<5 else 'Round six. This is the last round.','Five questions.')
